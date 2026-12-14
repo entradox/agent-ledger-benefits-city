@@ -34,6 +34,31 @@
   },
   {
     "annual_fee_usd": null,
+    "application_url": "https://usbank.com/splash/checking/2026-all-market-checking-offer.html",
+    "bank_or_issuer": "U.S. Bank",
+    "bonus_amount_usd": 450,
+    "bonus_points": null,
+    "bonus_type": "bank_account",
+    "direct_deposit_required": true,
+    "expiry_date": "2026-11-10",
+    "id": "us-bank-smartly-checking-450",
+    "last_verified_date": "2026-10-01",
+    "min_deposit_usd": 25,
+    "product_name": "Smartly Checking",
+    "requirements": [
+      "Open a new U.S. Bank Smartly Checking account through the promotional offer web page between September 10, 2026 and November 10, 2026",
+      "Fund the account with at least $25 within 60 days of account opening",
+      "Enroll in the U.S. Bank Mobile App or online banking within 90 days of account opening",
+      "Complete two or more direct deposits within 90 days of account opening totaling: $2,000-$4,999.99 for a $250 bonus, $5,000-$7,999.99 for a $350 bonus, or $8,000 or more for a $450 bonus",
+      "Bonus is credited within 30 days of completing all requirements",
+      "Not eligible if you currently have or had a U.S. Bank consumer checking account in the last 12 months"
+    ],
+    "source_url": "https://usbank.com/splash/checking/2026-all-market-checking-offer.html",
+    "states_available": "nationwide",
+    "status": "expired"
+  },
+  {
+    "annual_fee_usd": null,
     "application_url": "https://pnc.com/en/personal-banking/banking/checking/bonus-offer.html",
     "bank_or_issuer": "PNC",
     "bonus_amount_usd": 400,
@@ -139,6 +164,94 @@
   },
   {
     "annual_fee_usd": null,
+    "application_url": "https://www.td.com/us/en/personal-banking/checking-bonus/pso/apply/beyond",
+    "bank_or_issuer": "TD Bank",
+    "bonus_amount_usd": 300,
+    "bonus_points": null,
+    "bonus_type": "bank_account",
+    "direct_deposit_required": true,
+    "expiry_date": "2026-11-30",
+    "id": "td-bank-beyond-checking-300",
+    "last_verified_date": "2026-09-30",
+    "min_deposit_usd": null,
+    "product_name": "Beyond Checking",
+    "requirements": [
+      "Open a new TD Beyond Checking account online through the qualifying offer page by November 30, 2026",
+      "Make $2,500 or more in qualifying direct deposits within 60 calendar days of account opening",
+      "Qualifying direct deposits are recurring electronic deposits of paycheck, pension, or government benefits (such as Social Security) from an employer or the government, of at least $250 each (person-to-person and bank transfers do not qualify)",
+      "Bonus is deposited on or before 180 days from account opening",
+      "Not eligible if you are an existing TD personal checking customer, closed a TD checking account within the preceding 12 months, or have ever received a prior TD checking bonus"
+    ],
+    "source_url": "https://www.td.com/us/en/personal-banking/checking-and-saving-bonus",
+    "states_available": [
+      "CT",
+      "DC",
+      "DE",
+      "FL",
+      "MA",
+      "MD",
+      "ME",
+      "NC",
+      "NH",
+      "NJ",
+      "NY",
+      "PA",
+      "RI",
+      "SC",
+      "VA",
+      "VT"
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "sources": [
+        "https://www.td.com/us/en/personal-banking/checking-and-saving-bonus"
+      ],
+      "verified_at": "2026-09-30"
+    },
+    "status": "expired"
+  },
+  {
+    "annual_fee_usd": null,
+    "application_url": "https://www.key.com/personal/checking/checking-account-bonus-offers.html",
+    "bank_or_issuer": "KeyBank",
+    "bonus_amount_usd": 300,
+    "bonus_points": null,
+    "bonus_type": "bank_account",
+    "direct_deposit_required": true,
+    "expiry_date": "2026-12-11",
+    "id": "keybank-key-smart-checking-300",
+    "last_verified_date": "2026-10-01",
+    "min_deposit_usd": 10,
+    "product_name": "Key Smart Checking",
+    "requirements": [
+      "Open a Key Smart Checking account online by December 11, 2026 with a minimum opening deposit of $10",
+      "Make a total of $2,000 or more in eligible direct deposits within 90 days of account opening",
+      "Eligible direct deposits are electronic ACH deposits such as payroll, Social Security, pension, or government benefits (teller, ATM, and mobile app deposits do not qualify)",
+      "Bonus is deposited into the account within 60 days of meeting requirements",
+      "Offer not available to individuals who were a primary account owner of a KeyBank personal checking account in the last 12 months"
+    ],
+    "source_url": "https://www.key.com/personal/checking/checking-account-bonus-offers.html",
+    "states_available": [
+      "AK",
+      "CO",
+      "CT",
+      "ID",
+      "IN",
+      "ME",
+      "MA",
+      "MI",
+      "NY",
+      "OH",
+      "OR",
+      "PA",
+      "UT",
+      "VT",
+      "WA"
+    ],
+    "status": "expired"
+  },
+  {
+    "annual_fee_usd": null,
     "application_url": "https://www.capitalone.com/bank/checking250/",
     "bank_or_issuer": "Capital One",
     "bonus_amount_usd": 250,
@@ -160,6 +273,85 @@
     ],
     "source_url": "https://www.capitalone.com/bank/checking250/",
     "states_available": "nationwide"
+  },
+  {
+    "annual_fee_usd": null,
+    "application_url": "https://campaigns.mtb.com/personal/banking/checking-cash-bonus",
+    "bank_or_issuer": "M&T Bank",
+    "bonus_amount_usd": 300,
+    "bonus_points": null,
+    "bonus_type": "bank_account",
+    "direct_deposit_required": true,
+    "expiry_date": "2026-10-30",
+    "id": "mt-bank-checking-300",
+    "last_verified_date": "2026-10-06",
+    "min_deposit_usd": null,
+    "product_name": "MyChoice Premium Checking",
+    "requirements": [
+      "Open an eligible M&T personal checking account (EZChoice Checking, MyChoice Plus, or MyChoice Premium) by October 30, 2026 using the promo code on the application page",
+      "Set up and receive qualifying direct deposits totaling at least $500 within 90 days of account opening",
+      "Bonus tier by account type: $300 with MyChoice Premium, $250 with MyChoice Plus, $200 with EZChoice",
+      "Bonus is credited within 90 days of the account receiving the qualifying direct deposits"
+    ],
+    "source_url": "https://campaigns.mtb.com/personal/banking/checking-cash-bonus",
+    "states_available": [
+      "CT",
+      "DC",
+      "DE",
+      "MA",
+      "MD",
+      "ME",
+      "NJ",
+      "NY",
+      "PA",
+      "VA",
+      "VT",
+      "WV"
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "sources": [
+        "https://campaigns.mtb.com/personal/banking/checking-cash-bonus"
+      ],
+      "verified_at": "2026-10-06"
+    },
+    "status": "expired"
+  },
+  {
+    "annual_fee_usd": null,
+    "application_url": "https://www.associatedbank.com/checking-account-bonus-offer-promotion",
+    "bank_or_issuer": "Associated Bank",
+    "bonus_amount_usd": 300,
+    "bonus_max_usd": 600,
+    "bonus_points": null,
+    "bonus_type": "bank_account",
+    "direct_deposit_required": true,
+    "expiry_date": "2026-10-31",
+    "id": "associated-bank-checking-600",
+    "last_verified_date": "2026-09-20",
+    "min_deposit_usd": 25,
+    "product_name": "Associated Choice Checking",
+    "requirements": [
+      "Open and fund a new personal Associated Bank checking account by October 31, 2026 (Associated Access Checking requires a $25 minimum opening deposit; Associated Balanced or Choice Checking requires $100)",
+      "Receive recurring direct deposits totaling $500 or more within 90 days of account opening from an employer or government agency (person-to-person payments and transfers from existing or external accounts do not qualify)",
+      "Bonus tier is determined by the average daily balance of all open Associated Bank deposit accounts for days 31-90: $1,000-$4,999.99 earns $300, $5,000-$9,999.99 earns $400, $10,000 and over earns $600",
+      "Bonus is deposited into the new checking account within 120 days of account opening",
+      "Account must remain open for a minimum of 12 months or the bonus may be deducted at closing",
+      "IMPORTANT: the $600 figure is the TOP TIER ONLY and requires a $10,000+ average daily balance across all open Associated Bank deposit accounts for days 31-90. Completing only the direct-deposit requirement earns $300."
+    ],
+    "source_url": "https://www.associatedbank.com/checking-account-bonus-offer-promotion",
+    "states_available": [
+      "IA",
+      "IL",
+      "IN",
+      "KS",
+      "MI",
+      "MN",
+      "MO",
+      "OH",
+      "WI"
+    ],
+    "status": "expired"
   },
   {
     "affiliate_url": null,

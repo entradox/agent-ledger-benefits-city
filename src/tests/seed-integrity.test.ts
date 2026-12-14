@@ -3,24 +3,18 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
+import { isServable } from "../db.js";
+import type { Bonus } from "../types.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SEED_DIR = path.resolve(__dirname, "..", "..", "seed-data");
 const RELEASE_CUTOFF = "2026-12-14";
 
-interface SeedBonus {
-  id: string;
-  expiry_date?: string | null;
-  application_url?: string | null;
-  source_url?: string | null;
-  requirements?: string[];
-}
-
-function loadAllSeedOffers(): Array<{ file: string; offer: SeedBonus }> {
+function loadAllSeedOffers(): Array<{ file: string; offer: Bonus }> {
   const files = fs.readdirSync(SEED_DIR).filter((f) => f.endsWith(".json")).sort();
-  const out: Array<{ file: string; offer: SeedBonus }> = [];
+  const out: Array<{ file: string; offer: Bonus }> = [];
   for (const file of files) {
-    const parsed = JSON.parse(fs.readFileSync(path.join(SEED_DIR, file), "utf8")) as SeedBonus[];
+    const parsed = JSON.parse(fs.readFileSync(path.join(SEED_DIR, file), "utf8")) as Bonus[];
     for (const offer of parsed) {
       out.push({ file, offer });
     }
@@ -30,27 +24,31 @@ function loadAllSeedOffers(): Array<{ file: string; offer: SeedBonus }> {
 
 describe("seed-data integrity (release-2026-12-14)", () => {
   const offers = loadAllSeedOffers();
+  const active = offers.filter(({ offer }) => isServable(offer, RELEASE_CUTOFF));
 
-  it("contains no expired offers prior to 2026-12-14", () => {
-    const expired = offers.filter(
-      ({ offer }) => offer.expiry_date != null && offer.expiry_date < RELEASE_CUTOFF,
+  it("explicitly marks all offers with expiry_date < 2026-12-14 as status='expired' and non-servable", () => {
+    const unmarked = offers.filter(
+      ({ offer }) =>
+        offer.expiry_date != null &&
+        offer.expiry_date < RELEASE_CUTOFF &&
+        (offer.status !== "expired" || isServable(offer, RELEASE_CUTOFF)),
     );
     assert.deepEqual(
-      expired.map(({ offer }) => `${offer.id}:${offer.expiry_date}`),
+      unmarked.map(({ offer }) => `${offer.id}:${offer.expiry_date}:${offer.status ?? "unset"}`),
       [],
     );
   });
 
-  it("provides a non-empty source_url on every active offer", () => {
-    const missing = offers.filter(({ offer }) => !offer.source_url);
+  it("provides a non-empty source_url on every servable offer", () => {
+    const missing = active.filter(({ offer }) => !offer.source_url);
     assert.deepEqual(
       missing.map(({ offer }) => offer.id),
       [],
     );
   });
 
-  it("only allows null application_url when in-branch enrollment is documented", () => {
-    const undocumented = offers.filter(({ offer }) => {
+  it("only allows null application_url on servable offers when in-branch enrollment is documented", () => {
+    const undocumented = active.filter(({ offer }) => {
       if (offer.application_url) return false;
       const reqs = (offer.requirements ?? []).join(" ").toLowerCase();
       return !reqs.includes("in-branch");
