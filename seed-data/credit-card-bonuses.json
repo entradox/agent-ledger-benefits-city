@@ -9,7 +9,7 @@
     "direct_deposit_required": false,
     "expiry_date": null,
     "id": "chase-sapphire-preferred-75k",
-    "last_verified_date": "2026-09-20",
+    "last_verified_date": "2026-12-14",
     "min_deposit_usd": null,
     "product_name": "Sapphire Preferred",
     "requirements": [
@@ -30,7 +30,7 @@
     "direct_deposit_required": false,
     "expiry_date": null,
     "id": "chase-sapphire-reserve-100k",
-    "last_verified_date": "2026-09-20",
+    "last_verified_date": "2026-12-14",
     "min_deposit_usd": null,
     "product_name": "Sapphire Reserve",
     "requirements": [
@@ -198,7 +198,7 @@
     "direct_deposit_required": false,
     "expiry_date": null,
     "id": "capital-one-venture-75k",
-    "last_verified_date": "2026-10-01",
+    "last_verified_date": "2026-12-14",
     "min_deposit_usd": null,
     "product_name": "Venture Rewards Credit Card",
     "requirements": [
@@ -219,7 +219,7 @@
         "https://awardwallet.com/credit-cards/capital-one-rewards/venture-card-bonus/",
         "https://www.forbes.com/advisor/credit-cards/capital-one-venture-rewards-offer-boost-lmandp5/"
       ],
-      "verified_at": "2026-09-30"
+      "verified_at": "2026-12-14"
     }
   },
   {
@@ -276,7 +276,7 @@
     "direct_deposit_required": false,
     "expiry_date": null,
     "id": "wells-fargo-autograph-journey-60k",
-    "last_verified_date": "2026-09-20",
+    "last_verified_date": "2026-12-14",
     "min_deposit_usd": null,
     "product_name": "Autograph Journey Card",
     "requirements": [
@@ -339,7 +339,7 @@
     "direct_deposit_required": false,
     "expiry_date": null,
     "id": "discover-it-cash-back-match",
-    "last_verified_date": "2026-10-01",
+    "last_verified_date": "2026-12-14",
     "min_deposit_usd": null,
     "product_name": "it Cash Back",
     "requirements": [
@@ -364,7 +364,7 @@
     "eligibility": null,
     "expiry_date": null,
     "id": "chase-freedom-flex-250",
-    "last_verified_date": "2026-09-30",
+    "last_verified_date": "2026-12-14",
     "min_deposit_usd": null,
     "offer_history": [],
     "product_name": "Freedom Flex",
@@ -382,7 +382,7 @@
         "https://creditcards.chase.com/cash-back-credit-cards/freedom/flex",
         "https://thepointsguy.com/credit-cards/chase-freedom-unlimited-freedom-flex-bonuses/"
       ],
-      "verified_at": "2026-09-30"
+      "verified_at": "2026-12-14"
     }
   },
   {
@@ -438,7 +438,7 @@
     "eligibility": null,
     "expiry_date": null,
     "id": "capital-one-savor-200",
-    "last_verified_date": "2026-10-01",
+    "last_verified_date": "2026-12-14",
     "min_deposit_usd": null,
     "offer_history": [],
     "product_name": "Savor",
@@ -456,7 +456,7 @@
         "https://www.capitalone.com/credit-cards/savor/",
         "https://www.capitalone.com/credit-cards/compare/"
       ],
-      "verified_at": "2026-10-01"
+      "verified_at": "2026-12-14"
     }
   },
   {
@@ -471,7 +471,7 @@
     "eligibility": null,
     "expiry_date": null,
     "id": "capital-one-quicksilver-200",
-    "last_verified_date": "2026-10-01",
+    "last_verified_date": "2026-12-14",
     "min_deposit_usd": null,
     "offer_history": [],
     "product_name": "Quicksilver",
@@ -489,7 +489,7 @@
         "https://www.capitalone.com/credit-cards/compare/",
         "https://www.capitalone.com/credit-cards/quicksilver/"
       ],
-      "verified_at": "2026-10-01"
+      "verified_at": "2026-12-14"
     }
   },
   {
@@ -504,7 +504,7 @@
     "eligibility": null,
     "expiry_date": null,
     "id": "chase-freedom-unlimited-200",
-    "last_verified_date": "2026-10-01",
+    "last_verified_date": "2026-12-14",
     "min_deposit_usd": null,
     "offer_history": [],
     "product_name": "Freedom Unlimited",
@@ -521,7 +521,7 @@
       "sources": [
         "https://creditcards.chase.com/cash-back-credit-cards/freedom/unlimited"
       ],
-      "verified_at": "2026-10-01"
+      "verified_at": "2026-12-14"
     }
   },
   {
@@ -536,7 +536,7 @@
     "eligibility": null,
     "expiry_date": null,
     "id": "chase-ink-business-preferred-100k",
-    "last_verified_date": "2026-10-01",
+    "last_verified_date": "2026-12-14",
     "min_deposit_usd": null,
     "offer_history": [],
     "product_name": "Ink Business Preferred",
@@ -553,7 +553,7 @@
       "sources": [
         "https://creditcards.chase.com/business-credit-cards/ink/business-preferred"
       ],
-      "verified_at": "2026-10-01"
+      "verified_at": "2026-12-14"
     }
   },
   {

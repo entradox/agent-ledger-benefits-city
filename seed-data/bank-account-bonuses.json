@@ -9,7 +9,7 @@
     "direct_deposit_required": true,
     "expiry_date": "2027-01-27",
     "id": "chase-total-checking-400",
-    "last_verified_date": "2026-10-06",
+    "last_verified_date": "2026-12-14",
     "min_deposit_usd": null,
     "product_name": "Total Checking",
     "requirements": [
@@ -29,7 +29,7 @@
         "https://www.fatstacksacademy.com/blog/chase-total-checking-bonus",
         "https://www.moneycrashers.com/chase-bank-promotions/"
       ],
-      "verified_at": "2026-10-06"
+      "verified_at": "2026-12-14"
     }
   },
   {
@@ -67,7 +67,7 @@
     "direct_deposit_required": true,
     "expiry_date": "2027-01-07",
     "id": "pnc-virtual-wallet-performance-select-400",
-    "last_verified_date": "2026-10-01",
+    "last_verified_date": "2026-12-14",
     "min_deposit_usd": null,
     "product_name": "Virtual Wallet with Performance Select",
     "requirements": [
@@ -103,7 +103,7 @@
     "direct_deposit_required": true,
     "expiry_date": "2026-12-31",
     "id": "sofi-checking-savings-400",
-    "last_verified_date": "2026-10-01",
+    "last_verified_date": "2026-12-14",
     "min_deposit_usd": null,
     "product_name": "Checking and Savings",
     "requirements": [
@@ -260,7 +260,7 @@
     "direct_deposit_required": true,
     "expiry_date": null,
     "id": "capital-one-360-checking-250",
-    "last_verified_date": "2026-10-01",
+    "last_verified_date": "2026-12-14",
     "min_deposit_usd": null,
     "product_name": "360 Checking",
     "requirements": [
@@ -372,7 +372,7 @@
     },
     "expiry_date": "2027-02-02",
     "id": "truist-one-checking-500",
-    "last_verified_date": "2026-09-30",
+    "last_verified_date": "2026-12-14",
     "min_deposit_usd": null,
     "offer_history": [],
     "product_name": "One Checking",
@@ -412,7 +412,7 @@
       "sources": [
         "https://www.truist.com/checking/lp/promos/open-checking"
       ],
-      "verified_at": "2026-09-30"
+      "verified_at": "2026-12-14"
     }
   },
   {
@@ -461,7 +461,7 @@
     "eligibility": null,
     "expiry_date": "2027-01-27",
     "id": "chase-secure-banking-175",
-    "last_verified_date": "2026-10-06",
+    "last_verified_date": "2026-12-14",
     "min_deposit_usd": 0,
     "offer_history": [],
     "product_name": "Secure Banking",
@@ -481,7 +481,7 @@
         "https://account.chase.com/consumer/banking/secure",
         "https://www.hustlermoneyblog.com/chase-secure-banking-bonus/"
       ],
-      "verified_at": "2026-10-06"
+      "verified_at": "2026-12-14"
     }
   },
   {
