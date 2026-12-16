@@ -24,9 +24,7 @@ import { fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
 import type { IncomingMessage } from "node:http";
 import { BONUS_TYPES, isUsStateCode } from "./contract.js";
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PROJECT_ROOT = path.resolve(__dirname, "..");
+import { resolvePersistentDataDir } from "./storage.js";
 
 const reqStorage = new AsyncLocalStorage<IncomingMessage>();
 
@@ -67,7 +65,7 @@ export function metricsEnabled(): boolean {
 }
 
 function dbPath(): string {
-  return process.env.METRICS_DB_PATH ?? path.join(PROJECT_ROOT, "data", "metrics.sqlite");
+  return process.env.METRICS_DB_PATH ?? path.join(resolvePersistentDataDir(), "metrics.sqlite");
 }
 
 /* ------------------------------------------------------- bot / agent / DNT */

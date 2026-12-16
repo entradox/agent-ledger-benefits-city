@@ -1,0 +1,54 @@
+name: Daily Intelligence Refresh
+
+on:
+  schedule:
+    # Run daily at 09:00 UTC (04:00/05:00 US Eastern)
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+    inputs:
+      fetch_live:
+        description: "Run live polite HTTP freshness checks against issuer pages"
+        required: false
+        default: "true"
+        type: boolean
+
+jobs:
+  daily-refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build & seed verified store
+        run: npm run build && npm run seed
+
+      - name: Run freshness canary check
+        run: npm run freshness -- --canary
+
+      - name: Run daily intelligence refresh (terms snapshot, coverage diff, freshness)
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.fetch_live }}" = "false" ]; then
+            npm run refresh:daily
+          else
+            npm run refresh:daily -- --fetch
+          fi
+
+      - name: Upload daily intelligence artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-intelligence-report
+          path: |
+            data/daily-refresh-report.json
+            data/review-queue.json
+          if-no-files-found: ignore
+          retention-days: 30

@@ -162,13 +162,34 @@ export function openapiJson(publicUrl: string): object {
       "/api/changes": {
         get: {
           operationId: "monitorMaterialChanges",
-          summary: "Material offer changes since a date or snapshot cursor (Layer 4 Monitor)",
+          summary: "Material offer changes since a date, snapshot cursor, or saved decision_id (Layer 4 Monitor)",
           parameters: [
             { name: "since", in: "query", schema: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$" } },
             { name: "cursor", in: "query", schema: { type: "integer", minimum: 0 } },
+            { name: "decision_id", in: "query", schema: { type: "string" } },
           ],
           responses: {
-            "200": { description: "Material changes and version cursor", content: json({ type: "object", additionalProperties: true }) },
+            "200": { description: "Material changes, version cursor, and affected_decision_ids", content: json({ type: "object", additionalProperties: true }) },
+            "400": errorResponse("invalid_param"),
+          },
+        },
+      },
+      "/api/candidates": {
+        get: {
+          operationId: "listOpportunityCandidates",
+          summary: "Universal always-improving candidate verification queue (never auto-published until issuer-verified)",
+          responses: {
+            "200": { description: "Pending candidate submissions awaiting issuer verification", content: json({ type: "object", additionalProperties: true }) },
+            "400": errorResponse("invalid_param"),
+          },
+        },
+      },
+      "/api/credits/balance": {
+        get: {
+          operationId: "getAgentCreditBalance",
+          summary: "Check earned outcome-reporting API credit balance (via X-Benefits-Agent-Credit header) redeemable on /api/x402/* routes",
+          responses: {
+            "200": { description: "Agent credit balance and redemption rates", content: json({ type: "object", additionalProperties: true }) },
             "400": errorResponse("invalid_param"),
           },
         },

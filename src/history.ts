@@ -1,5 +1,5 @@
 /**
- * Benefits City — Immutable Terms History & Material Change Monitor (Layer 4 + Moat).
+ * Benefits City — Immutable Terms History, Saved Decisions & Material Change Monitor (Layer 4 + Moat).
  *
  * Appends immutable snapshots of offer terms keyed by (offer_id, content_hash) so an
  * autonomous agent can:
@@ -7,6 +7,8 @@
  *      the principal opened an account 90 days ago).
  *   2. Query only material changes since a date/cursor (`getMaterialChangesSince`) without
  *      paying for empty polling responses.
+ *   3. Track `decision_id` records from Layer 3 Optimize so `/api/changes` can report
+ *      `affected_decision_ids` when an offer inside a prior plan changes materially.
  *
  * History rows are append-only: existing snapshots are never overwritten.
  */
@@ -14,6 +16,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import Database from "better-sqlite3";
+import { resolveStorePath } from "./storage.js";
 import type { Bonus } from "./types.js";
 
 export interface TermSnapshot {
@@ -60,17 +63,20 @@ export interface MaterialChange {
   snapshot_id: number;
 }
 
+export interface SavedDecisionRecord {
+  decision_id: string;
+  created_at: string;
+  terms_cursor: number;
+  horizon_days: number;
+  opportunity_cost_apy_pct: number;
+  offer_ids: string[];
+}
+
 let _db: Database.Database | null = null;
 let _dbPath: string | null = null;
 
 function resolveHistoryDbPath(): string {
-  const explicit = (process.env.HISTORY_DB_PATH ?? "").trim();
-  if (explicit) return explicit;
-  const mainDb = (process.env.DB_PATH ?? "").trim();
-  if (mainDb && mainDb !== ":memory:") {
-    return path.join(path.dirname(mainDb), "terms-history.sqlite");
-  }
-  return path.resolve(process.cwd(), "data", "terms-history.sqlite");
+  return resolveStorePath("HISTORY_DB_PATH", "terms-history.sqlite");
 }
 
 function getHistoryDb(): Database.Database {
@@ -88,7 +94,9 @@ function getHistoryDb(): Database.Database {
     fs.mkdirSync(path.dirname(target), { recursive: true });
   }
   const db = new Database(target);
-  db.pragma("journal_mode = WAL");
+  if (target !== ":memory:") {
+    db.pragma("journal_mode = WAL");
+  }
   db.exec(`
     CREATE TABLE IF NOT EXISTS offer_term_snapshots (
       snapshot_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -113,6 +121,16 @@ function getHistoryDb(): Database.Database {
     );
     CREATE INDEX IF NOT EXISTS idx_ots_offer_date ON offer_term_snapshots(offer_id, effective_date, snapshot_id);
     CREATE INDEX IF NOT EXISTS idx_ots_effective ON offer_term_snapshots(effective_date, snapshot_id);
+
+    CREATE TABLE IF NOT EXISTS saved_decisions (
+      decision_id TEXT PRIMARY KEY,
+      created_at TEXT NOT NULL,
+      terms_cursor INTEGER NOT NULL,
+      horizon_days INTEGER NOT NULL,
+      opportunity_cost_apy_pct REAL NOT NULL,
+      offer_ids_json TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_sd_cursor ON saved_decisions(terms_cursor);
   `);
   _db = db;
   _dbPath = target;
@@ -129,6 +147,61 @@ export function closeHistoryStore(): void {
     _db = null;
     _dbPath = null;
   }
+}
+
+export function currentTermsCursor(): number {
+  const db = getHistoryDb();
+  const row = db.prepare(`SELECT COALESCE(MAX(snapshot_id), 0) AS c FROM offer_term_snapshots`).get() as { c: number };
+  return row.c;
+}
+
+export function recordDecision(params: {
+  offer_ids: string[];
+  horizon_days: number;
+  opportunity_cost_apy_pct: number;
+  now?: Date;
+}): SavedDecisionRecord {
+  const db = getHistoryDb();
+  const createdAt = (params.now ?? new Date()).toISOString();
+  const cursor = currentTermsCursor();
+  const decisionId = `dec_${crypto.randomBytes(8).toString("hex")}`;
+  const uniqueIds = [...new Set(params.offer_ids)];
+  db.prepare(`
+    INSERT INTO saved_decisions (
+      decision_id, created_at, terms_cursor, horizon_days, opportunity_cost_apy_pct, offer_ids_json
+    ) VALUES (?, ?, ?, ?, ?, ?)
+  `).run(
+    decisionId,
+    createdAt,
+    cursor,
+    params.horizon_days,
+    params.opportunity_cost_apy_pct,
+    JSON.stringify(uniqueIds),
+  );
+  return {
+    decision_id: decisionId,
+    created_at: createdAt,
+    terms_cursor: cursor,
+    horizon_days: params.horizon_days,
+    opportunity_cost_apy_pct: params.opportunity_cost_apy_pct,
+    offer_ids: uniqueIds,
+  };
+}
+
+export function getDecision(decisionId: string): SavedDecisionRecord | null {
+  const db = getHistoryDb();
+  const row = db
+    .prepare(`SELECT * FROM saved_decisions WHERE decision_id = ? LIMIT 1`)
+    .get(decisionId) as Record<string, unknown> | undefined;
+  if (!row) return null;
+  return {
+    decision_id: String(row.decision_id),
+    created_at: String(row.created_at),
+    terms_cursor: Number(row.terms_cursor),
+    horizon_days: Number(row.horizon_days),
+    opportunity_cost_apy_pct: Number(row.opportunity_cost_apy_pct),
+    offer_ids: JSON.parse(String(row.offer_ids_json)) as string[],
+  };
 }
 
 export function computeTermsHash(b: Bonus): string {
@@ -261,7 +334,13 @@ export function getOfferAsOf(offerId: string, asOfDate: string): TermSnapshot | 
   return row ? rowToSnapshot(row) : null;
 }
 
-export function historyStats(): { total_snapshots: number; tracked_offers: number; earliest_date: string | null; latest_date: string | null } {
+export function historyStats(): {
+  total_snapshots: number;
+  tracked_offers: number;
+  saved_decisions: number;
+  earliest_date: string | null;
+  latest_date: string | null;
+} {
   const db = getHistoryDb();
   const row = db
     .prepare(
@@ -269,9 +348,11 @@ export function historyStats(): { total_snapshots: number; tracked_offers: numbe
        FROM offer_term_snapshots`,
     )
     .get() as { total: number; offers: number; earliest: string | null; latest: string | null };
+  const decRow = db.prepare(`SELECT COUNT(*) AS c FROM saved_decisions`).get() as { c: number };
   return {
     total_snapshots: row.total,
     tracked_offers: row.offers,
+    saved_decisions: decRow.c,
     earliest_date: row.earliest,
     latest_date: row.latest,
   };
@@ -279,13 +360,20 @@ export function historyStats(): { total_snapshots: number; tracked_offers: numbe
 
 /**
  * Layer 4 Monitor: return only material changes since `sinceDate` (YYYY-MM-DD) or
- * `afterSnapshotId`, with a deterministic version cursor.
+ * `afterSnapshotId`, with a deterministic version cursor and `affected_decision_ids`.
+ * When `decisionId` is supplied, automatically scopes to changes after that decision's
+ * cursor that affect offers inside that decision.
  */
-export function getMaterialChangesSince(opts: { sinceDate?: string; afterSnapshotId?: number } = {}): {
+export function getMaterialChangesSince(
+  opts: { sinceDate?: string; afterSnapshotId?: number; decisionId?: string } = {},
+): {
   cursor: number;
   since_date: string | null;
   has_material_changes: boolean;
   change_count: number;
+  affected_decision_ids: string[];
+  decision_id?: string;
+  decision_invalidated?: boolean;
   changes: MaterialChange[];
 } {
   const db = getHistoryDb();
@@ -295,6 +383,15 @@ export function getMaterialChangesSince(opts: { sinceDate?: string; afterSnapsho
   const snapshots = allRows.map(rowToSnapshot);
   const maxId = snapshots.length ? snapshots[snapshots.length - 1].snapshot_id : 0;
 
+  let targetDecision: SavedDecisionRecord | null = null;
+  let effectiveAfterId = opts.afterSnapshotId;
+  if (opts.decisionId) {
+    targetDecision = getDecision(opts.decisionId);
+    if (targetDecision && effectiveAfterId == null) {
+      effectiveAfterId = targetDecision.terms_cursor;
+    }
+  }
+
   const prevByOffer = new Map<string, TermSnapshot>();
   const changes: MaterialChange[] = [];
 
@@ -302,8 +399,9 @@ export function getMaterialChangesSince(opts: { sinceDate?: string; afterSnapsho
     const prev = prevByOffer.get(snap.offer_id);
     prevByOffer.set(snap.offer_id, snap);
 
-    if (opts.afterSnapshotId != null && snap.snapshot_id <= opts.afterSnapshotId) continue;
+    if (effectiveAfterId != null && snap.snapshot_id <= effectiveAfterId) continue;
     if (opts.sinceDate && snap.effective_date < opts.sinceDate) continue;
+    if (targetDecision && !targetDecision.offer_ids.includes(snap.offer_id)) continue;
 
     if (!prev) {
       changes.push({
@@ -357,11 +455,34 @@ export function getMaterialChangesSince(opts: { sinceDate?: string; afterSnapsho
     });
   }
 
-  return {
+  // Compute affected_decision_ids from saved_decisions whose offers changed after their cursor
+  const affectedDecisionIds: string[] = [];
+  if (changes.length > 0) {
+    const decisionRows = db
+      .prepare(`SELECT decision_id, terms_cursor, offer_ids_json FROM saved_decisions`)
+      .all() as { decision_id: string; terms_cursor: number; offer_ids_json: string }[];
+    for (const d of decisionRows) {
+      const offerIds = JSON.parse(d.offer_ids_json) as string[];
+      const impacted = changes.some((c) => c.snapshot_id > d.terms_cursor && offerIds.includes(c.offer_id));
+      if (impacted) affectedDecisionIds.push(d.decision_id);
+    }
+  }
+
+  const base = {
     cursor: maxId,
     since_date: opts.sinceDate ?? null,
     has_material_changes: changes.length > 0,
     change_count: changes.length,
+    affected_decision_ids: affectedDecisionIds,
     changes,
   };
+
+  if (opts.decisionId) {
+    return {
+      ...base,
+      decision_id: opts.decisionId,
+      decision_invalidated: targetDecision ? changes.length > 0 : false,
+    };
+  }
+  return base;
 }

@@ -15,6 +15,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import Database from "better-sqlite3";
+import { isPersistentVolumeActive, resolvePersistentDataDir } from "./storage.js";
 
 export type SettlementStatus =
   | "in_flight"
@@ -48,6 +49,7 @@ function resolveStorePath(explicitPath?: string): string {
   if (explicitPath) return explicitPath;
   if (process.env.X402_STATE_DB_PATH) return process.env.X402_STATE_DB_PATH;
   if (process.env.METRICS_DB_PATH) return process.env.METRICS_DB_PATH;
+  if (isPersistentVolumeActive()) return path.join(resolvePersistentDataDir(), "x402-state.sqlite");
   return ":memory:";
 }
 

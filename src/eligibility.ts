@@ -22,12 +22,14 @@
  */
 import { isUsStateCode } from "./contract.js";
 import { listAll } from "./db.js";
+import { recordDecision } from "./history.js";
 import { toPublic } from "./links.js";
 import type { Bonus, BonusType } from "./types.js";
 
 export const ELIGIBILITY_CONTRACT_VERSION = "2026-12-eligibility-v1";
 export const DEFAULT_FRESHNESS_MAX_AGE_DAYS = 30;
-export const DEFAULT_HORIZON_DAYS = 90;
+export const DEFAULT_HORIZON_DAYS = 180;
+export const DEFAULT_OPPORTUNITY_COST_APY_PCT = 4.0;
 
 export type EligibilityScope = "personal_bank_savings" | "all";
 export type VerificationTier = "issuer_confirmed" | "secondary_source" | "unverified";
@@ -65,6 +67,7 @@ export interface EligibilityInputRaw {
   prior_bonus_banks?: unknown;
   allow_sequential_reuse?: unknown;
   horizon_days?: unknown;
+  opportunity_cost_apy_pct?: unknown;
   max_offers?: unknown;
 }
 
@@ -81,6 +84,7 @@ export interface NormalizedEligibilityInput {
   prior_bonus_banks: string[];
   allow_sequential_reuse: boolean;
   horizon_days: number;
+  opportunity_cost_apy_pct: number;
   max_offers: number;
 }
 
@@ -146,6 +150,10 @@ export interface EvaluatedOffer {
     achievable_bonus_usd: number;
     unavoidable_fees_usd: number;
     bonus_minus_unavoidable_fees_usd: number;
+    hold_days_modeled: number;
+    opportunity_cost_usd: number;
+    net_economic_value_usd: number;
+    annualized_effective_apy_pct: number | null;
     required_cash_usd: number;
     required_monthly_payroll_usd: number | null;
     conditional_or_unknown_costs: string[];
@@ -182,6 +190,8 @@ export interface LegacyOfferSummary {
 
 export interface EligibilityEvaluationResult {
   contract_version: string;
+  decision_id: string;
+  terms_cursor: number;
   generated_at: string;
   as_of_date_et: string;
   freshness_policy: {
@@ -191,6 +201,8 @@ export interface EligibilityEvaluationResult {
   };
   inputs: NormalizedEligibilityInput;
   summary: {
+    horizon_days: number;
+    opportunity_cost_apy_pct: number;
     ranked_selected_count: number;
     fits_count: number;
     needs_information_count: number;
@@ -201,6 +213,9 @@ export interface EligibilityEvaluationResult {
     total_headline_bonus_usd: number;
     total_unavoidable_fees_usd: number;
     total_bonus_minus_unavoidable_fees_usd: number;
+    total_opportunity_cost_usd: number;
+    total_net_economic_value_usd: number;
+    portfolio_effective_apy_pct: number | null;
     total_cash_allocated_peak_usd: number;
     remaining_cash_usd: number | null;
     excluded_costs_note: string;
@@ -346,6 +361,14 @@ export function validateEligibilityInput(
     horizon_days = raw.horizon_days;
   }
 
+  let opportunity_cost_apy_pct = DEFAULT_OPPORTUNITY_COST_APY_PCT;
+  if (raw.opportunity_cost_apy_pct !== undefined && raw.opportunity_cost_apy_pct !== null) {
+    if (typeof raw.opportunity_cost_apy_pct !== "number" || !Number.isFinite(raw.opportunity_cost_apy_pct) || raw.opportunity_cost_apy_pct < 0 || raw.opportunity_cost_apy_pct > 25) {
+      throw new EligibilityValidationError("opportunity_cost_apy_pct must be a number between 0 and 25", "opportunity_cost_apy_pct");
+    }
+    opportunity_cost_apy_pct = Math.round(raw.opportunity_cost_apy_pct * 100) / 100;
+  }
+
   let max_offers = 5;
   if (raw.max_offers !== undefined && raw.max_offers !== null) {
     if (typeof raw.max_offers !== "number" || !Number.isInteger(raw.max_offers) || raw.max_offers < 1 || raw.max_offers > 10) {
@@ -367,6 +390,7 @@ export function validateEligibilityInput(
     prior_bonus_banks,
     allow_sequential_reuse,
     horizon_days,
+    opportunity_cost_apy_pct,
     max_offers,
   };
 }
@@ -670,6 +694,18 @@ export function evaluateEligibility(
         ? Math.ceil(terms.qualifying_dd_total_usd / Math.max(1, (terms.qualifying_dd_window_days ?? 90) / 30))
         : null;
 
+    const bonusMinusFees = Math.max(0, achievableBonus - unavoidableFees);
+    const holdDaysModeled = reqCash > 0 ? Math.max(1, terms.hold_days ?? 90) : 0;
+    const oppCostUsd =
+      reqCash > 0
+        ? Math.round(reqCash * (inputs.opportunity_cost_apy_pct / 100) * (holdDaysModeled / 365) * 100) / 100
+        : 0;
+    const netEconUsd = Math.round((bonusMinusFees - oppCostUsd) * 100) / 100;
+    const effApyPct =
+      reqCash > 0 && holdDaysModeled > 0
+        ? Math.round((bonusMinusFees / reqCash) * (365 / holdDaysModeled) * 10000) / 100
+        : null;
+
     const baseEval: EvaluatedOffer = {
       id: b.id,
       bank_or_issuer: b.bank_or_issuer,
@@ -693,7 +729,11 @@ export function evaluateEligibility(
         headline_bonus_usd: b.bonus_amount_usd,
         achievable_bonus_usd: achievableBonus,
         unavoidable_fees_usd: unavoidableFees,
-        bonus_minus_unavoidable_fees_usd: Math.max(0, achievableBonus - unavoidableFees),
+        bonus_minus_unavoidable_fees_usd: bonusMinusFees,
+        hold_days_modeled: holdDaysModeled,
+        opportunity_cost_usd: oppCostUsd,
+        net_economic_value_usd: netEconUsd,
+        annualized_effective_apy_pct: effApyPct,
         required_cash_usd: reqCash,
         required_monthly_payroll_usd: reqMonthlyPayroll,
         conditional_or_unknown_costs: conditionalCosts,
@@ -1012,6 +1052,19 @@ export function evaluateEligibility(
   const totalHeadline = selectedPlan.reduce((s, o) => s + o.financials.achievable_bonus_usd, 0);
   const totalUnavoidableFees = selectedPlan.reduce((s, o) => s + o.financials.unavoidable_fees_usd, 0);
   const totalBonusMinusFees = selectedPlan.reduce((s, o) => s + o.financials.bonus_minus_unavoidable_fees_usd, 0);
+  const totalOppCost = Math.round(selectedPlan.reduce((s, o) => s + o.financials.opportunity_cost_usd, 0) * 100) / 100;
+  const totalNetEcon = Math.round((totalBonusMinusFees - totalOppCost) * 100) / 100;
+  const portfolioEffApy =
+    peakCash > 0 && inputs.horizon_days > 0
+      ? Math.round((totalBonusMinusFees / peakCash) * (365 / inputs.horizon_days) * 10000) / 100
+      : null;
+
+  const savedDecision = recordDecision({
+    offer_ids: selectedPlan.map((o) => o.id),
+    horizon_days: inputs.horizon_days,
+    opportunity_cost_apy_pct: inputs.opportunity_cost_apy_pct,
+    now,
+  });
 
   // Legacy offers[] summary for backward-compatible callers
   const legacyOffers: LegacyOfferSummary[] = selectedPlan.map((o) => {
@@ -1045,6 +1098,8 @@ export function evaluateEligibility(
 
   return {
     contract_version: ELIGIBILITY_CONTRACT_VERSION,
+    decision_id: savedDecision.decision_id,
+    terms_cursor: savedDecision.terms_cursor,
     generated_at: now.toISOString(),
     as_of_date_et: todayET,
     freshness_policy: {
@@ -1054,6 +1109,8 @@ export function evaluateEligibility(
     },
     inputs,
     summary: {
+      horizon_days: inputs.horizon_days,
+      opportunity_cost_apy_pct: inputs.opportunity_cost_apy_pct,
       ranked_selected_count: selectedPlan.length,
       fits_count: finalFits.length,
       needs_information_count: needsInfoList.length,
@@ -1064,6 +1121,9 @@ export function evaluateEligibility(
       total_headline_bonus_usd: totalHeadline,
       total_unavoidable_fees_usd: totalUnavoidableFees,
       total_bonus_minus_unavoidable_fees_usd: totalBonusMinusFees,
+      total_opportunity_cost_usd: totalOppCost,
+      total_net_economic_value_usd: totalNetEcon,
+      portfolio_effective_apy_pct: portfolioEffApy,
       total_cash_allocated_peak_usd: peakCash,
       remaining_cash_usd: remainingCash,
       excluded_costs_note: excludedCostsBase,

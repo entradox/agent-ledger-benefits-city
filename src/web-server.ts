@@ -64,8 +64,19 @@ import {
   type VerifyRequirementsInputRaw,
 } from "./verify.js";
 import {
+  CANDIDATE_STATUSES,
+  CandidateValidationError,
+  closeCandidatesStore,
+  listOpportunityCandidates,
+  submitOpportunityCandidate,
+  type CandidateStatus,
+  type CandidateSubmissionRaw,
+} from "./candidates.js";
+import {
+  CREDIT_PRICING_UNITS,
   OutcomeValidationError,
   closeOutcomesStore,
+  getAgentCreditBalance,
   getOfferOutcomeStats,
   getOpportunityGraphSummary,
   reportOutcome,
@@ -265,8 +276,8 @@ export function createAppServer(): http.Server {
     res.writeHead(204, {
       "access-control-allow-origin": "*",
       "access-control-allow-methods": "GET, POST, HEAD, OPTIONS",
-      "access-control-allow-headers": "content-type, payment-signature, x-payment, x-x402-bypass, mcp-session-id",
-      "access-control-expose-headers": "payment-required, payment-response, x-idempotent-replay",
+      "access-control-allow-headers": "content-type, payment-signature, x-payment, x-x402-bypass, x-benefits-agent-credit, mcp-session-id",
+      "access-control-expose-headers": "payment-required, payment-response, x-idempotent-replay, x-benefits-payment-method, x-benefits-credit-spent, x-benefits-credit-remaining",
     });
     res.end();
     return;
@@ -377,8 +388,18 @@ export function createAppServer(): http.Server {
               { "cache-control": "no-store" },
             );
           }
-          canonicalRequestBody = since ? `since=${since}` : "";
-          computeResponse = () => catalogDelta(since) as unknown as Record<string, unknown>;
+          const decisionId = url.searchParams.get("decision_id") ?? undefined;
+          if (decisionId && !/^[A-Za-z0-9_-]{4,64}$/.test(decisionId)) {
+            return send(
+              res,
+              400,
+              "application/json; charset=utf-8",
+              JSON.stringify(errorEnvelope("invalid_param", "decision_id must be a valid decision identifier", "decision_id")),
+              { "cache-control": "no-store" },
+            );
+          }
+          canonicalRequestBody = [since ? `since=${since}` : "", decisionId ? `decision_id=${decisionId}` : ""].filter(Boolean).join("&");
+          computeResponse = () => catalogDelta(since, undefined, decisionId) as unknown as Record<string, unknown>;
         } else if (pathname === "/api/x402/verify") {
           let body: VerifyRequirementsInputRaw;
           try {
@@ -479,10 +500,13 @@ export function createAppServer(): http.Server {
 
         const okHeaders: Record<string, string> = {
           "cache-control": "no-store",
-          "access-control-expose-headers": "payment-required, payment-response, x-idempotent-replay",
+          "access-control-expose-headers": "payment-required, payment-response, x-idempotent-replay, x-benefits-payment-method, x-benefits-credit-spent, x-benefits-credit-remaining",
         };
         if (outcome.paymentResponseHeader) okHeaders["payment-response"] = outcome.paymentResponseHeader;
         if (outcome.replayed) okHeaders["x-idempotent-replay"] = "true";
+        if (outcome.paymentMethod) okHeaders["x-benefits-payment-method"] = outcome.paymentMethod;
+        if (outcome.creditUnitsSpent != null) okHeaders["x-benefits-credit-spent"] = String(outcome.creditUnitsSpent);
+        if (outcome.creditBalanceRemaining != null) okHeaders["x-benefits-credit-remaining"] = String(outcome.creditBalanceRemaining);
 
         confirmPaidDelivery(
           req,
@@ -558,6 +582,44 @@ export function createAppServer(): http.Server {
               status,
               "application/json; charset=utf-8",
               JSON.stringify(errorEnvelope(status === 404 ? "not_found" : "invalid_param", err.message, err.param, err.code)),
+              { "cache-control": "no-store" },
+            );
+          }
+          throw err;
+        }
+      }
+
+      /* Universal always-improving candidate intake queue (POST /api/candidates) */
+      if (pathname === "/api/candidates" && req.method === "POST") {
+        let body: CandidateSubmissionRaw;
+        try {
+          body = (await readJsonBody(req)) as CandidateSubmissionRaw;
+        } catch {
+          return send(
+            res,
+            400,
+            "application/json; charset=utf-8",
+            JSON.stringify(errorEnvelope("invalid_param", "Request body must be a valid JSON object")),
+            { "cache-control": "no-store" },
+          );
+        }
+        try {
+          const result = submitOpportunityCandidate(body);
+          recordFeedHit(req, "api/candidates:post");
+          return send(
+            res,
+            result.status === "queued_for_verification" ? 201 : 200,
+            "application/json; charset=utf-8",
+            JSON.stringify(result, null, 2),
+            { "cache-control": "no-store" },
+          );
+        } catch (err) {
+          if (err instanceof CandidateValidationError) {
+            return send(
+              res,
+              400,
+              "application/json; charset=utf-8",
+              JSON.stringify(errorEnvelope("invalid_param", err.message, err.param, err.code)),
               { "cache-control": "no-store" },
             );
           }
@@ -764,12 +826,51 @@ export function createAppServer(): http.Server {
           }
           afterSnapshotId = Number(rawCursor);
         }
+        const decisionId = url.searchParams.get("decision_id") ?? undefined;
+        if (decisionId && !/^[A-Za-z0-9_-]{4,64}$/.test(decisionId)) {
+          return send(
+            res,
+            400,
+            "application/json; charset=utf-8",
+            JSON.stringify(errorEnvelope("invalid_param", "decision_id must be a valid decision identifier", "decision_id")),
+          );
+        }
         recordFeedHit(req, "api/changes");
         return send(
           res,
           200,
           "application/json; charset=utf-8",
-          JSON.stringify(getMaterialChangesSince({ sinceDate: since, afterSnapshotId }), null, 2),
+          JSON.stringify(getMaterialChangesSince({ sinceDate: since, afterSnapshotId, decisionId }), null, 2),
+        );
+      }
+      if (pathname === "/api/candidates") {
+        const rawStatus = url.searchParams.get("status") ?? undefined;
+        if (rawStatus && !(CANDIDATE_STATUSES as readonly string[]).includes(rawStatus)) {
+          return send(
+            res,
+            400,
+            "application/json; charset=utf-8",
+            JSON.stringify(errorEnvelope("invalid_param", `status must be one of: ${CANDIDATE_STATUSES.join(", ")}`, "status")),
+          );
+        }
+        recordFeedHit(req, "api/candidates:get");
+        return send(
+          res,
+          200,
+          "application/json; charset=utf-8",
+          JSON.stringify(listOpportunityCandidates({ status: rawStatus as CandidateStatus | undefined }), null, 2),
+          { "cache-control": "no-store" },
+        );
+      }
+      if (pathname === "/api/credits/balance") {
+        const fp = String(req.headers["x-benefits-agent-credit"] ?? url.searchParams.get("agent_fingerprint") ?? "").trim();
+        recordFeedHit(req, "api/credits/balance");
+        return send(
+          res,
+          200,
+          "application/json; charset=utf-8",
+          JSON.stringify({ ...getAgentCreditBalance(fp), pricing_units: CREDIT_PRICING_UNITS }, null, 2),
+          { "cache-control": "no-store" },
         );
       }
       const histMatch = pathname.match(/^\/api\/history\/([A-Za-z0-9_-]+)$/);
@@ -1045,6 +1146,7 @@ if (isMain) {
       closeX402Store();
       closeHistoryStore();
       closeOutcomesStore();
+      closeCandidatesStore();
       process.exit(0);
     });
   }

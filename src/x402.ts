@@ -45,6 +45,7 @@ import {
   hasPriorPaidDeliveryToday,
   recordFunnelEvent,
 } from "./metrics.js";
+import { CREDIT_PRICING_UNITS, redeemAgentCredits } from "./outcomes.js";
 import { daysUntil } from "./stats.js";
 import type { Bonus } from "./types.js";
 import {
@@ -294,6 +295,12 @@ function getFacilitator(cfg: ReturnType<typeof x402Config>): FacilitatorAdapter 
   return new HTTPFacilitatorClient({ url: cfg.facilitator });
 }
 
+export function creditUnitsForRoute(route: X402RouteSpec): number {
+  if (route.price_usd === "0.05") return CREDIT_PRICING_UNITS["0.05"];
+  if (route.price_usd === "0.10") return CREDIT_PRICING_UNITS["0.10"];
+  return Math.max(1, Math.round(Number(route.price_usd) * 200));
+}
+
 export type X402ExecutionOutcome =
   | { kind: "disabled"; status: 503; body: Record<string, unknown> }
   | { kind: "challenge"; status: 402; body: PaymentRequired; paymentRequiredHeader: string; paymentResponseHeader?: string }
@@ -307,6 +314,9 @@ export type X402ExecutionOutcome =
       settlementId?: string | null;
       replayed: boolean;
       trafficClass: TrafficClass;
+      paymentMethod?: "x402" | "agent_credit" | "dev_bypass";
+      creditUnitsSpent?: number;
+      creditBalanceRemaining?: number;
     };
 
 const inFlight = new Map<string, Promise<X402ExecutionOutcome>>();
@@ -366,6 +376,28 @@ export async function executePaidRoute(args: {
         bodyText,
         replayed: false,
         trafficClass: "qa",
+        paymentMethod: "dev_bypass",
+      };
+    }
+  }
+
+  // Layer 6 Flywheel: redeem earned outcome-reporting API credits via X-Benefits-Agent-Credit
+  const creditFingerprint = String(args.req.headers["x-benefits-agent-credit"] ?? "").trim();
+  if (creditFingerprint) {
+    const unitsNeeded = creditUnitsForRoute(args.route);
+    // Compute first so compute errors never deduct agent credits
+    const computedText = JSON.stringify(args.computeResponse(), null, 2);
+    const redemption = redeemAgentCredits(creditFingerprint, unitsNeeded);
+    if (redemption.redeemed) {
+      return {
+        kind: "ok",
+        status: 200,
+        bodyText: computedText,
+        replayed: false,
+        trafficClass,
+        paymentMethod: "agent_credit",
+        creditUnitsSpent: redemption.spent_units,
+        creditBalanceRemaining: redemption.remaining_units,
       };
     }
   }
@@ -743,7 +775,7 @@ export function optimizeBonusStack(raw: OptimizeInput, options: EligibilityOptio
 
 /* ----------------------------------------------------- delta feed */
 
-export function catalogDelta(since?: string, afterSnapshotId?: number) {
+export function catalogDelta(since?: string, afterSnapshotId?: number, decisionId?: string) {
   const cutoff = since && /^\d{4}-\d{2}-\d{2}$/.test(since) ? since : null;
   const all = listAll().filter((b) => b.status !== "expired");
   const updated = cutoff
@@ -755,6 +787,7 @@ export function catalogDelta(since?: string, afterSnapshotId?: number) {
   const material = getMaterialChangesSince({
     sinceDate: cutoff ?? undefined,
     afterSnapshotId,
+    decisionId,
   });
   return {
     generated_at: new Date().toISOString(),
@@ -762,6 +795,8 @@ export function catalogDelta(since?: string, afterSnapshotId?: number) {
     version_cursor: material.cursor,
     has_material_changes: material.has_material_changes,
     material_changes_count: material.change_count,
+    affected_decision_ids: material.affected_decision_ids,
+    ...(decisionId ? { decision_id: decisionId, decision_invalidated: material.decision_invalidated } : {}),
     material_changes: material.changes,
     updated_offers_count: updated.length,
     updated_offers: updated.map(toPublic),

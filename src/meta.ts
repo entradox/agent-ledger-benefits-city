@@ -184,7 +184,7 @@ export function ardJson(publicUrl: string): object {
       "Financial opportunity intelligence layer for autonomous AI agents. Issuer-cited discovery, deterministic eligibility & allocation, immutable terms history, material-change monitoring, and x402 v2 USDC settlement on Base.",
     homepage: `${base}/`,
     docs: `${base}/agents`,
-    mcp: { endpoint: `${base}/mcp`, transport: "streamable-http", auth: "none", tools_count: 11 },
+    mcp: { endpoint: `${base}/mcp`, transport: "streamable-http", auth: "none", tools_count: 12 },
     openapi: `${base}/openapi.json`,
     llms_txt: `${base}/llms.txt`,
     x402: `${base}/.well-known/x402.json`,

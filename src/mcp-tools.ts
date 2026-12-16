@@ -18,6 +18,7 @@ import { publicTrafficMeter, recordMcpCall } from "./metrics.js";
 import { BONUS_TYPES, LIMITS, errorEnvelope, isUsStateCode } from "./contract.js";
 import { publicBase, toPublic } from "./links.js";
 import { SERVER_VERSION, SKILL_URI } from "./meta.js";
+import { CandidateValidationError, submitOpportunityCandidate } from "./candidates.js";
 import { EligibilityValidationError } from "./eligibility.js";
 import { VerifyValidationError, verifyRequirements } from "./verify.js";
 import {
@@ -129,6 +130,8 @@ const trafficOutput = z.object({
 });
 const optimizePreviewOutput = z.object({
   contract_version: z.string(),
+  decision_id: z.string(),
+  terms_cursor: z.number(),
   generated_at: z.string(),
   as_of_date_et: z.string(),
   scope: z.string(),
@@ -198,6 +201,14 @@ const reportOutcomeOutput = z.object({
   status: z.enum(["recorded", "duplicate_ignored"]),
   outcome: z.record(z.string(), z.unknown()),
   credit_awarded_units: z.number(),
+  agent_credit_balance_units: z.number().optional(),
+});
+const submitCandidateOutput = z.object({
+  status: z.enum(["queued_for_verification", "already_tracked", "duplicate_queued"]),
+  existing_offer_id: z.string().optional(),
+  candidate: z.record(z.string(), z.unknown()).optional(),
+  auto_publish_allowed: z.literal(false),
+  message: z.string(),
 });
 
 function structured<T extends Record<string, unknown>>(obj: T) {
@@ -425,6 +436,19 @@ export function createMcpServer(): McpServer {
           .array(z.string())
           .optional()
           .describe("Banks from which the user previously received a bonus."),
+        horizon_days: z
+          .number()
+          .int()
+          .min(30)
+          .max(365)
+          .optional()
+          .describe("Planning horizon in days (default 180)."),
+        opportunity_cost_apy_pct: z
+          .number()
+          .min(0)
+          .max(25)
+          .optional()
+          .describe("Baseline yield APY % for idle-cash opportunity cost modeling (default 4.0)."),
       },
       outputSchema: optimizePreviewOutput,
       annotations: READ_ONLY_OPEN,
@@ -434,6 +458,8 @@ export function createMcpServer(): McpServer {
         const plan = optimizeBonusStack({ ...args, max_offers: 3 });
         return structured({
           contract_version: plan.contract_version,
+          decision_id: plan.decision_id,
+          terms_cursor: plan.terms_cursor,
           generated_at: plan.generated_at,
           as_of_date_et: plan.as_of_date_et,
           scope: plan.inputs.scope,
@@ -564,6 +590,12 @@ export function createMcpServer(): McpServer {
         denial_reason_code: z.enum(DENIAL_REASON_CODES).optional(),
         evidence_tier: z.enum(EVIDENCE_TIERS).optional(),
         notes: z.string().max(280).optional(),
+        agent_fingerprint: z
+          .string()
+          .min(12)
+          .max(128)
+          .optional()
+          .describe("Optional persistent agent token (hashed server-side) to accumulate redeemable API credits."),
       },
       outputSchema: reportOutcomeOutput,
       annotations: { readOnlyHint: false, openWorldHint: true, destructiveHint: false },
@@ -574,6 +606,37 @@ export function createMcpServer(): McpServer {
       } catch (err) {
         if (err instanceof OutcomeValidationError) {
           return errorResult(err.code === "not_found" ? "not_found" : "invalid_param", err.message, err.param, err.code);
+        }
+        throw err;
+      }
+    }),
+  );
+
+  server.registerTool(
+    "submit_opportunity_candidate",
+    {
+      title: "Submit a newly discovered US financial opportunity for verification",
+      description:
+        "Queue a newly discovered US bank, savings, credit card, or brokerage bonus (with official https:// source_url) for issuer-page verification. Never auto-publishes unverified offers.",
+      inputSchema: {
+        bank_or_issuer: z.string().min(2).max(80),
+        product_name: z.string().min(2).max(120),
+        bonus_type: z.enum(BONUS_TYPES),
+        bonus_amount_usd: z.number().min(0).max(100000),
+        source_url: z.string().url(),
+        states_available: z.union([z.literal("nationwide"), z.array(z.string())]).optional(),
+        expiry_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        notes: z.string().max(280).optional(),
+      },
+      outputSchema: submitCandidateOutput,
+      annotations: { readOnlyHint: false, openWorldHint: true, destructiveHint: false },
+    },
+    timed("submit_opportunity_candidate", async (args) => {
+      try {
+        return structured(submitOpportunityCandidate(args) as unknown as Record<string, unknown>);
+      } catch (err) {
+        if (err instanceof CandidateValidationError) {
+          return errorResult("invalid_param", err.message, err.param, err.code);
         }
         throw err;
       }
