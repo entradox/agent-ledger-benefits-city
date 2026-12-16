@@ -70,3 +70,43 @@ test("Morgan C1: no page, footer or llms.txt claims offers are verified/checked 
     assert.doesNotMatch(text, /Every US bank bonus/i, `${name} still claims to list every bonus`);
   }
 });
+
+test("browse page (/bonuses) is agent-native with 6-layer links, live REST/MCP query mirrors, and per-offer machine links", async () => {
+  const { browsePage } = await import("../site.js");
+  const publicUrl = process.env.PUBLIC_URL!;
+  const ctx = { basePath: "/benefits", publicUrl };
+
+  // Unfiltered default points JSON mirror to /api/bonuses.json
+  const baseHtml = browsePage(ctx, { type: "", state: "", min: "", dd: "", q: "", sort: "value" });
+  assert.match(baseHtml, /Financial Opportunity Intelligence Layer/);
+  assert.match(baseHtml, /Never leave money unclaimed/);
+  assert.match(baseHtml, /Agent-Native Financial Opportunity Index/);
+  assert.ok(baseHtml.includes(`<link rel="alternate" type="application/json" href="${publicUrl}/api/bonuses.json"`));
+  assert.ok(baseHtml.includes(`<link rel="alternate" type="text/markdown" href="${publicUrl}/llms-full.txt"`));
+  for (const layerPath of [
+    "/api/bonuses.json",
+    "/api/eligibility/sample",
+    "/api/changes",
+    "/api/graph/summary",
+    "/api/service-quality",
+    "/.well-known/x402.json",
+  ]) {
+    assert.ok(baseHtml.includes(layerPath), `missing 6-layer link ${layerPath}`);
+  }
+  // Per-offer machine metadata & direct JSON / History / Outcomes links
+  assert.match(baseHtml, /data-offer-id="bank-1"/);
+  assert.match(baseHtml, /\/api\/bonuses\/bank-1/);
+  assert.match(baseHtml, /\/api\/history\/bank-1/);
+  assert.match(baseHtml, /\/api\/outcomes\/bank-1/);
+
+  // Filtered query updates both REST mirror and MCP search_bonuses arguments
+  const filteredHtml = browsePage(ctx, { type: "savings", state: "GA", min: "100", dd: "no", q: "", sort: "value" });
+  assert.ok(
+    filteredHtml.includes(
+      `GET ${publicUrl}/api/search?bonus_type=savings&amp;state=GA&amp;min_bonus_amount_usd=100&amp;direct_deposit_required=false`,
+    ),
+  );
+  assert.match(filteredHtml, /&quot;tool&quot;: &quot;search_bonuses&quot;/);
+  assert.match(filteredHtml, /&quot;bonus_type&quot;: &quot;savings&quot;/);
+  assert.match(filteredHtml, /&quot;state&quot;: &quot;GA&quot;/);
+});

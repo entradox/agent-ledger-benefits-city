@@ -166,7 +166,7 @@ function kindLabel(b: Bonus): string {
   return "bank account";
 }
 
-/** One B2 offer card: wordmark tile, hero bonus, name, two requirements, trust stamp. */
+/** One B2 offer card: wordmark tile, hero bonus, name, two requirements, machine links, trust stamp. */
 export function offerCardB2(ctx: SiteContext, b: Bonus): string {
   const detail = bp(ctx, `/bonuses/${esc(b.id)}`);
   const est = b.bonus_type === "credit_card";
@@ -191,6 +191,10 @@ export function offerCardB2(ctx: SiteContext, b: Bonus): string {
     <div class="offer-hero">${heroHtml(b, est)}</div>
     <div class="offer-name"><a href="${detail}">${esc(b.bank_or_issuer)} · ${esc(b.product_name)}</a></div>
     ${reqs ? `<ul class="offer-reqs">${reqs}</ul>` : `<ul class="offer-reqs"></ul>`}
+    <div class="offer-machine" data-offer-id="${esc(b.id)}" data-bonus-type="${esc(b.bonus_type)}" data-bonus-usd="${b.bonus_amount_usd}" data-direct-deposit="${b.direct_deposit_required ? "true" : "false"}" data-verified="${esc(b.last_verified_date ?? "")}">
+      <span class="offer-id">${esc(b.id)}</span>
+      <span class="offer-api-links"><a href="${bp(ctx, `/api/bonuses/${esc(b.id)}`)}">JSON</a> · <a href="${bp(ctx, `/api/history/${esc(b.id)}`)}">History</a> · <a href="${bp(ctx, `/api/outcomes/${esc(b.id)}`)}">Outcomes</a></span>
+    </div>
     <div class="offer-stamp">${src}<span>${verified}</span></div>
   </article>`;
 }
@@ -677,18 +681,85 @@ export function browsePage(ctx: SiteContext, query: BrowseQuery): string {
     });
   }
 
-  const sel = (name: string, value: string, current: string) =>
+  const stats = getStats();
+  const base = ctx.publicUrl.replace(/\/+$/, "");
+  const restParams = new URLSearchParams();
+  const mcpArgs: Record<string, string | number | boolean> = {};
+  if (filters.bonus_type) {
+    restParams.set("bonus_type", filters.bonus_type);
+    mcpArgs.bonus_type = filters.bonus_type;
+  }
+  if (filters.state) {
+    restParams.set("state", filters.state);
+    mcpArgs.state = filters.state;
+  }
+  if (filters.min_bonus_amount_usd != null) {
+    restParams.set("min_bonus_amount_usd", String(filters.min_bonus_amount_usd));
+    mcpArgs.min_bonus_amount_usd = filters.min_bonus_amount_usd;
+  }
+  if (filters.direct_deposit_required != null) {
+    restParams.set("direct_deposit_required", String(filters.direct_deposit_required));
+    mcpArgs.direct_deposit_required = filters.direct_deposit_required;
+  }
+  if (filters.query) {
+    restParams.set("query", filters.query);
+    mcpArgs.query = filters.query;
+  }
+  const hasFilters = Array.from(restParams.keys()).length > 0;
+  const restPath = hasFilters ? `/api/search?${restParams.toString()}` : "/api/bonuses.json";
+  const restUrl = `${base}${restPath}`;
+  const mcpSnippet = JSON.stringify({ tool: "search_bonuses", arguments: mcpArgs }, null, 2);
+  const totalMatchedUsd = results.reduce((sum, b) => sum + (b.bonus_amount_usd > 0 ? b.bonus_amount_usd : 0), 0);
+
+  const sel = (_name: string, value: string, current: string) =>
     value === current ? " selected" : "";
 
   const body = `
-  <div class="wrap">
-    <div class="page-head">
-      <h1>Browse bonuses</h1>
-      <p>${results.length} offer${results.length === 1 ? "" : "s"} · every one with its source on record.</p>
+  <section class="agent-hero"><div class="wrap">
+    <div class="eyebrow">Financial Opportunity Intelligence Layer · Never leave money unclaimed</div>
+    <h1>Agent-Native Financial Opportunity Index</h1>
+    <p>Deterministic, issuer-cited US financial opportunity registry built for autonomous AI agents — zero sponsored placements, versioned terms history, and one endpoint to discover, evaluate, optimize, monitor, verify, and learn.</p>
+    <div class="hero-ctas" style="margin-top:24px;margin-bottom:28px">
+      <a class="btn" href="${bp(ctx, restPath)}">Open JSON mirror →</a>
+      <a class="btn btn-dark-outline" href="${bp(ctx, "/agents#connect")}">Connect MCP (/mcp)</a>
+      <a class="btn btn-dark-outline" href="${bp(ctx, "/api/service-quality")}">Live SLA (/api/service-quality)</a>
+      <a class="btn btn-dark-outline" href="${bp(ctx, "/.well-known/x402.json")}">x402 v2 Spec</a>
     </div>
+    <div class="stat-row">
+      <div class="stat"><div class="v mint">${results.length}</div><div class="k">matching records</div><div class="n">${stats.total_offers} active in registry</div></div>
+      <div class="stat"><div class="v">${formatUsd(totalMatchedUsd)}</div><div class="k">matched headline value</div><div class="n">deterministic sort · zero ads</div></div>
+      <div class="stat"><div class="v">11 MCP · 4 x402</div><div class="k">agent tool surface</div><div class="n">Streamable HTTP + Base USDC</div></div>
+      <div class="stat"><div class="v">${esc(stats.last_verified ?? "—")}</div><div class="k">last verification sweep</div><div class="n">issuer-cited · versioned</div></div>
+    </div>
+  </div></section>
+
+  <div class="wrap">
+    <section aria-label="Six-layer agent intelligence architecture">
+      <div class="layer-grid">
+        <div class="layer-card"><span class="layer-k">L1 · Discover (Free)</span><span class="layer-t">Structured Opportunity Feed</span><span class="layer-m">/api/search · /api/bonuses.json · /llms-full.txt</span><a href="${bp(ctx, "/api/bonuses.json")}">Inspect feed →</a></div>
+        <div class="layer-card"><span class="layer-k">L2 · Evaluate (Free / $0.10)</span><span class="layer-t">Deterministic Eligibility</span><span class="layer-m">/api/eligibility/sample · /api/x402/optimize</span><a href="${bp(ctx, "/api/eligibility/sample")}">Run synthetic sample →</a></div>
+        <div class="layer-card"><span class="layer-k">L3 · Optimize ($0.10 x402)</span><span class="layer-t">Portfolio &amp; Capital Allocation</span><span class="layer-m">POST /api/x402/optimize · optimize_bonus_stack</span><a href="${bp(ctx, "/agents#monetization")}">View x402 client →</a></div>
+        <div class="layer-card"><span class="layer-k">L4 · Monitor (Free / $0.05)</span><span class="layer-t">Material Changes &amp; History</span><span class="layer-m">/api/changes · /api/history/:id · /api/x402/delta</span><a href="${bp(ctx, "/api/changes")}">Check delta cursor →</a></div>
+        <div class="layer-card"><span class="layer-k">L5 · Verify ($0.05 x402)</span><span class="layer-t">Requirement Verification</span><span class="layer-m">POST /api/x402/verify · verify_requirements</span><a href="${bp(ctx, "/.well-known/x402.json")}">Verify schema →</a></div>
+        <div class="layer-card"><span class="layer-k">L6 · Learn &amp; Graph (Free)</span><span class="layer-t">Observed Real-World Outcomes</span><span class="layer-m">POST /api/outcomes · /api/graph/summary</span><a href="${bp(ctx, "/api/graph/summary")}">Inspect graph →</a></div>
+      </div>
+    </section>
+
+    <div class="split mirror-grid" aria-label="Live machine query mirrors">
+      <div class="panel">
+        <h3><span class="tag tag-agent">REST</span> Equivalent JSON Query</h3>
+        <pre class="code">GET ${esc(restUrl)}</pre>
+        <p style="margin:10px 0 0;font-size:13px"><a href="${bp(ctx, restPath)}">Fetch live JSON →</a> · <a href="${bp(ctx, "/llms-full.txt")}">llms-full.txt</a> · <a href="${bp(ctx, "/openapi.json")}">openapi.json</a></p>
+      </div>
+      <div class="panel">
+        <h3><span class="tag tag-agent">MCP</span> Equivalent Tool Call (<code>POST /mcp</code>)</h3>
+        <pre class="code">${esc(mcpSnippet)}</pre>
+      </div>
+    </div>
+
     <div class="filters">
       <form method="get" action="${bp(ctx, "/bonuses")}">
-        <div class="field"><label for="f-type">Type</label>
+        <div class="field"><label for="f-type">bonus_type</label>
           <select id="f-type" name="type">
             <option value=""${sel("type", "", query.type)}>All</option>
             <option value="bank_account"${sel("type", "bank_account", query.type)}>Bank accounts</option>
@@ -696,51 +767,57 @@ export function browsePage(ctx: SiteContext, query: BrowseQuery): string {
             <option value="savings"${sel("type", "savings", query.type)}>Savings accounts</option>
             <option value="brokerage"${sel("type", "brokerage", query.type)}>Brokerage</option>
           </select></div>
-        <div class="field"><label for="f-state">State</label>
+        <div class="field"><label for="f-state">state</label>
           <input id="f-state" name="state" value="${esc(query.state)}" placeholder="e.g. TX" maxlength="2" size="4" style="text-transform:uppercase"></div>
-        <div class="field"><label for="f-min">Min. bonus ($)</label>
-          <input id="f-min" name="min" type="number" min="0" step="50" value="${esc(query.min)}" placeholder="0" style="width:110px"></div>
-        <div class="field"><label for="f-dd">Direct deposit</label>
+        <div class="field"><label for="f-min">min_bonus_amount_usd</label>
+          <input id="f-min" name="min" type="number" min="0" step="50" value="${esc(query.min)}" placeholder="0" style="width:130px"></div>
+        <div class="field"><label for="f-dd">direct_deposit_required</label>
           <select id="f-dd" name="dd">
             <option value=""${sel("dd", "", query.dd)}>Any</option>
             <option value="yes"${sel("dd", "yes", query.dd)}>Required</option>
             <option value="no"${sel("dd", "no", query.dd)}>Not required</option>
           </select></div>
-        <div class="field"><label for="f-q">Search</label>
+        <div class="field"><label for="f-q">query</label>
           <input id="f-q" name="q" value="${esc(query.q)}" placeholder="Chase, Sapphire…" style="width:170px"></div>
-        <div class="field"><label for="f-sort">Sort by</label>
+        <div class="field"><label for="f-sort">sort</label>
           <select id="f-sort" name="sort">
-            <option value="value"${sel("sort", "value", query.sort)}>Highest bonus</option>
-            <option value="expiry"${sel("sort", "expiry", query.sort)}>Expiring first</option>
+            <option value="value"${sel("sort", "value", query.sort)}>bonus_amount_usd desc</option>
+            <option value="expiry"${sel("sort", "expiry", query.sort)}>expiry_date asc</option>
           </select></div>
-        <div class="field"><button class="btn" type="submit">Apply</button></div>
+        <div class="field"><button class="btn" type="submit">Run query</button></div>
       </form>
     </div>
-    <p class="result-count">${results.length} result${results.length === 1 ? "" : "s"}</p>
+    <p class="result-count">${results.length} matching record${results.length === 1 ? "" : "s"} · deterministic order · zero sponsored placements</p>
     ${
       results.length
         ? `<div id="offers">${categoryChips(results)}${offerSections(ctx, results)}</div>`
-        : `<div class="empty"><p><strong>No bonuses match those filters.</strong></p><p>Try widening the state or lowering the minimum bonus.</p></div>`
+        : `<div class="empty"><p><strong>No records match those query parameters.</strong></p><p>Widen <code>state</code> or lower <code>min_bonus_amount_usd</code>, or inspect the full feed at <a href="${bp(ctx, "/api/bonuses.json")}"><code>/api/bonuses.json</code></a>.</p></div>`
     }
     ${sponsorSlot(ctx)}
     <div style="height:40px"></div>
   </div>`;
 
-  // ItemList mirrors the rendered results exactly (results is already capped at 100).
+  // ItemList mirrors the rendered results exactly.
   // ItemList only — we list these offers, we don't sell them, so no Product/Offer markup.
   const itemList = ldScript({
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "Verified US signup bonuses",
+    name: "Agent-Native US Financial Opportunity Index",
     numberOfItems: results.length,
     itemListElement: results.map((b, i) => ({
       "@type": "ListItem",
       position: i + 1,
-      url: `${ctx.publicUrl.replace(/\/+$/, "")}/bonuses/${b.id}`,
+      url: `${base}/bonuses/${b.id}`,
       name: `${b.bank_or_issuer} ${b.product_name}`,
     })),
   });
-  return shell(ctx, "Browse Bonuses", "Search and filter every verified US bank account and credit card signup bonus.", body, "/bonuses", itemList);
+  const alternates = [
+    `<link rel="alternate" type="application/json" href="${esc(restUrl)}" title="JSON mirror of this query">`,
+    `<link rel="alternate" type="text/markdown" href="${esc(base)}/llms-full.txt" title="Full Markdown catalog for LLMs">`,
+    `<link rel="describedby" type="application/openapi+json" href="${esc(base)}/openapi.json">`,
+    itemList,
+  ].join("\n");
+  return shell(ctx, "Agent-Native Opportunity Index", "Machine-readable US financial opportunity registry for autonomous AI agents — issuer-cited, deterministic, versioned, zero sponsored placements.", body, "/bonuses", alternates);
 }
 
 /* ---------------- detail ---------------- */
