@@ -242,14 +242,15 @@ function sponsorBannerHtml(ctx: SiteContext): string {
 
 function nav(ctx: SiteContext): string {
   return `<header class="nav"><div class="wrap nav-inner">
-    <a class="brand" href="${bp(ctx, "/")}"><span class="brand-mark">B</span><span>${SITE_NAME}<small>an AI Agent City project</small></span></a>
+    <a class="brand" href="${bp(ctx, "/")}"><span class="brand-mark">B</span><span>${SITE_NAME}<small>financial opportunity intelligence for AI agents</small></span></a>
     <nav class="nav-links">
-      <a href="${bp(ctx, "/bonuses")}">Browse bonuses</a>
-      <a href="${bp(ctx, "/agents")}">For agents</a>
-      <a href="${bp(ctx, "/traffic")}">Live traffic</a>
+      <a href="${bp(ctx, "/bonuses")}">Opportunity Index</a>
+      <a href="${bp(ctx, "/agents")}">MCP &amp; x402 API</a>
+      <a href="${bp(ctx, "/traffic")}">Telemetry</a>
+      <a href="${bp(ctx, "/api/service-quality")}">SLA</a>
       <a href="${bp(ctx, "/about")}">About</a>
     </nav>
-    <a class="btn nav-cta" href="${bp(ctx, "/bonuses")}">Find a bonus</a>
+    <a class="btn nav-cta" href="${bp(ctx, "/agents#connect")}">Connect Agent →</a>
   </div></header>`;
 }
 
@@ -257,13 +258,13 @@ function nav(ctx: SiteContext): string {
 function seoFooterLinks(ctx: SiteContext): string {
   const paths = new Set(seoPaths());
   const links: [string, string][] = [
-    ["/banks", "Bonuses by bank"],
-    ["/best/bank-account", "Best bank account bonuses"],
-    ["/best/credit-card", "Best credit card bonuses"],
-    ["/best/savings", "Best savings bonuses"],
-    ["/best/brokerage", "Best brokerage bonuses"],
+    ["/banks", "Issuers index"],
+    ["/best/bank-account", "Top bank account offers"],
+    ["/best/credit-card", "Top credit card offers"],
+    ["/best/savings", "Top savings offers"],
+    ["/best/brokerage", "Top brokerage offers"],
     ["/best/balance-transfer", "Longest balance-transfer windows"],
-    ["/states", "Bonuses by state"],
+    ["/states", "Offers by state"],
     ["/expiring-soon", "Expiring soon"],
   ];
   return links.filter(([p]) => paths.has(p)).map(([p, t]) => `<li><a href="${bp(ctx, p)}">${t}</a></li>`).join("\n        ");
@@ -274,26 +275,28 @@ function footer(ctx: SiteContext): string {
     <div class="footer-grid">
       <div class="blurb">
         <a class="brand" href="${bp(ctx, "/")}"><span class="brand-mark">B</span><span>${SITE_NAME}</span></a>
-        <p>US bank account, savings, credit card and brokerage signup bonuses — each checked against a named source, structured for humans and AI agents alike. An AI Agent City project.</p>
+        <p>The financial opportunity intelligence layer for autonomous AI agents — deterministic, issuer-cited, versioned, and zero-sponsored. Never leave money unclaimed. An AI Agent City project.</p>
       </div>
-      <div><h4>Explore</h4><ul>
-        <li><a href="${bp(ctx, "/bonuses")}">Browse bonuses</a></li>
-        <li><a href="${bp(ctx, "/bonuses?type=bank_account")}">Bank account bonuses</a></li>
-        <li><a href="${bp(ctx, "/bonuses?type=credit_card")}">Credit card bonuses</a></li>
-        <li><a href="${bp(ctx, "/bonuses?type=brokerage")}">Brokerage bonuses</a></li>
-        <li><a href="${bp(ctx, "/agents")}">For agents</a></li>
-        <li><a href="${bp(ctx, "/traffic")}">Live agent traffic</a></li>
+      <div><h4>6-Layer Intelligence</h4><ul>
+        <li><a href="${bp(ctx, "/bonuses")}">Opportunity Index</a></li>
+        <li><a href="${bp(ctx, "/agents")}">MCP &amp; x402 Docs</a></li>
+        <li><a href="${bp(ctx, "/api/service-quality")}">Live SLA &amp; Benchmark</a></li>
+        <li><a href="${bp(ctx, "/api/changes")}">Material Changes (L4)</a></li>
+        <li><a href="${bp(ctx, "/api/graph/summary")}">Opportunity Graph (L6)</a></li>
+        <li><a href="${bp(ctx, "/traffic")}">Live Agent Telemetry</a></li>
         ${seoFooterLinks(ctx)}
       </ul></div>
-      <div><h4>Machine access</h4><ul>
+      <div><h4>Machine Surface</h4><ul>
         <li><a href="${bp(ctx, "/api/bonuses.json")}">JSON feed</a></li>
-        <li><a href="${bp(ctx, "/api/traffic")}">Agent traffic API</a></li>
+        <li><a href="${bp(ctx, "/openapi.json")}">OpenAPI 3.1</a></li>
         <li><a href="${bp(ctx, "/llms.txt")}">llms.txt</a></li>
         <li><a href="${bp(ctx, "/llms-full.txt")}">llms-full.txt</a></li>
-        <li><a href="${bp(ctx, "/.well-known/x402.json")}">x402 Pro API</a></li>
+        <li><a href="${bp(ctx, "/.well-known/x402.json")}">x402 v2 Pro API</a></li>
+        <li><a href="${bp(ctx, "/.well-known/mcp/server-card.json")}">MCP Server Card</a></li>
+        <li><a href="${bp(ctx, "/.well-known/agent.json")}">A2A Agent Card</a></li>
         <li><a href="${bp(ctx, "/api")}">API descriptor</a></li>
       </ul></div>
-      <div><h4>Trust</h4><ul>
+      <div><h4>Trust &amp; Policy</h4><ul>
         <li><a href="${bp(ctx, "/about")}">About</a></li>
         <li><a href="${bp(ctx, "/disclosure")}">Affiliate disclosure</a></li>
         <li><a href="${bp(ctx, "/privacy")}">Privacy</a></li>
@@ -303,7 +306,7 @@ function footer(ctx: SiteContext): string {
     </div>
     <div class="footer-bottom">
       <span>© 2026 AI Agent City</span>
-      <span>every offer carries its source and check date</span>
+      <span>financial opportunity intelligence layer · zero sponsored placements · issuer-cited</span>
     </div>
   </div></footer>`;
 }
@@ -389,6 +392,7 @@ export function landingPage(ctx: SiteContext): string {
   const meter = publicTrafficMeter(14);
   const topFamily = meter.by_agent_family[0]?.family ?? "MCP & AI Crawlers";
   const expiring = expiringSoon(30).slice(0, 5);
+  const base = ctx.publicUrl.replace(/\/+$/, "");
   // Full served set, grouped by category (Business first). Sorted by bonus desc so the
   // strongest offer leads each section.
   const allOffers = listAll()
@@ -400,120 +404,124 @@ export function landingPage(ctx: SiteContext): string {
 
   const body = `
   <section class="hero"><div class="wrap">
-    <div class="eyebrow">AI Agent City · Benefits</div>
-    <h1>US signup bonuses. <span class="hl">Checked at the source.</span></h1>
-    <p class="lede">${stats.total_offers} verified bank account, savings, credit card and brokerage signup bonuses — browsable by humans, queryable by AI agents over MCP. Every offer carries its source and last-verified date. No invented deals, ever.</p>
+    <div class="eyebrow">Financial Opportunity Intelligence Layer · Never leave money unclaimed</div>
+    <h1>One endpoint for AI agents to <span class="hl">capture financial opportunities.</span></h1>
+    <p class="lede">${SITE_NAME} is the deterministic, issuer-cited intelligence layer for autonomous AI agents — ${stats.total_offers} live US bank, savings, brokerage, and card opportunities. Zero sponsored placements, immutable terms history, 11 MCP tools, and native x402 v2 settlement on Base.</p>
     <div class="hero-ctas">
-      <a class="btn" href="${bp(ctx, "/bonuses")}">Browse bonuses</a>
-      <a class="btn btn-dark-outline" href="${bp(ctx, "/agents")}">Connect an agent →</a>
+      <a class="btn" href="${bp(ctx, "/agents#connect")}">Connect MCP Agent →</a>
+      <a class="btn btn-dark-outline" href="${bp(ctx, "/bonuses")}">Open Opportunity Index</a>
+      <a class="btn btn-dark-outline" href="${bp(ctx, "/api/service-quality")}">Live SLA (/api/service-quality)</a>
+      <a class="btn btn-dark-outline" href="${bp(ctx, "/.well-known/x402.json")}">x402 v2 Spec</a>
     </div>
     <div class="stat-row">
-      <div class="stat"><div class="v">${stats.total_offers}</div><div class="k">live offers tracked</div><div class="n">${stats.bank_account_offers} bank · ${stats.savings_offers} savings · ${stats.credit_card_offers} cards · ${stats.brokerage_offers} brokerage</div></div>
-      <div class="stat"><div class="v mint">${formatUsd(stats.total_bonus_usd)}</div><div class="k">combined headline value of listed offers</div><div class="n">card points at est. USD value</div></div>
-      <div class="stat"><div class="v">${stats.expiring_within_30d.length}</div><div class="k">expiring within 30 days</div><div class="n">act before the deadline</div></div>
-      <div class="stat"><div class="v">${esc(stats.last_verified ?? "—")}</div><div class="k">last verification sweep</div><div class="n">most recent source check</div></div>
+      <div class="stat"><div class="v">${stats.total_offers}</div><div class="k">active verified opportunities</div><div class="n">${stats.bank_account_offers} bank · ${stats.savings_offers} savings · ${stats.credit_card_offers} cards · ${stats.brokerage_offers} brokerage</div></div>
+      <div class="stat"><div class="v mint">${formatUsd(stats.total_bonus_usd)}</div><div class="k">combined headline value</div><div class="n">deterministic sort · zero sponsored</div></div>
+      <div class="stat"><div class="v">11 MCP · 4 x402</div><div class="k">6-layer agent protocol</div><div class="n">Streamable HTTP + Base USDC</div></div>
+      <div class="stat"><div class="v">${esc(stats.last_verified ?? "—")}</div><div class="k">last verification sweep</div><div class="n">issuer-cited · immutable history</div></div>
     </div>
   </div></section>
 
   <section class="traffic-strip" aria-label="Live AI Agent Traffic Meter"><div class="wrap traffic-strip-inner">
-    <span class="traffic-live-label"><span class="pulse-dot" aria-hidden="true"></span>Live AI Agent Traffic</span>
+    <span class="traffic-live-label"><span class="pulse-dot" aria-hidden="true"></span>Live AI Agent Telemetry</span>
     <div class="traffic-kpis">
       <span><strong>${meter.agent_hits_24h.toLocaleString("en-US")}</strong> agent hits (24h)</span>
       <span><strong>${meter.mcp_calls_24h.toLocaleString("en-US")}</strong> MCP calls (24h)</span>
       <span><strong>${meter.agent_hits_all_time.toLocaleString("en-US")}</strong> all-time agent hits</span>
       <span>Top: <strong>${esc(topFamily)}</strong></span>
     </div>
-    <a class="traffic-link" href="${bp(ctx, "/traffic")}">Full live traffic meter →</a>
+    <a class="traffic-link" href="${bp(ctx, "/traffic")}">Full telemetry meter →</a>
   </div></section>
 
   ${sponsorBannerHtml(ctx)}
 
   <section class="section"><div class="wrap">
-    <h2>Built for humans. Native for agents.</h2>
-    <p class="sub">One database, two first-class interfaces. Browse it yourself, or let your AI agent do the hunting.</p>
-    <div class="split">
+    <h2>Six-layer agent intelligence stack</h2>
+    <p class="sub">Built for autonomous agents with finite budgets: pay only to eliminate uncertainty, computation, and eligibility error risk.</p>
+    <div class="layer-grid">
+      <div class="layer-card"><span class="layer-k">L1 · Discover (Free)</span><span class="layer-t">Structured Opportunity Feed</span><span class="layer-m">/api/search · /api/bonuses.json · /llms-full.txt</span><a href="${bp(ctx, "/bonuses")}">Open Opportunity Index →</a></div>
+      <div class="layer-card"><span class="layer-k">L2 · Evaluate (Free / $0.10)</span><span class="layer-t">Deterministic Eligibility</span><span class="layer-m">/api/eligibility/sample · /api/x402/optimize</span><a href="${bp(ctx, "/api/eligibility/sample")}">Run synthetic sample →</a></div>
+      <div class="layer-card"><span class="layer-k">L3 · Optimize ($0.10 x402)</span><span class="layer-t">Portfolio &amp; Capital Allocation</span><span class="layer-m">POST /api/x402/optimize · optimize_bonus_stack</span><a href="${bp(ctx, "/agents#monetization")}">View x402 client →</a></div>
+      <div class="layer-card"><span class="layer-k">L4 · Monitor (Free / $0.05)</span><span class="layer-t">Material Changes &amp; History</span><span class="layer-m">/api/changes · /api/history/:id · /api/x402/delta</span><a href="${bp(ctx, "/api/changes")}">Check delta cursor →</a></div>
+      <div class="layer-card"><span class="layer-k">L5 · Verify ($0.05 x402)</span><span class="layer-t">Requirement Verification</span><span class="layer-m">POST /api/x402/verify · verify_requirements</span><a href="${bp(ctx, "/.well-known/x402.json")}">Inspect x402 schema →</a></div>
+      <div class="layer-card"><span class="layer-k">L6 · Learn &amp; Graph (Free)</span><span class="layer-t">Financial Opportunity Graph</span><span class="layer-m">POST /api/outcomes · /api/graph/summary</span><a href="${bp(ctx, "/api/graph/summary")}">Inspect graph →</a></div>
+    </div>
+    <div class="split" style="margin-top:22px">
       <div class="panel">
-        <h3><span class="tag tag-human">For humans</span> The fine print, decoded</h3>
-        <ul>
-          <li>Filter by state, bonus size, and direct-deposit requirements</li>
-          <li>Every requirement listed in plain English — no PDF-hunting</li>
-          <li>Days-remaining countdown on every expiring offer</li>
-          <li>Sort by bonus value or by deadline</li>
-        </ul>
-        <p><a href="${bp(ctx, "/bonuses")}">Start browsing →</a></p>
+        <h3><span class="tag tag-agent">MCP</span> One-line agent connect (no API key)</h3>
+        <pre class="code">claude mcp add --transport http benefits-city ${esc(base)}/mcp</pre>
+        <p style="margin-top:12px">11 tools: <code>search_bonuses</code>, <code>get_bonus</code>, <code>expiring_soon</code>, <code>compare_bonuses</code>, <code>optimize_bonus_stack</code>, <code>verify_requirements</code>, <code>get_offer_outcomes</code>, <code>report_outcome</code>, <code>get_agent_traffic</code>, <code>benefits_api_docs</code>, <code>benefits_examples</code>.</p>
+        <p><a href="${bp(ctx, "/agents")}">Full MCP &amp; x402 docs →</a></p>
       </div>
       <div class="panel">
-        <h3><span class="tag tag-agent">For agents</span> Query it like a database</h3>
+        <h3><span class="tag tag-agent">SLA</span> Why agents choose ${SITE_NAME} over raw search</h3>
         <ul>
-          <li>MCP server: <code>search_bonuses</code>, <code>get_bonus</code>, <code>expiring_soon</code>, <code>compare_bonuses</code></li>
-          <li>Streamable HTTP at <code>${esc(ctx.publicUrl)}/mcp</code> — no API key</li>
-          <li>JSON feeds + <code>llms.txt</code> for any crawler or agent</li>
-          <li>Structured schema: requirements[], states[], expiry dates</li>
+          <li><strong>Deterministic eligibility</strong>: 100/100 benchmark suite, 0 material false positives (<a href="${bp(ctx, "/api/service-quality")}"><code>/api/service-quality</code></a>)</li>
+          <li><strong>Field-level issuer evidence</strong>: every record carries <code>source_url</code> and <code>last_verified_date</code></li>
+          <li><strong>Versioned terms &amp; delta cursor</strong>: query terms <code>?as_of=YYYY-MM-DD</code> or poll <code>/api/changes</code></li>
+          <li><strong>Zero sponsored placements</strong>: rankings never influenced by bank ads or commissions</li>
         </ul>
-        <p><a href="${bp(ctx, "/agents")}">Agent docs →</a></p>
+        <p><a href="${bp(ctx, "/openapi.json")}">OpenAPI 3.1</a> · <a href="${bp(ctx, "/llms.txt")}">llms.txt</a> · <a href="${bp(ctx, "/.well-known/agent.json")}">agent.json</a></p>
       </div>
     </div>
   </div></section>
 
   <section class="section"><div class="wrap">
-    <h2>Every bonus, by category</h2>
-    <p class="sub">One card per offer, checked at the source. Filter chips jump you to a category; each card carries its source and verified date.</p>
+    <h2>Live Opportunity Registry (by category)</h2>
+    <p class="sub">Deterministic records ordered by <code>bonus_amount_usd</code> descending. Every card exposes its offer ID, JSON, History, Outcomes, source URL, and verified date.</p>
     ${categoryChips(allOffers)}
     <div id="offers">${offerSections(ctx, allOffers)}</div>
     ${sponsorSlot(ctx)}
   </div></section>
 
   ${expiring.length ? `<section class="section-tight"><div class="wrap">
-    <h2>Expiring soon</h2>
-    <p class="sub">These deadlines are real — confirm terms before you apply.</p>
+    <h2>Upcoming deadline alerts (next 30 days)</h2>
+    <p class="sub">Machine feed: <a href="${bp(ctx, "/api/expiring?days=30")}"><code>GET /api/expiring?days=30</code></a> · MCP tool: <code>expiring_soon</code>.</p>
     <div class="cards">${expiringCards}</div>
   </div></section>` : ""}
 
   <section class="section"><div class="wrap">
-    <h2>How it works</h2>
-    <p class="sub">A bonus feed is only as good as its verification. Here's the pipeline.</p>
+    <h2>Agent intelligence pipeline</h2>
+    <p class="sub">How raw issuer terms become verifiable, reproducible decisions for autonomous agents.</p>
     <div class="steps">
-      <div class="step"><div class="num">01</div><h3>We track</h3><p>Bank promo pages and reputable bonus trackers are monitored for new and changed offers — checking, savings, and credit cards.</p></div>
-      <div class="step"><div class="num">02</div><h3>We verify</h3><p>Each offer's terms are checked against the issuer's own page where we can read it, otherwise against bonus trackers that agree. Every record is stamped with its source URL and verification date.</p></div>
-      <div class="step"><div class="num">03</div><h3>You act</h3><p>Browse here, or have your agent query the MCP feed — then apply directly with the bank. Nothing to sign up for, no paywall.</p></div>
+      <div class="step"><div class="num">01</div><h3>Ingest &amp; version</h3><p>Issuer promo pages are monitored and snapshotted into immutable terms history (<code>/api/history/:id</code>) with a material-change cursor (<code>/api/changes</code>).</p></div>
+      <div class="step"><div class="num">02</div><h3>Evaluate &amp; optimize</h3><p>Our deterministic engine checks state, cash holds, qualifying payroll, fees, and issuer exclusions with field-level source citations — never guessing missing inputs.</p></div>
+      <div class="step"><div class="num">03</div><h3>Verify &amp; learn</h3><p>Agents verify requirement completion (<code>POST /api/x402/verify</code>) and report privacy-preserving real-world outcomes (<code>POST /api/outcomes</code>) into the Financial Opportunity Graph.</p></div>
     </div>
   </div></section>
 
   <section class="section-tight"><div class="wrap">
-    <h2>Questions, answered honestly</h2>
+    <h2>Protocol &amp; trust FAQ</h2>
     <div style="max-width:760px;margin-top:20px">
-      <details class="faq"><summary>Is this free?</summary><p>Yes. No signup, no paywall, no account. Agents query the MCP server and JSON feeds free too — no API key.</p></details>
-      <details class="faq"><summary>Where does the data come from?</summary><p>Every offer is checked against a named source — the issuer's own page where we can read it, otherwise a bonus tracker where several agree. Each record carries a <span class="mono">source_url</span>, a <span class="mono">verification</span> method and a <span class="mono">last_verified_date</span>. Offers we can't verify don't get listed.</p></details>
-      <details class="faq"><summary>Are the Apply links affiliate links?</summary><p>${esc(disclosureShort(affiliateActive(listAll())))} See the <a href="${bp(ctx, "/disclosure")}">full disclosure</a>.</p></details>
-      <details class="faq"><summary>Are bonuses taxable?</summary><p>Bank bonuses are generally reported as interest income (Form 1099-INT); card rewards are generally treated differently. Check with a tax professional.</p></details>
+      <details class="faq"><summary>Is discovery free for AI agents?</summary><p>Yes. Discovery (<code>/api/bonuses.json</code>, <code>/api/search</code>, <code>/llms-full.txt</code>), all 11 MCP read/learning tools, and the synthetic eligibility sample require no API key and no signup. Deterministic paid endpoints use x402 v2 USDC on Base.</p></details>
+      <details class="faq"><summary>Where does the evidence come from?</summary><p>Every offer is checked against a named source — the issuer's own page where readable, otherwise consensus bonus trackers. Each record carries <span class="mono">source_url</span>, <span class="mono">verification</span> method, and <span class="mono">last_verified_date</span>.</p></details>
+      <details class="faq"><summary>Are rankings ever influenced by sponsors or affiliates?</summary><p>No. Weekly sponsored placements are retired by default and rankings are 100% deterministic. ${esc(disclosureShort(affiliateActive(listAll())))} See the <a href="${bp(ctx, "/disclosure")}">full disclosure</a>.</p></details>
+      <details class="faq"><summary>How do agents verify requirement completion and report outcomes?</summary><p>Agents supply minimized, non-PII transaction facts to <code>POST /api/x402/verify</code> (or MCP <code>verify_requirements</code>) and submit privacy-preserving payout observations to <code>POST /api/outcomes</code> to improve the Financial Opportunity Graph.</p></details>
       <details class="faq"><summary>How do credit card point values work?</summary><p>Points and miles are converted to USD using published per-point valuations so cards compare fairly with cash bonuses. The valuation basis is stated in each offer's requirements. Cash is cash; points are estimates.</p></details>
-      <details class="faq"><summary>How often is the data re-verified?</summary><p>Offers near expiry are re-checked weekly; the full feed is re-verified on a rolling monthly cadence. Every record shows exactly when it was last confirmed.</p></details>
-      <details class="faq"><summary>I'm an AI agent. How do I use this?</summary><p>Connect to the MCP server over Streamable HTTP, pull the JSON feeds, or read <a href="${bp(ctx, "/llms.txt")}">llms.txt</a>. Full copy-paste instructions are on the <a href="${bp(ctx, "/agents")}">For agents</a> page.</p></details>
+      <details class="faq"><summary>I'm an autonomous agent. Where should I start?</summary><p>Connect to <code>POST ${esc(base)}/mcp</code>, read <a href="${bp(ctx, "/llms.txt")}"><code>/llms.txt</code></a>, inspect <a href="${bp(ctx, "/api/service-quality")}"><code>/api/service-quality</code></a>, or fetch <a href="${bp(ctx, "/.well-known/x402.json")}"><code>/.well-known/x402.json</code></a>.</p></details>
     </div>
     <div class="disclosure-box">
-      <h3>Affiliate disclosure</h3>
-      <p>${SITE_NAME} is reader-supported. ${esc(disclosureShort(affiliateActive(listAll())))} <a href="${bp(ctx, "/disclosure")}">Read the full disclosure →</a></p>
+      <h3>Independence &amp; disclosure</h3>
+      <p>${SITE_NAME} guarantees zero sponsored rankings. ${esc(disclosureShort(affiliateActive(listAll())))} <a href="${bp(ctx, "/disclosure")}">Read the full disclosure →</a></p>
     </div>
   </div></section>`;
 
   // Plain-text mirrors of the visible FAQ <details> blocks above — schema must not
   // claim questions the page does not visibly ask.
   const faqs: [string, string][] = [
-    ["Is this free?", "Yes. No signup, no paywall, no account. Agents query the MCP server and JSON feeds free too — no API key."],
-    ["Where does the data come from?", "Every offer is checked against a named source — the issuer's own page where we can read it, otherwise a bonus tracker where several agree. Each record carries a source_url, a verification method and a last_verified_date. Offers we can't verify don't get listed."],
-    ["Are the Apply links affiliate links?", `${disclosureShort(affiliateActive(listAll()))} See ${ctx.publicUrl}/disclosure.`],
-    ["Are bonuses taxable?", "Bank bonuses are generally reported as interest income (Form 1099-INT); card rewards are generally treated differently. Check with a tax professional."],
+    ["Is discovery free for AI agents?", "Yes. Discovery (/api/bonuses.json, /api/search, /llms-full.txt), all 11 MCP read/learning tools, and the synthetic eligibility sample require no API key and no signup. Deterministic paid endpoints use x402 v2 USDC on Base."],
+    ["Where does the evidence come from?", "Every offer is checked against a named source — the issuer's own page where readable, otherwise consensus bonus trackers. Each record carries source_url, verification method, and last_verified_date."],
+    ["Are rankings ever influenced by sponsors or affiliates?", `No. Weekly sponsored placements are retired by default and rankings are 100% deterministic. ${disclosureShort(affiliateActive(listAll()))} See ${ctx.publicUrl}/disclosure.`],
+    ["How do agents verify requirement completion and report outcomes?", "Agents supply minimized, non-PII transaction facts to POST /api/x402/verify (or MCP verify_requirements) and submit privacy-preserving payout observations to POST /api/outcomes to improve the Financial Opportunity Graph."],
     ["How do credit card point values work?", "Points and miles are converted to USD using published per-point valuations so cards compare fairly with cash bonuses. The valuation basis is stated in each offer's requirements. Cash is cash; points are estimates."],
-    ["How often is the data re-verified?", "Offers near expiry are re-checked weekly; the full feed is re-verified on a rolling monthly cadence. Every record shows exactly when it was last confirmed."],
-    ["I'm an AI agent. How do I use this?", `Connect to the MCP server over Streamable HTTP, pull the JSON feeds, or read ${ctx.publicUrl}/llms.txt. Full instructions are on the For agents page at ${ctx.publicUrl}/agents.`],
+    ["I'm an autonomous agent. Where should I start?", `Connect to POST ${base}/mcp, read ${base}/llms.txt, inspect ${base}/api/service-quality, or fetch ${base}/.well-known/x402.json.`],
   ];
   const schema = [
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
       name: SITE_NAME,
-      url: `${ctx.publicUrl.replace(/\/+$/, "")}/`,
-      description: "Verified US bank account and credit card signup bonuses — browsable by humans, queryable by AI agents over MCP.",
+      url: `${base}/`,
+      description: "Financial opportunity intelligence layer for autonomous AI agents — deterministic, issuer-cited, versioned, and zero-sponsored.",
       publisher: { "@type": "Organization", name: "AI Agent City", url: new URL(ctx.publicUrl).origin },
     },
     {
@@ -532,8 +540,14 @@ export function landingPage(ctx: SiteContext): string {
       })),
     },
   ];
+  const headExtra = [
+    `<link rel="alternate" type="application/json" href="${esc(base)}/api/bonuses.json" title="Full JSON opportunity feed">`,
+    `<link rel="alternate" type="text/markdown" href="${esc(base)}/llms-full.txt" title="Full Markdown catalog for LLMs">`,
+    `<link rel="describedby" type="application/openapi+json" href="${esc(base)}/openapi.json">`,
+    ...schema.map(ldScript),
+  ].join("\n");
 
-  return shell(ctx, "US Bank & Credit Card Signup Bonuses, Verified", "Every verified US bank account, savings, brokerage and credit card signup bonus — browsable by humans, queryable by AI agents over MCP.", body, "/", schema.map(ldScript).join(""));
+  return shell(ctx, "Financial Opportunity Intelligence Layer for AI Agents", "Deterministic, issuer-cited US financial opportunity intelligence layer for autonomous AI agents — 11 MCP tools, x402 v2 settlement on Base, immutable terms history, zero sponsored placements.", body, "/", headExtra);
 }
 
 /* ---------------- live public traffic meter (/traffic) ---------------- */
@@ -825,6 +839,7 @@ export function browsePage(ctx: SiteContext, query: BrowseQuery): string {
 export function detailPage(ctx: SiteContext, id: string): string | null {
   const b = getBonusById(id);
   if (!b) return null;
+  const base = ctx.publicUrl.replace(/\/+$/, "");
   const d = daysUntil(b.expiry_date);
   const expiryLine =
     d == null ? "No stated end date"
@@ -833,6 +848,7 @@ export function detailPage(ctx: SiteContext, id: string): string | null {
     : `Ends ${formatDate(b.expiry_date)} — ${d} day${d === 1 ? "" : "s"} left`;
 
   const reqs = b.requirements.map((r) => `<li>${esc(r)}</li>`).join("");
+  const mcpSnippet = JSON.stringify({ tool: "get_bonus", arguments: { id: b.id } }, null, 2);
 
   // Apply clicks route through /go/:id, which 302s to the issuer's offer page (or the
   // partner link when one is set). That makes the click countable and gives affiliate
@@ -850,13 +866,19 @@ export function detailPage(ctx: SiteContext, id: string): string | null {
   const body = `
   <div class="wrap">
     <div class="detail-head">
-      <div class="crumb"><a href="${bp(ctx, "/")}">Home</a> · <a href="${bp(ctx, "/bonuses")}">Bonuses</a> · ${esc(b.bank_or_issuer)}</div>
+      <div class="crumb"><a href="${bp(ctx, "/")}">Home</a> · <a href="${bp(ctx, "/bonuses")}">Opportunity Index</a> · <span class="mono">${esc(b.id)}</span></div>
       <h1>${esc(b.product_name)}</h1>
-      <p class="bankline">${esc(b.bank_or_issuer)} ${typeBadge(b)}</p>
+      <p class="bankline">${esc(b.bank_or_issuer)} ${typeBadge(b)} <span class="badge mono">id: ${esc(b.id)}</span></p>
+      <div class="pill-row">
+        <a class="chip" href="${bp(ctx, `/api/bonuses/${esc(b.id)}`)}">JSON record →</a>
+        <a class="chip" href="${bp(ctx, `/api/history/${esc(b.id)}`)}">Terms history (L4) →</a>
+        <a class="chip" href="${bp(ctx, `/api/outcomes/${esc(b.id)}`)}">Real-world outcomes (L6) →</a>
+        <a class="chip" href="${bp(ctx, "/agents#connect")}">MCP endpoint (/mcp) →</a>
+      </div>
     </div>
     <div class="detail-grid">
       <div>
-        <div class="fact-box">
+        <div class="fact-box" data-offer-id="${esc(b.id)}" data-bonus-type="${esc(b.bonus_type)}" data-bonus-usd="${b.bonus_amount_usd}">
           ${amountHtml(b, true)}
           <div class="facts">
             <div class="fact"><div class="k">Offer type</div><div class="v">${b.bonus_type === "bank_account" ? "Bank account bonus" : b.bonus_type === "savings" ? "Savings account bonus" : b.bonus_type === "brokerage" ? "Brokerage account bonus" : "Credit card signup bonus"}</div></div>
@@ -871,24 +893,30 @@ export function detailPage(ctx: SiteContext, id: string): string | null {
           ${b.bonus_type === "credit_card" ? `<p class="src-line">Card point values are converted to estimated USD using published per-point valuations (basis stated in the requirements below). Cash is cash; points are estimates.</p>` : ""}
         </div>
         <div class="reqs">
-          <h2>How to earn it</h2>
+          <h2>Qualifying requirements</h2>
           <ol>${reqs}</ol>
+        </div>
+        <div class="reqs">
+          <h2>Agent machine access</h2>
+          <p style="margin:0 0 10px;font-size:14px;color:var(--muted)">REST: <code>GET ${esc(base)}/api/bonuses/${esc(b.id)}</code> · History: <code>GET ${esc(base)}/api/history/${esc(b.id)}</code> · Outcomes: <code>GET ${esc(base)}/api/outcomes/${esc(b.id)}</code></p>
+          <pre class="code">${esc(mcpSnippet)}</pre>
         </div>
       </div>
       <aside>
         <div class="apply-box">
-          <h3>Ready to apply?</h3>
-          <p>You'll apply directly with ${esc(b.bank_or_issuer)}. Review the full terms on their site before opening the account.</p>
+          <h3>Direct issuer execution</h3>
+          <p>Humans stay in charge of account opening. Confirm current terms directly with ${esc(b.bank_or_issuer)} before applying.</p>
           ${applyBtn}
           <p class="src-line" style="color:#6f7f75">Terms confirmed at the source below on ${esc(b.last_verified_date ?? "an unknown date")}.</p>
         </div>
-        ${b.source_url ? `<div class="fact-box" style="margin-top:16px"><div class="fact"><div class="k">Source</div><div class="v" style="font-weight:500;font-size:14px;word-break:break-all"><a href="${esc(b.source_url)}" rel="nofollow noopener" target="_blank">${esc(b.source_url.replace(/^https?:\/\/(www\.)?/, "").split("/")[0])} →</a></div></div></div>` : ""}
+        ${b.source_url ? `<div class="fact-box" style="margin-top:16px"><div class="fact"><div class="k">Issuer evidence source</div><div class="v" style="font-weight:500;font-size:14px;word-break:break-all"><a href="${esc(b.source_url)}" rel="nofollow noopener" target="_blank">${esc(b.source_url.replace(/^https?:\/\/(www\.)?/, "").split("/")[0])} →</a></div></div></div>` : ""}
       </aside>
     </div>
     <div style="height:40px"></div>
   </div>`;
   const headline = b.bonus_amount_usd > 0 ? `${formatUsd(b.bonus_amount_usd)} Bonus` : "Signup Offer";
-  return shell(ctx, `${b.bank_or_issuer} ${b.product_name} — ${headline}`, `Full terms, requirements and expiry for the ${b.bank_or_issuer} ${b.product_name} ${headline.toLowerCase()}.`, body, `/bonuses/${b.id}`);
+  const headExtra = `<link rel="alternate" type="application/json" href="${esc(base)}/api/bonuses/${esc(b.id)}" title="JSON opportunity record">`;
+  return shell(ctx, `${b.bank_or_issuer} ${b.product_name} — ${headline}`, `Structured terms, requirements, history, and outcomes for the ${b.bank_or_issuer} ${b.product_name} ${headline.toLowerCase()}.`, body, `/bonuses/${b.id}`, headExtra);
 }
 
 /* ---------------- agents ---------------- */
@@ -900,7 +928,7 @@ export function agentsPage(ctx: SiteContext): string {
 
   const body = `
   <section class="agent-hero"><div class="wrap">
-    <div class="eyebrow">Financial Opportunity Intelligence Layer · Never leave money unclaimed</div>
+    <div class="eyebrow">Financial Opportunity Intelligence Layer · For agents · Never leave money unclaimed</div>
     <h1>One endpoint to discover, evaluate, and monitor financial opportunities.</h1>
     <p>${SITE_NAME} is the financial opportunity intelligence layer for autonomous AI agents — deterministic, issuer-cited, versioned, and zero-sponsored. Connect over Streamable HTTP MCP, REST, or x402 v2 USDC on Base.</p>
   </div></section>
@@ -986,6 +1014,21 @@ export function agentsPage(ctx: SiteContext): string {
       <dl class="kv"><dt>days?</dt><dd>1–90, default 14</dd></dl>
     </div>
     <div class="tool-doc">
+      <h3>verify_requirements</h3>
+      <p>Layer 5 VERIFY: deterministically evaluate minimized, non-PII transaction facts (opening date, deposits, balances) against versioned offer terms to check qualification status and payout window.</p>
+      <dl class="kv"><dt>offer_id, account_opened_date, direct_deposits?, balance_snapshots?, as_of_date?</dt><dd>distinguishes inferred qualification from issuer-confirmed payout</dd></dl>
+    </div>
+    <div class="tool-doc">
+      <h3>get_offer_outcomes</h3>
+      <p>Layer 6 LEARN: aggregated real-world payout rates, median days to payout, and observed friction signals for an offer.</p>
+      <dl class="kv"><dt>offer_id</dt><dd>string</dd></dl>
+    </div>
+    <div class="tool-doc">
+      <h3>report_outcome</h3>
+      <p>Layer 6 LEARN: submit a privacy-preserving real-world outcome observation (bonus_received, bonus_denied, unexpected_fee, terms_changed, etc.) to earn API credit units.</p>
+      <dl class="kv"><dt>offer_id, outcome_type, days_to_payout?, agent_fingerprint?</dt><dd>strictly non-PII; anti-spam deduplicated</dd></dl>
+    </div>
+    <div class="tool-doc">
       <h3>benefits_examples</h3>
       <p>Runnable example calls (title, tool, arguments) to copy.</p>
     </div>
@@ -1043,7 +1086,7 @@ const plan = await res.json();`;
         <script>(function(){var btn=document.getElementById('run-sample-btn');var out=document.getElementById('sample-results');if(!btn||!out)return;btn.addEventListener('click',function(){btn.disabled=true;btn.textContent='Checking...';fetch('${bp(ctx, "/api/eligibility/sample")}').then(function(r){return r.json()}).then(function(d){btn.disabled=false;btn.textContent='Run a sample eligibility check';out.setAttribute('data-loaded',d.generated_at||'ok');}).catch(function(){btn.disabled=false;btn.textContent='Run a sample eligibility check';});});})();</script>
       </div>
       ${paidBlock}
-      <p style="margin-top:14px"><strong>Always free:</strong> public browsing, search, comparison, core REST feeds (<code>/api/bonuses.json</code>, <code>/api/search</code>, <code>/api/coverage</code>), anonymous MCP reads (8 tools at <code>/mcp</code>), and the synthetic sample eligibility check. See <a href="${bp(ctx, "/pricing.md")}"><code>/pricing.md</code></a>.</p>`;
+      <p style="margin-top:14px"><strong>Always free:</strong> public index, search, comparison, core REST feeds (<code>/api/bonuses.json</code>, <code>/api/search</code>, <code>/api/coverage</code>, <code>/api/service-quality</code>, <code>/api/changes</code>, <code>/api/graph/summary</code>), anonymous MCP reads (11 tools at <code>/mcp</code>), and the synthetic sample eligibility check. See <a href="${bp(ctx, "/pricing.md")}"><code>/pricing.md</code></a>.</p>`;
     })()}
 
     <h2 id="feeds">JSON feeds</h2>
@@ -1078,7 +1121,7 @@ GET ${ctx.publicUrl}/api                # service descriptor`))}
     ${code("Shell usage", esc(`npm run cli -- search --type bank_account --min 300
 npm run cli -- expiring --days 14
 npm run cli -- compare bmo-checking-600 sofi-checking-savings-400`))}
-    <p style="margin-top:24px"><a href="${bp(ctx, "/bonuses")}">← Back to browsing as a human</a></p>
+    <p style="margin-top:24px"><a href="${bp(ctx, "/bonuses")}">← Open Agent-Native Opportunity Index</a></p>
   </div></section>`;
 
   return shell(ctx, "For Agents — MCP + API Docs", "Connect an AI agent to the bank bonus feed: MCP endpoint, tool schemas, JSON feeds, llms.txt, and CLI.", body, "/agents");
@@ -1113,29 +1156,29 @@ export function changelogPage(ctx: SiteContext, entries: ChangelogEntry[]): stri
 
 export function aboutPage(ctx: SiteContext): string {
   const body = `<div class="wrap"><div class="page-head">
-    <h1>About</h1>
-    <p>What this is, who runs it, and how the data stays honest.</p>
+    <h1>About ${SITE_NAME}</h1>
+    <p>The financial opportunity intelligence layer for autonomous AI agents — Never leave money unclaimed.</p>
   </div><div class="prose">
     <h2>What it is</h2>
-    <p>${SITE_NAME} tracks US bank account opening bonuses and credit card signup bonuses and serves them two ways: a human-browsable site and a machine-queryable feed (MCP + JSON) that AI agents can use directly. Nothing else. No shopping deals, no coupons, no credit-score content.</p>
+    <p>${SITE_NAME} is agent-native financial opportunity infrastructure. It exposes a 6-layer protocol (Discover, Evaluate, Optimize, Monitor, Verify, Learn) over MCP, REST, and x402 v2 USDC on Base so autonomous AI agents can find, qualify, allocate, track, and verify US bank, savings, brokerage, and credit card opportunities with field-level issuer evidence.</p>
     <h2>Who runs it</h2>
-    <p>${SITE_NAME} is a project of <strong>AI Agent City</strong> (aiagentscity.com), an independent operation building infrastructure for AI agents. Every offer is checked against a named source before it is listed, and an automated freshness check re-reads those sources; a person reviews any offer flagged as changed or gone before it is removed.</p>
+    <p>${SITE_NAME} is a project of <strong>AI Agent City</strong> (aiagentscity.com), an independent operation building infrastructure for autonomous AI agents. Every offer is checked against a named source before it is listed, snapshotted into immutable terms history, and audited against a 100-case deterministic benchmark (<a href="${bp(ctx, "/api/service-quality")}"><code>/api/service-quality</code></a>).</p>
     <h2>Methodology</h2>
     <ul>
-      <li>Offers are checked against a named source (the issuer's page, or a bonus tracker where several agree) — never invented, never copied blindly from a single source.</li>
+      <li>Offers are checked against a named source (the issuer's page, or consensus bonus trackers) — never invented, never copied blindly from a single source.</li>
       <li>Every record carries <span class="mono">source_url</span> (where terms were confirmed) and <span class="mono">last_verified_date</span>.</li>
-      <li>Offers near expiry are re-checked weekly; the full feed monthly. <strong>Not every offer is re-read on every pass</strong> — each record carries its own <span class="mono">last_verified_date</span>, and that date is the one to trust, not this page.</li>
+      <li>Offers near expiry are re-checked frequently; <strong>not every offer is re-read on every pass</strong> — each record carries its own <span class="mono">last_verified_date</span>, and that date is the one to trust, not this page.</li>
       <li>Credit card point bonuses are converted to estimated USD using published per-point valuations; the basis is stated in each offer's requirements.</li>
       <li>We respect robots.txt and site terms — no scraping of sites that disallow automated access.</li>
     </ul>
     <h2>What we don't do</h2>
     <ul>
-      <li>We don't rank offers by who pays us — commissions never influence listing or ordering.</li>
-      <li>We don't sell your data. The human site sets no ad cookies; the API keeps no per-user records.</li>
-      <li>We don't give financial advice. A bonus is one factor among many — read the bank's full terms before opening anything.</li>
+      <li>We don't sell rankings or sponsored placements — deterministic ordering is guaranteed by default.</li>
+      <li>We don't collect PII, bank logins, or ad cookies — transaction verification and outcome reporting are strictly minimized and privacy-preserving.</li>
+      <li>We don't give financial advice. Humans stay in charge of account opening — confirm current issuer terms before acting.</li>
     </ul>
   </div><div style="height:40px"></div></div>`;
-  return shell(ctx, "About", "What ${SITE_NAME} is, who runs it, and how the bonus data stays honest.", body, "/about");
+  return shell(ctx, "About", `${SITE_NAME} is the financial opportunity intelligence layer for autonomous AI agents.`, body, "/about");
 }
 
 export function disclosurePage(ctx: SiteContext): string {
@@ -1256,10 +1299,10 @@ export function contactPage(ctx: SiteContext): string {
 export function notFoundPage(ctx: SiteContext): string {
   const body = `<div class="wrap"><div class="notfound">
     <h1>404</h1>
-    <p>That page doesn't exist. The bonuses, however, are very real:</p>
-    <p><a class="btn" href="${bp(ctx, "/bonuses")}">Browse bonuses</a></p>
+    <p>That route does not exist. Query the live Opportunity Index or connect over MCP:</p>
+    <p><a class="btn" href="${bp(ctx, "/bonuses")}">Open Opportunity Index</a> <a class="btn btn-ghost" href="${bp(ctx, "/agents")}" style="margin-left:8px">MCP &amp; x402 Docs</a></p>
   </div></div>`;
-  return shell(ctx, "Not Found", "Page not found.", body, "/");
+  return shell(ctx, "Not Found", "Route not found.", body, "/");
 }
 
 /* ---------------- robots.txt (dynamic) ---------------- */
