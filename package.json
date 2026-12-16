@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "@coinbase/x402": "^2.1.0",
     "@modelcontextprotocol/sdk": "^1.17.0",
     "@types/better-sqlite3": "^9.6.0",
     "@x402/core": "^2.34.0",

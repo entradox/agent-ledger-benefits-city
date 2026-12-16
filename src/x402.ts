@@ -21,6 +21,7 @@
  *   X402_DEV_BYPASS_TOKEN  optional QA-only bypass token for local integration tests (never counted as customer sales)
  */
 import type { IncomingMessage } from "node:http";
+import { createFacilitatorConfig } from "@coinbase/x402";
 import {
   HTTPFacilitatorClient,
   decodePaymentSignatureHeader,
@@ -121,6 +122,8 @@ export function x402VerifiedRoutes(): Set<string> {
   );
 }
 
+const CDP_FACILITATOR_URL = "https://api.cdp.coinbase.com/platform/v2/x402";
+
 export function x402Config() {
   const payTo = (process.env.X402_PAY_TO ?? "").trim();
   const network = ((process.env.X402_NETWORK ?? BASE_MAINNET).trim() || BASE_MAINNET) as `${string}:${string}`;
@@ -131,9 +134,25 @@ export function x402Config() {
   const assetName =
     (process.env.X402_ASSET_NAME ?? (isSepolia ? "USDC" : "USD Coin")).trim() ||
     (isSepolia ? "USDC" : "USD Coin");
-  const facilitator = (process.env.X402_FACILITATOR_URL ?? DEFAULT_FACILITATOR).trim() || DEFAULT_FACILITATOR;
-  const facilitatorMainnetMismatch =
-    network === BASE_MAINNET && /^https?:\/\/x402\.org\/facilitator\/?$/i.test(facilitator);
+  const explicitFacilitator = (process.env.X402_FACILITATOR_URL ?? "").trim();
+  const cdpKeyId = (process.env.CDP_API_KEY_ID ?? "").trim();
+  const cdpKeySecret = (process.env.CDP_API_KEY_SECRET ?? "").trim();
+  const hasCdpCreds = Boolean(cdpKeyId && cdpKeySecret);
+
+  let facilitatorMode: "cdp" | "custom" | "public_testnet";
+  let facilitator: string;
+  if (explicitFacilitator && !/^https?:\/\/api\.cdp\.coinbase\.com\//i.test(explicitFacilitator)) {
+    facilitatorMode = /^https?:\/\/x402\.org\/facilitator\/?$/i.test(explicitFacilitator) ? "public_testnet" : "custom";
+    facilitator = explicitFacilitator;
+  } else if (hasCdpCreds) {
+    facilitatorMode = "cdp";
+    facilitator = explicitFacilitator || CDP_FACILITATOR_URL;
+  } else {
+    facilitatorMode = "public_testnet";
+    facilitator = DEFAULT_FACILITATOR;
+  }
+
+  const facilitatorMainnetMismatch = network === BASE_MAINNET && facilitatorMode === "public_testnet";
   return {
     enabled: x402PaidEnabled(),
     ctaEnabled: x402CtaEnabled(),
@@ -143,6 +162,8 @@ export function x402Config() {
     asset,
     assetName,
     facilitator,
+    facilitatorMode,
+    hasCdpCreds,
     facilitatorMainnetMismatch,
   };
 }
@@ -251,9 +272,16 @@ export function setFacilitatorForTest(adapter: FacilitatorAdapter | null): void 
   customFacilitator = adapter;
 }
 
-function getFacilitator(url: string): FacilitatorAdapter {
+function getFacilitator(cfg: ReturnType<typeof x402Config>): FacilitatorAdapter {
   if (customFacilitator) return customFacilitator;
-  return new HTTPFacilitatorClient({ url });
+  if (cfg.facilitatorMode === "cdp") {
+    const cdpCfg = createFacilitatorConfig(
+      (process.env.CDP_API_KEY_ID ?? "").trim(),
+      (process.env.CDP_API_KEY_SECRET ?? "").trim(),
+    );
+    return new HTTPFacilitatorClient(cdpCfg);
+  }
+  return new HTTPFacilitatorClient({ url: cfg.facilitator });
 }
 
 export type X402ExecutionOutcome =
@@ -408,7 +436,7 @@ export async function executePaidRoute(args: {
   }
 
   const runPromise = (async (): Promise<X402ExecutionOutcome> => {
-    const facilitator = getFacilitator(cfg.facilitator);
+    const facilitator = getFacilitator(cfg);
     const requirements = paymentRequired.accepts[0];
 
     // 3. Reconcile prior settlement_unknown before ever attempting another charge

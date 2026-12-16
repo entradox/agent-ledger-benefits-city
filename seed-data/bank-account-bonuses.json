@@ -67,7 +67,7 @@
     "direct_deposit_required": true,
     "expiry_date": "2027-01-07",
     "id": "pnc-virtual-wallet-performance-select-400",
-    "last_verified_date": "2026-12-14",
+    "last_verified_date": "2026-12-16",
     "min_deposit_usd": null,
     "product_name": "Virtual Wallet with Performance Select",
     "requirements": [
@@ -77,7 +77,7 @@
       "Reward is credited within 60 to 90 days after all conditions are met",
       "Not eligible if you have an existing PNC consumer checking account, closed one in the past 12 months, or received a PNC promotional premium in the past 24 months"
     ],
-    "source_url": "https://pnc.com/en/personal-banking/banking/checking/bonus-offer.html",
+    "source_url": "https://www.pnc.com/en/personal-banking/banking/checking/bonus-offer.html",
     "states_available": [
       "CO",
       "IL",
@@ -91,7 +91,14 @@
       "SC",
       "WV",
       "WI"
-    ]
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-16",
+      "sources": [
+        "https://www.pnc.com/en/personal-banking/banking/checking/bonus-offer.html"
+      ]
+    }
   },
   {
     "annual_fee_usd": null,
@@ -103,7 +110,7 @@
     "direct_deposit_required": true,
     "expiry_date": "2026-12-31",
     "id": "sofi-checking-savings-400",
-    "last_verified_date": "2026-12-14",
+    "last_verified_date": "2026-12-16",
     "min_deposit_usd": null,
     "product_name": "Checking and Savings",
     "requirements": [
@@ -113,8 +120,15 @@
       "Eligible direct deposits are deposits from an employer, payroll, or benefits provider via ACH (check deposits, P2P transfers such as Venmo/PayPal, and merchant transactions do not qualify)",
       "Bonus is credited within 7 business days of meeting requirements"
     ],
-    "source_url": "https://sofi.com/banking/checking-offer/",
-    "states_available": "nationwide"
+    "source_url": "https://www.sofi.com/banking/checking-offer/",
+    "states_available": "nationwide",
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-16",
+      "sources": [
+        "https://www.sofi.com/banking/checking-offer/"
+      ]
+    }
   },
   {
     "annual_fee_usd": null,
@@ -124,9 +138,9 @@
     "bonus_points": null,
     "bonus_type": "bank_account",
     "direct_deposit_required": true,
-    "expiry_date": "2026-12-15",
+    "expiry_date": "2027-03-02",
     "id": "bmo-checking-600",
-    "last_verified_date": "2026-10-02",
+    "last_verified_date": "2026-12-16",
     "min_deposit_usd": 25,
     "product_name": "Smart Advantage Checking",
     "requirements": [
@@ -137,13 +151,11 @@
     ],
     "source_url": "https://www.bmo.com/en-us/main/personal/checking-accounts/digital-offer/",
     "verification": {
-      "method": "aggregator_consensus",
+      "method": "issuer_page",
+      "verified_at": "2026-12-16",
       "sources": [
-        "https://www.bmo.com/en-us/main/personal/checking-accounts/digital-offer/",
-        "https://www.bankrate.com/banking/best-bank-account-bonuses-and-promotions/",
-        "https://thebonusstack.com/bonuses/bmo-smart-advantage-checking"
-      ],
-      "verified_at": "2026-10-02"
+        "https://www.bmo.com/en-us/main/personal/checking-accounts/digital-offer/"
+      ]
     },
     "states_available": [
       "AZ",
@@ -260,7 +272,7 @@
     "direct_deposit_required": true,
     "expiry_date": null,
     "id": "capital-one-360-checking-250",
-    "last_verified_date": "2026-12-14",
+    "last_verified_date": "2026-12-16",
     "min_deposit_usd": null,
     "product_name": "360 Checking",
     "requirements": [
@@ -272,7 +284,14 @@
       "Limited-time offer; Capital One can end or change it at any time"
     ],
     "source_url": "https://www.capitalone.com/bank/checking250/",
-    "states_available": "nationwide"
+    "states_available": "nationwide",
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-16",
+      "sources": [
+        "https://www.capitalone.com/bank/checking250/"
+      ]
+    }
   },
   {
     "annual_fee_usd": null,
@@ -514,7 +533,8 @@
         "https://baskbank.com/products/interest-savings-account"
       ],
       "verified_at": "2026-10-10"
-    }
+    },
+    "status": "needs_review"
   },
   {
     "annual_fee_usd": null,

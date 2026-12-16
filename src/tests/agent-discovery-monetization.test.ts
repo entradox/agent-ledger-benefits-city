@@ -181,6 +181,16 @@ test("x402 manifest, 402 payment-required payload, enriched catalog, stack optim
 
   const delta = catalogDelta(iso(-3));
   assert.equal(delta.updated_offers_count, 3);
+
+  // CDP facilitator mode resolves Base mainnet cleanly when CDP_API_KEY_ID + CDP_API_KEY_SECRET are present
+  process.env.CDP_API_KEY_ID = "test-cdp-key-id";
+  process.env.CDP_API_KEY_SECRET = "test-cdp-key-secret";
+  const cdpManifest = x402Manifest(U) as Record<string, any>;
+  assert.equal(cdpManifest.status, "configured_unverified");
+  assert.equal(cdpManifest.facilitator, "https://api.cdp.coinbase.com/platform/v2/x402");
+  assert.equal(cdpManifest.facilitator_warning, undefined);
+  delete process.env.CDP_API_KEY_ID;
+  delete process.env.CDP_API_KEY_SECRET;
   delete process.env.X402_PAY_TO;
 });
 
