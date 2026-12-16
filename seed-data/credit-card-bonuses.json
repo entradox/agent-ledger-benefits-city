@@ -59,7 +59,7 @@
       "Welcome offers vary by applicant and you may not be eligible for an offer; Amex shows your exact offer after a soft credit check",
       "Points valued up to ~$3,500 at 2.0 cents per point (TPG September 2026 Membership Rewards valuation)",
       "Restricted to one welcome bonus per card per lifetime with American Express",
-      "Verification note: American Express serves welcome-offer figures only to a rendered browser, so this amount was confirmed 2026-10-01 against bonus trackers rather than a static read of the issuer page. Confirm your own offer on the issuer page before applying — Amex varies offers by applicant and channel."
+      "Verification note: American Express serves welcome-offer figures only to a rendered browser, so this amount was confirmed 2026-10-01 against bonus trackers rather than a static read of the issuer page. Confirm your own offer on the issuer page before applying \u2014 Amex varies offers by applicant and channel."
     ],
     "source_url": "https://www.americanexpress.com/us/credit-cards/card/platinum/",
     "states_available": "nationwide",
@@ -90,7 +90,7 @@
       "Welcome offers vary by applicant and you may not be eligible for an offer",
       "Points valued up to ~$2,000 at 2.0 cents per point (TPG September 2026 Membership Rewards valuation)",
       "Restricted to one welcome bonus per card per lifetime with American Express",
-      "Verification note: American Express serves welcome-offer figures only to a rendered browser, so this amount was confirmed 2026-10-01 against bonus trackers rather than a static read of the issuer page. Confirm your own offer on the issuer page before applying — Amex varies offers by applicant and channel."
+      "Verification note: American Express serves welcome-offer figures only to a rendered browser, so this amount was confirmed 2026-10-01 against bonus trackers rather than a static read of the issuer page. Confirm your own offer on the issuer page before applying \u2014 Amex varies offers by applicant and channel."
     ],
     "source_url": "https://www.americanexpress.com/us/credit-cards/card/gold-card/",
     "states_available": "nationwide",
@@ -122,7 +122,7 @@
       "Points valued up to ~$6,000 at 2.0 cents per point (TPG September 2026 Membership Rewards valuation)",
       "Restricted to one welcome bonus per card per lifetime with American Express",
       "The public offer confirmed 2026-10-01 is 200,000 points. Offers of 250,000-300,000 points are targeted/YMMV and are not available to every applicant; this record now tracks the public offer.",
-      "Verification note: American Express serves welcome-offer figures only to a rendered browser, so this amount was confirmed 2026-10-01 against bonus trackers rather than a static read of the issuer page. Confirm your own offer on the issuer page before applying — Amex varies offers by applicant and channel."
+      "Verification note: American Express serves welcome-offer figures only to a rendered browser, so this amount was confirmed 2026-10-01 against bonus trackers rather than a static read of the issuer page. Confirm your own offer on the issuer page before applying \u2014 Amex varies offers by applicant and channel."
     ],
     "source_url": "https://www.americanexpress.com/us/credit-cards/business/business-credit-cards/american-express-business-platinum-credit-card-amex/",
     "states_available": "nationwide",
@@ -153,7 +153,7 @@
       "Welcome offers vary by applicant and you may not be eligible for an offer",
       "Points valued up to ~$4,000 at 2.0 cents per point (TPG September 2026 Membership Rewards valuation)",
       "Restricted to one welcome bonus per card per lifetime with American Express",
-      "Verification note: American Express serves welcome-offer figures only to a rendered browser, so this amount was confirmed 2026-10-01 against bonus trackers rather than a static read of the issuer page. Confirm your own offer on the issuer page before applying — Amex varies offers by applicant and channel."
+      "Verification note: American Express serves welcome-offer figures only to a rendered browser, so this amount was confirmed 2026-10-01 against bonus trackers rather than a static read of the issuer page. Confirm your own offer on the issuer page before applying \u2014 Amex varies offers by applicant and channel."
     ],
     "source_url": "https://www.americanexpress.com/us/credit-cards/business/business-credit-cards/american-express-business-gold-card-amex/",
     "states_available": "nationwide",
@@ -2193,6 +2193,49 @@
       "issuer_rules": [
         "Bank of America 2/3/4 rule"
       ]
+    }
+  },
+  {
+    "annual_fee_usd": 0,
+    "application_url": "https://creditcards.wellsfargo.com/reflect-visa-credit-card/",
+    "bank_or_issuer": "Wells Fargo",
+    "bonus_amount_usd": 0,
+    "bonus_points": null,
+    "bonus_type": "credit_card",
+    "bt_intro_apr_pct": 0,
+    "bt_intro_months": 21,
+    "direct_deposit_required": false,
+    "eligibility": {
+      "cooldown_months": 48,
+      "issuer_rules": [
+        "Intro rates and fees may not apply if you already hold this card product or opened one within the last 48 months, even if that account is closed with a $0 balance"
+      ],
+      "new_to_bank": null,
+      "once_per_lifetime": null
+    },
+    "expiry_date": null,
+    "id": "wells-fargo-reflect-balance-transfer",
+    "last_verified_date": "2026-10-15",
+    "product_name": "Reflect Card",
+    "requirements": [
+      "No signup bonus: this card is listed for the intro rate it gives on transferred balances, not for a cash or points offer",
+      "0% intro APR for 21 months from account opening on purchases and qualifying balance transfers (Wells Fargo's own wording: its 'lowest intro APR')",
+      "A balance transfer qualifies for the introductory rate only if it is made within 120 days of account opening",
+      "After the intro period the rate is a variable APR of 17.74%, 24.24% or 28.49%, depending on your creditworthiness",
+      "Wells Fargo publishes no transfer-fee percentage on the card page. It states that a balance transfer fee typically applies and directs readers to its Important Credit Terms for the current rate and fee, so this record carries no fee figure rather than an assumed one",
+      "There is no grace period on balance transfers: interest begins accruing the day the transfer posts",
+      "$0 annual fee",
+      "Foreign currency conversion fee of 3% of each converted transaction amount"
+    ],
+    "source_url": "https://creditcards.wellsfargo.com/reflect-visa-credit-card/",
+    "states_available": "nationwide",
+    "status": "active",
+    "verification": {
+      "method": "issuer_page",
+      "sources": [
+        "https://creditcards.wellsfargo.com/reflect-visa-credit-card/"
+      ],
+      "verified_at": "2026-10-15"
     }
   }
 ]
