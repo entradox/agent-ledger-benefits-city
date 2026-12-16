@@ -102,6 +102,15 @@ export const X402_ROUTES: X402RouteSpec[] = [
     description:
       "Structured change and freshness delta feed (?since=YYYY-MM-DD) for agent caches and monitoring workflows.",
   },
+  {
+    path: "/api/x402/verify",
+    method: "POST",
+    price_usd: "0.05",
+    amount_atomic: "50000",
+    title: "Layer 5 Requirements Verification Against Versioned Terms",
+    description:
+      "Evaluates privacy-minimized transaction facts against the exact historical terms in effect on account open date, distinguishing inferred qualification from issuer-confirmed payouts.",
+  },
 ];
 
 export function x402PaidEnabled(): boolean {

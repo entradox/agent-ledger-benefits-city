@@ -153,7 +153,7 @@ test("x402 manifest, 402 payment-required payload, enriched catalog, stack optim
   assert.equal(manifest.x402Version, 2);
   // Default facilitator (x402.org) only supports Base Sepolia, so mainnet transparently reports awaiting_mainnet_facilitator
   assert.equal(manifest.status, "awaiting_mainnet_facilitator");
-  assert.equal(manifest.endpoints.length, 3);
+  assert.equal(manifest.endpoints.length, 4);
   assert.ok(manifest.facilitator_warning);
 
   const req402 = buildPaymentRequired(U, X402_ROUTES[0]);

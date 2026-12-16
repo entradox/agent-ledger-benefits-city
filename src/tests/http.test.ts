@@ -121,7 +121,7 @@ test("agent.json and server-card.json are served and consistent with the MCP end
   const c = await fetch(url("/.well-known/mcp/server-card.json"));
   assert.equal(c.status, 200);
   const cj = await c.json();
-  assert.equal(cj.tools.length, 8);
+  assert.equal(cj.tools.length, 11);
   assert.equal(cj.authentication.required, false);
 });
 

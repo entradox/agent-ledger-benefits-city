@@ -49,6 +49,7 @@ export function pricingMd(publicUrl: string): string {
 - \`POST ${publicUrl}/api/x402/optimize\` — **$0.10 USDC**: deterministic, issuer-cited eligibility check for US personal checking and savings bonuses (evaluates state, deposit cash, qualifying payroll/DD, overlapping cash holds, fees/waivers, and deadlines).
 - \`GET ${publicUrl}/api/x402/catalog\` — **$0.10 USDC**: enriched US offer catalog with return-on-deposit % and bonus-minus-unavoidable-fees analytics.
 - \`GET ${publicUrl}/api/x402/delta?since=YYYY-MM-DD\` — **$0.05 USDC**: structured freshness and change delta feed for agent caches.
+- \`POST ${publicUrl}/api/x402/verify\` — **$0.05 USDC**: Layer 5 requirements verification against exact versioned historical terms.
 - Machine manifest & live verification status: ${publicUrl}/.well-known/x402.json
 
 ## Disclosure
@@ -154,6 +155,8 @@ export function aiPluginManifest(publicUrl: string): object {
       service_quality: `${publicUrl}/api/service-quality`,
       changes_monitor: `${publicUrl}/api/changes`,
       terms_history: `${publicUrl}/api/history/{id}`,
+      outcomes_by_offer: `${publicUrl}/api/outcomes/{id}`,
+      opportunity_graph: `${publicUrl}/api/graph/summary`,
       coverage: `${publicUrl}/api/coverage`,
       insights: `${publicUrl}/api/insights`,
       traffic: `${publicUrl}/api/traffic`,
@@ -181,13 +184,15 @@ export function ardJson(publicUrl: string): object {
       "Financial opportunity intelligence layer for autonomous AI agents. Issuer-cited discovery, deterministic eligibility & allocation, immutable terms history, material-change monitoring, and x402 v2 USDC settlement on Base.",
     homepage: `${base}/`,
     docs: `${base}/agents`,
-    mcp: { endpoint: `${base}/mcp`, transport: "streamable-http", auth: "none", tools_count: 8 },
+    mcp: { endpoint: `${base}/mcp`, transport: "streamable-http", auth: "none", tools_count: 11 },
     openapi: `${base}/openapi.json`,
     llms_txt: `${base}/llms.txt`,
     x402: `${base}/.well-known/x402.json`,
     service_quality: `${base}/api/service-quality`,
     changes_monitor: `${base}/api/changes`,
     terms_history: `${base}/api/history/{id}`,
+    outcomes_by_offer: `${base}/api/outcomes/{id}`,
+    opportunity_graph: `${base}/api/graph/summary`,
     coverage: `${base}/api/coverage`,
     sample_eligibility_check: `${base}/api/eligibility/sample`,
   };

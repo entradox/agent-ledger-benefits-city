@@ -188,6 +188,27 @@ export function openapiJson(publicUrl: string): object {
           },
         },
       },
+      "/api/outcomes/{id}": {
+        get: {
+          operationId: "getOfferOutcomes",
+          summary: "Privacy-preserving aggregated real-world payout & denial intelligence for one offer (Layer 6 Learn)",
+          parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+          responses: {
+            "200": { description: "Aggregated observed outcomes for the offer", content: json({ type: "object", additionalProperties: true }) },
+            "404": errorResponse("not_found"),
+          },
+        },
+      },
+      "/api/graph/summary": {
+        get: {
+          operationId: "getOpportunityGraphSummary",
+          summary: "Financial Opportunity Graph summary (offers, immutable term snapshots, observed real-world outcomes)",
+          responses: {
+            "200": { description: "Financial Opportunity Graph summary JSON", content: json({ type: "object", additionalProperties: true }) },
+            "400": errorResponse("invalid_param"),
+          },
+        },
+      },
       "/go/{id}": {
         get: {
           operationId: "applyRedirect",

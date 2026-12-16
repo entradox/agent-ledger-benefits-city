@@ -9,8 +9,8 @@
     "material_false_positives": 0,
     "total_actionable_recommendations": 431,
     "issuer_evidence_backed_pct": 100,
-    "p50_latency_ms": 0.82,
-    "p95_latency_ms": 1.13
+    "p50_latency_ms": 0.81,
+    "p95_latency_ms": 1.1
   },
   "legacy_naive_baseline": {
     "material_false_positives_on_zero_spend": 125,

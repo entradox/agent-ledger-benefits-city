@@ -19,6 +19,15 @@ import { BONUS_TYPES, LIMITS, errorEnvelope, isUsStateCode } from "./contract.js
 import { publicBase, toPublic } from "./links.js";
 import { SERVER_VERSION, SKILL_URI } from "./meta.js";
 import { EligibilityValidationError } from "./eligibility.js";
+import { VerifyValidationError, verifyRequirements } from "./verify.js";
+import {
+  DENIAL_REASON_CODES,
+  EVIDENCE_TIERS,
+  OUTCOME_TYPES,
+  OutcomeValidationError,
+  getOfferOutcomeStats,
+  reportOutcome,
+} from "./outcomes.js";
 import { optimizeBonusStack } from "./x402.js";
 
 /** Typed error envelope agents can self-correct from: {error:{type,message,code?,param?}}. */
@@ -154,6 +163,42 @@ const optimizePreviewOutput = z.object({
   methodology: z.string(),
   disclaimer: z.string(),
 });
+const verifyOutput = z.object({
+  verification_contract_version: z.string(),
+  generated_at: z.string(),
+  offer_id: z.string(),
+  bank_or_issuer: z.string(),
+  product_name: z.string(),
+  bonus_amount_usd: z.number(),
+  terms_source: z.record(z.string(), z.unknown()),
+  qualification_status: z.string(),
+  payout_status: z.string(),
+  requirements_checked: z.array(z.record(z.string(), z.unknown())),
+  outstanding_conditions: z.array(z.string()),
+  missing_evidence: z.array(z.string()),
+  deadlines: z.record(z.string(), z.unknown()),
+  evidence: z.record(z.string(), z.unknown()),
+  disclaimer: z.string(),
+});
+const offerOutcomesOutput = z.object({
+  outcomes_contract_version: z.string(),
+  offer_id: z.string(),
+  total_observations: z.number(),
+  sample_confidence: z.string(),
+  bonus_received_count: z.number(),
+  bonus_denied_count: z.number(),
+  observed_payout_rate_pct: z.number().nullable(),
+  median_days_to_payout: z.number().nullable(),
+  denial_reason_breakdown: z.record(z.string(), z.number()),
+  unexpected_fee_reports: z.number(),
+  terms_changed_reports: z.number(),
+  last_observed_at: z.string().nullable(),
+});
+const reportOutcomeOutput = z.object({
+  status: z.enum(["recorded", "duplicate_ignored"]),
+  outcome: z.record(z.string(), z.unknown()),
+  credit_awarded_units: z.number(),
+});
 
 function structured<T extends Record<string, unknown>>(obj: T) {
   return {
@@ -162,15 +207,13 @@ function structured<T extends Record<string, unknown>>(obj: T) {
   };
 }
 
-const API_DOCS = `# Benefits City MCP
-Tools: search_bonuses(bonus_type?, state?, min_bonus_amount_usd?, direct_deposit_required?, query?, limit?),
-get_bonus(id), expiring_soon(days?), compare_bonuses(ids[2..4]), optimize_bonus_stack(state?, available_cash_usd?, monthly_spend_usd?, has_direct_deposit?, has_business?),
-get_agent_traffic(days?), benefits_api_docs(), benefits_examples().
+const API_DOCS = `# Benefits City MCP (Financial Opportunity Intelligence Layer)
+Tools (11): search_bonuses, get_bonus, expiring_soon, compare_bonuses, optimize_bonus_stack, verify_requirements, get_offer_outcomes, report_outcome, get_agent_traffic, benefits_api_docs, benefits_examples.
 Every offer: id, bank_or_issuer, product_name, bonus_type (bank_account|credit_card|savings|brokerage), bonus_amount_usd
 (cards: estimated USD value of points), expiry_date, requirements[], verification{method,verified_at,sources},
 last_verified_date, sponsored (bool), apply_url (tracked link), disclosure_url.
-Ordering: bonus value descending (cards at estimated USD value from published third-party valuations), id ascending as tie-break; commission is never an input. Expired offers are never returned.
-Pro Agent API (x402 USDC on Base): POST /api/x402/optimize (up to 10-offer stack), GET /api/x402/catalog (yield analytics), GET /api/x402/delta.
+Ordering: bonus value descending, id ascending as tie-break; zero sponsored placements.
+Pro Agent API (x402 USDC on Base): POST /api/x402/optimize ($0.10), GET /api/x402/catalog ($0.10), GET /api/x402/delta ($0.05), POST /api/x402/verify ($0.05).
 Errors: {"error":{"type","message","code?","param?"}} with isError=true.`;
 
 const EXAMPLES = [
@@ -449,6 +492,92 @@ export function createMcpServer(): McpServer {
       annotations: READ_ONLY_OPEN,
     },
     timed("benefits_api_docs", async () => structured({ docs: API_DOCS })),
+  );
+
+  server.registerTool(
+    "verify_requirements",
+    {
+      title: "Verify offer requirements against versioned terms (Layer 5)",
+      description:
+        "Evaluates privacy-minimized transaction facts (deposits, direct deposit totals, balance hold days, debit transactions) against the exact historical terms in effect on opened_date. Explicitly distinguishes inferred qualification from issuer-confirmed payout.",
+      inputSchema: {
+        offer_id: z.string().describe("Offer slug, e.g. 'bmo-checking-600'."),
+        opened_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("Account open date (YYYY-MM-DD)."),
+        as_of_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe("Evaluation date (YYYY-MM-DD, defaults to today)."),
+        qualifying_direct_deposits_usd: z.number().nonnegative().optional(),
+        direct_deposit_count: z.number().int().nonnegative().optional(),
+        cumulative_deposits_usd: z.number().nonnegative().optional(),
+        min_daily_balance_usd: z.number().nonnegative().optional(),
+        balance_maintained_days: z.number().int().nonnegative().optional(),
+        debit_or_qualifying_transactions_count: z.number().int().nonnegative().optional(),
+        card_spend_usd: z.number().nonnegative().optional(),
+        promo_code_applied: z.boolean().optional(),
+        account_open_in_good_standing: z.boolean().optional(),
+        issuer_payout_confirmed: z.boolean().optional(),
+        payout_received_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+      },
+      outputSchema: verifyOutput,
+      annotations: READ_ONLY_OPEN,
+    },
+    timed("verify_requirements", async (args) => {
+      try {
+        return structured(verifyRequirements(args) as unknown as Record<string, unknown>);
+      } catch (err) {
+        if (err instanceof VerifyValidationError) {
+          return errorResult(err.code === "not_found" ? "not_found" : "invalid_param", err.message, err.param, err.code);
+        }
+        throw err;
+      }
+    }),
+  );
+
+  server.registerTool(
+    "get_offer_outcomes",
+    {
+      title: "Get observed real-world payout & denial intelligence (Layer 6)",
+      description:
+        "Returns privacy-preserving aggregated real-world outcomes for an offer: observed payout rate, median days to payout, denial reason codes, unexpected fee reports, and sample confidence.",
+      inputSchema: {
+        offer_id: z.string().describe("Offer slug, e.g. 'sofi-checking-savings-400'."),
+      },
+      outputSchema: offerOutcomesOutput,
+      annotations: READ_ONLY_OPEN,
+    },
+    timed("get_offer_outcomes", async ({ offer_id }) => {
+      if (!getBonusById(offer_id)) return errorResult("not_found", `Unknown offer_id: ${offer_id}`, "offer_id");
+      return structured(getOfferOutcomeStats(offer_id) as unknown as Record<string, unknown>);
+    }),
+  );
+
+  server.registerTool(
+    "report_outcome",
+    {
+      title: "Submit a privacy-preserving real-world outcome observation (Layer 6)",
+      description:
+        "Voluntarily record a privacy-preserving real-world outcome (bonus_received, bonus_denied, terms_changed, unexpected_fee, qualification_dispute, requirement_clarification) to strengthen the Financial Opportunity Graph and earn API credit units. Never include PII.",
+      inputSchema: {
+        offer_id: z.string(),
+        outcome_type: z.enum(OUTCOME_TYPES),
+        days_to_payout: z.number().int().min(0).max(365).optional(),
+        actual_bonus_usd: z.number().nonnegative().optional(),
+        unexpected_fee_usd: z.number().nonnegative().optional(),
+        denial_reason_code: z.enum(DENIAL_REASON_CODES).optional(),
+        evidence_tier: z.enum(EVIDENCE_TIERS).optional(),
+        notes: z.string().max(280).optional(),
+      },
+      outputSchema: reportOutcomeOutput,
+      annotations: { readOnlyHint: false, openWorldHint: true, destructiveHint: false },
+    },
+    timed("report_outcome", async (args) => {
+      try {
+        return structured(reportOutcome(args) as unknown as Record<string, unknown>);
+      } catch (err) {
+        if (err instanceof OutcomeValidationError) {
+          return errorResult(err.code === "not_found" ? "not_found" : "invalid_param", err.message, err.param, err.code);
+        }
+        throw err;
+      }
+    }),
   );
 
   server.registerTool(

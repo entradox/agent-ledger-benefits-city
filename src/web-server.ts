@@ -57,6 +57,20 @@ import {
   recordTermsSnapshot,
 } from "./history.js";
 import { serviceQualityJson } from "./service-quality.js";
+import {
+  VerifyValidationError,
+  validateVerifyInput,
+  verifyRequirements,
+  type VerifyRequirementsInputRaw,
+} from "./verify.js";
+import {
+  OutcomeValidationError,
+  closeOutcomesStore,
+  getOfferOutcomeStats,
+  getOpportunityGraphSummary,
+  reportOutcome,
+  type OutcomeSubmissionRaw,
+} from "./outcomes.js";
 import { createMcpServer, describeMcpTools } from "./mcp-tools.js";
 import {
   clientIp,
@@ -365,6 +379,44 @@ export function createAppServer(): http.Server {
           }
           canonicalRequestBody = since ? `since=${since}` : "";
           computeResponse = () => catalogDelta(since) as unknown as Record<string, unknown>;
+        } else if (pathname === "/api/x402/verify") {
+          let body: VerifyRequirementsInputRaw;
+          try {
+            body = (await readJsonBody(req)) as VerifyRequirementsInputRaw;
+          } catch {
+            return send(
+              res,
+              400,
+              "application/json; charset=utf-8",
+              JSON.stringify(errorEnvelope("invalid_param", "Request body must be a valid JSON object")),
+              { "cache-control": "no-store" },
+            );
+          }
+          try {
+            const validated = validateVerifyInput(body);
+            if (!getBonusById(validated.offer_id) && !getOfferAsOf(validated.offer_id, validated.opened_date)) {
+              return send(
+                res,
+                404,
+                "application/json; charset=utf-8",
+                JSON.stringify(errorEnvelope("not_found", `Unknown offer_id: ${validated.offer_id}`, "offer_id")),
+                { "cache-control": "no-store" },
+              );
+            }
+            canonicalRequestBody = JSON.stringify(validated);
+          } catch (err) {
+            if (err instanceof VerifyValidationError) {
+              return send(
+                res,
+                err.code === "not_found" ? 404 : 400,
+                "application/json; charset=utf-8",
+                JSON.stringify(errorEnvelope(err.code === "not_found" ? "not_found" : "invalid_param", err.message, err.param, err.code)),
+                { "cache-control": "no-store" },
+              );
+            }
+            throw err;
+          }
+          computeResponse = () => verifyRequirements(body) as unknown as Record<string, unknown>;
         } else {
           let body: OptimizeInput;
           try {
@@ -467,6 +519,50 @@ export function createAppServer(): http.Server {
           "x-api-version": API_VERSION,
         });
         return res.end();
+      }
+
+      /* Layer 6 LEARN: privacy-preserving real-world outcome reporting (POST /api/outcomes) */
+      if (pathname === "/api/outcomes") {
+        if (req.method !== "POST") {
+          res.writeHead(405, { allow: "POST", "x-api-version": API_VERSION });
+          res.end();
+          return;
+        }
+        let body: OutcomeSubmissionRaw;
+        try {
+          body = (await readJsonBody(req)) as OutcomeSubmissionRaw;
+        } catch {
+          return send(
+            res,
+            400,
+            "application/json; charset=utf-8",
+            JSON.stringify(errorEnvelope("invalid_param", "Request body must be a valid JSON object")),
+            { "cache-control": "no-store" },
+          );
+        }
+        try {
+          const result = reportOutcome(body, { reporterKey: clientIp(req) || "anonymous" });
+          recordFeedHit(req, "api/outcomes:post");
+          return send(
+            res,
+            result.status === "recorded" ? 201 : 200,
+            "application/json; charset=utf-8",
+            JSON.stringify(result, null, 2),
+            { "cache-control": "no-store" },
+          );
+        } catch (err) {
+          if (err instanceof OutcomeValidationError) {
+            const status = err.code === "not_found" ? 404 : 400;
+            return send(
+              res,
+              status,
+              "application/json; charset=utf-8",
+              JSON.stringify(errorEnvelope(status === 404 ? "not_found" : "invalid_param", err.message, err.param, err.code)),
+              { "cache-control": "no-store" },
+            );
+          }
+          throw err;
+        }
       }
 
       if (req.method !== "GET" && req.method !== "HEAD") {
@@ -729,6 +825,34 @@ export function createAppServer(): http.Server {
           JSON.stringify({ offer_id: offerId, count: history.length, snapshots: history }, null, 2),
         );
       }
+      const outMatch = pathname.match(/^\/api\/outcomes\/([A-Za-z0-9_-]+)$/);
+      if (outMatch) {
+        const offerId = outMatch[1];
+        if (!getBonusById(offerId)) {
+          return send(
+            res,
+            404,
+            "application/json; charset=utf-8",
+            JSON.stringify(errorEnvelope("not_found", `Unknown offer_id: ${offerId}`, "id")),
+          );
+        }
+        recordFeedHit(req, `api/outcomes:${offerId}`);
+        return send(
+          res,
+          200,
+          "application/json; charset=utf-8",
+          JSON.stringify(getOfferOutcomeStats(offerId), null, 2),
+        );
+      }
+      if (pathname === "/api/graph/summary") {
+        recordFeedHit(req, "api/graph/summary");
+        return send(
+          res,
+          200,
+          "application/json; charset=utf-8",
+          JSON.stringify(getOpportunityGraphSummary(), null, 2),
+        );
+      }
       if (pathname === `/${INDEXNOW_KEY}.txt`) {
         recordFeedHit(req, "indexnow-key");
         return send(res, 200, "text/plain; charset=utf-8", INDEXNOW_KEY);
@@ -843,6 +967,9 @@ export function createAppServer(): http.Server {
                 service_quality: bp(ctx, "/api/service-quality"),
                 changes: bp(ctx, "/api/changes"),
                 terms_history: bp(ctx, "/api/history/:id"),
+                outcomes_submit: bp(ctx, "/api/outcomes"),
+                outcomes_by_offer: bp(ctx, "/api/outcomes/:id"),
+                opportunity_graph: bp(ctx, "/api/graph/summary"),
                 x402_manifest: bp(ctx, "/.well-known/x402.json"),
               },
               mcp: {
@@ -917,6 +1044,7 @@ if (isMain) {
       closeMetrics();
       closeX402Store();
       closeHistoryStore();
+      closeOutcomesStore();
       process.exit(0);
     });
   }

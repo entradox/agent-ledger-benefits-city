@@ -979,6 +979,9 @@ GET ${ctx.publicUrl}/api/compare?ids=a,b
 GET ${ctx.publicUrl}/api/service-quality  # live measured SLA, freshness & benchmark
 GET ${ctx.publicUrl}/api/changes?since=   # material changes monitor + version cursor
 GET ${ctx.publicUrl}/api/history/:id      # immutable terms history (?as_of=YYYY-MM-DD)
+POST ${ctx.publicUrl}/api/outcomes        # Layer 6 privacy-preserving outcome report
+GET ${ctx.publicUrl}/api/outcomes/:id     # Layer 6 aggregated real-world payout stats
+GET ${ctx.publicUrl}/api/graph/summary    # Financial Opportunity Graph summary
 GET ${ctx.publicUrl}/api                # service descriptor`))}
     <p>Errors are typed JSON — <code>{"error":{"type","message","param?"}}</code> — with a 400 naming the bad parameter or a 404 for an unknown or expired id. Full contract: <a href="${bp(ctx, "/openapi.json")}"><code>/openapi.json</code></a> (OpenAPI 3.1).</p>
     <p>Manifests: <a href="${bp(ctx, "/.well-known/agent.json")}"><code>/.well-known/agent.json</code></a> · <a href="${bp(ctx, "/.well-known/mcp/server-card.json")}"><code>/.well-known/mcp/server-card.json</code></a> · skill: <a href="${bp(ctx, "/skill.md")}"><code>/skill.md</code></a> · what changed: <a href="${bp(ctx, "/changelog")}"><code>/changelog</code></a> (<a href="${bp(ctx, "/changelog.json")}">JSON</a>, <a href="${bp(ctx, "/feed.xml")}">Atom</a>).</p>
@@ -1279,10 +1282,11 @@ Every record carries source_url and last_verified_date. Card point values are es
 - Live service quality & benchmark metrics: ${ctx.publicUrl}/api/service-quality
 - Material changes monitor (Layer 4): ${ctx.publicUrl}/api/changes
 - Immutable terms history (?as_of=YYYY-MM-DD): ${ctx.publicUrl}/api/history/:id
+- Real-world outcomes & Financial Opportunity Graph (Layer 6): POST ${ctx.publicUrl}/api/outcomes , GET ${ctx.publicUrl}/api/outcomes/:id , GET ${ctx.publicUrl}/api/graph/summary
 - Live coverage score & verification health: ${ctx.publicUrl}/api/coverage
 - Google ARD / AI Catalog manifest: ${ctx.publicUrl}/.well-known/ard.json
 - Pro Agent API (x402 v2 USDC on Base — globally accessible API for US offers): ${ctx.publicUrl}/.well-known/x402.json
-  Endpoints: POST /api/x402/optimize ($0.10), GET /api/x402/catalog ($0.10), GET /api/x402/delta ($0.05)
+  Endpoints: POST /api/x402/optimize ($0.10), GET /api/x402/catalog ($0.10), GET /api/x402/delta ($0.05), POST /api/x402/verify ($0.05)
 - Skill (markdown): ${ctx.publicUrl}/skill.md
 - Changelog: ${ctx.publicUrl}/changelog  (JSON: /changelog.json, Atom: /feed.xml)
 - Citable statistics: ${ctx.publicUrl}/api/insights

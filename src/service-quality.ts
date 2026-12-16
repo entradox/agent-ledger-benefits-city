@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import { coverageScore } from "./coverage-engine.js";
 import { ELIGIBILITY_CONTRACT_VERSION } from "./eligibility.js";
 import { historyStats } from "./history.js";
+import { getOpportunityGraphSummary } from "./outcomes.js";
 import { publicTrafficMeter } from "./metrics.js";
 import { X402_ROUTES, x402Config, x402VerifiedRoutes } from "./x402.js";
 
@@ -35,6 +36,7 @@ export function serviceQualityJson(publicUrl: string) {
   const verified = x402VerifiedRoutes();
   const meter = publicTrafficMeter(14);
   const hist = historyStats();
+  const graph = getOpportunityGraphSummary();
   const bench = loadMeasuredBenchmark();
 
   const totalOffers = cov.offers_tracked.total;
@@ -97,6 +99,7 @@ export function serviceQualityJson(publicUrl: string) {
       last_sweep_date: cov.verification_health.last_sweep_date,
     },
     historical_intelligence: hist,
+    opportunity_graph: graph,
     latency_metrics: {
       window_days: meter.window_days,
       observed_mcp_avg_latency_ms: avgMcpLatencyMs,
@@ -108,6 +111,10 @@ export function serviceQualityJson(publicUrl: string) {
       coverage: `${base}/api/coverage`,
       changes_monitor: `${base}/api/changes`,
       terms_history: `${base}/api/history/{id}`,
+      verify_x402: `${base}/api/x402/verify`,
+      outcomes_submit: `${base}/api/outcomes`,
+      outcomes_by_offer: `${base}/api/outcomes/{id}`,
+      opportunity_graph: `${base}/api/graph/summary`,
       x402_manifest: `${base}/.well-known/x402.json`,
       mcp: `${base}/mcp`,
     },
