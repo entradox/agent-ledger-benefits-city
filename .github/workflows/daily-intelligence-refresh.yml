@@ -12,6 +12,9 @@ on:
         default: "true"
         type: boolean
 
+permissions:
+  contents: write
+
 jobs:
   daily-refresh:
     runs-on: ubuntu-latest
@@ -28,8 +31,18 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build & seed verified store
-        run: npm run build && npm run seed
+      - name: Build & auto-expire past-due seed offers (deterministic, zero unverified auto-publish)
+        run: npm run build && npm run expire:auto && npm run seed
+
+      - name: Commit deterministic expiry updates automatically if changed
+        run: |
+          if ! git diff --quiet seed-data/; then
+            git config user.name "benefits-city-bot"
+            git config user.email "bot@aiagentscity.com"
+            git add seed-data/
+            git commit -m "chore(seed): auto-expire past-due offers"
+            git push
+          fi
 
       - name: Run freshness canary check
         run: npm run freshness -- --canary

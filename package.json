@@ -27,6 +27,7 @@
     "prestart": "node dist/seed.js",
     "test": "tsc && node --test dist/tests/*.test.js",
     "freshness": "node dist/freshness-cli.js",
+    "expire:auto": "node dist/auto-expire.js",
     "refresh:daily": "node dist/daily-refresh.js",
     "verify:x402": "node dist/verify-x402-mainnet.js",
     "benchmark": "node dist/benchmark.js"

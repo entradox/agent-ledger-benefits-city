@@ -59,7 +59,7 @@
       "Welcome offers vary by applicant and you may not be eligible for an offer; Amex shows your exact offer after a soft credit check",
       "Points valued up to ~$3,500 at 2.0 cents per point (TPG September 2026 Membership Rewards valuation)",
       "Restricted to one welcome bonus per card per lifetime with American Express",
-      "Verification note: American Express serves welcome-offer figures only to a rendered browser, so this amount was confirmed 2026-10-01 against bonus trackers rather than a static read of the issuer page. Confirm your own offer on the issuer page before applying \u2014 Amex varies offers by applicant and channel."
+      "Verification note: American Express serves welcome-offer figures only to a rendered browser, so this amount was confirmed 2026-10-01 against bonus trackers rather than a static read of the issuer page. Confirm your own offer on the issuer page before applying — Amex varies offers by applicant and channel."
     ],
     "source_url": "https://www.americanexpress.com/us/credit-cards/card/platinum/",
     "states_available": "nationwide",
@@ -90,7 +90,7 @@
       "Welcome offers vary by applicant and you may not be eligible for an offer",
       "Points valued up to ~$2,000 at 2.0 cents per point (TPG September 2026 Membership Rewards valuation)",
       "Restricted to one welcome bonus per card per lifetime with American Express",
-      "Verification note: American Express serves welcome-offer figures only to a rendered browser, so this amount was confirmed 2026-10-01 against bonus trackers rather than a static read of the issuer page. Confirm your own offer on the issuer page before applying \u2014 Amex varies offers by applicant and channel."
+      "Verification note: American Express serves welcome-offer figures only to a rendered browser, so this amount was confirmed 2026-10-01 against bonus trackers rather than a static read of the issuer page. Confirm your own offer on the issuer page before applying — Amex varies offers by applicant and channel."
     ],
     "source_url": "https://www.americanexpress.com/us/credit-cards/card/gold-card/",
     "states_available": "nationwide",
@@ -122,7 +122,7 @@
       "Points valued up to ~$6,000 at 2.0 cents per point (TPG September 2026 Membership Rewards valuation)",
       "Restricted to one welcome bonus per card per lifetime with American Express",
       "The public offer confirmed 2026-10-01 is 200,000 points. Offers of 250,000-300,000 points are targeted/YMMV and are not available to every applicant; this record now tracks the public offer.",
-      "Verification note: American Express serves welcome-offer figures only to a rendered browser, so this amount was confirmed 2026-10-01 against bonus trackers rather than a static read of the issuer page. Confirm your own offer on the issuer page before applying \u2014 Amex varies offers by applicant and channel."
+      "Verification note: American Express serves welcome-offer figures only to a rendered browser, so this amount was confirmed 2026-10-01 against bonus trackers rather than a static read of the issuer page. Confirm your own offer on the issuer page before applying — Amex varies offers by applicant and channel."
     ],
     "source_url": "https://www.americanexpress.com/us/credit-cards/business/business-credit-cards/american-express-business-platinum-credit-card-amex/",
     "states_available": "nationwide",
@@ -153,7 +153,7 @@
       "Welcome offers vary by applicant and you may not be eligible for an offer",
       "Points valued up to ~$4,000 at 2.0 cents per point (TPG September 2026 Membership Rewards valuation)",
       "Restricted to one welcome bonus per card per lifetime with American Express",
-      "Verification note: American Express serves welcome-offer figures only to a rendered browser, so this amount was confirmed 2026-10-01 against bonus trackers rather than a static read of the issuer page. Confirm your own offer on the issuer page before applying \u2014 Amex varies offers by applicant and channel."
+      "Verification note: American Express serves welcome-offer figures only to a rendered browser, so this amount was confirmed 2026-10-01 against bonus trackers rather than a static read of the issuer page. Confirm your own offer on the issuer page before applying — Amex varies offers by applicant and channel."
     ],
     "source_url": "https://www.americanexpress.com/us/credit-cards/business/business-credit-cards/american-express-business-gold-card-amex/",
     "states_available": "nationwide",
@@ -929,7 +929,7 @@
         "https://creditcards.chase.com/airline-credit-cards"
       ]
     },
-    "status": "active",
+    "status": "expired",
     "eligibility": {
       "new_to_bank": false,
       "once_per_lifetime": false,
