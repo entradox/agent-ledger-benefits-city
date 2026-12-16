@@ -129,6 +129,26 @@ export function openapiJson(publicUrl: string): object {
           },
         },
       },
+      "/api/eligibility/sample": {
+        get: {
+          operationId: "sampleEligibilityCheck",
+          summary: "Free synthetic sample eligibility check for US personal checking & savings bonuses (no wallet, login, or payment)",
+          responses: {
+            "200": { description: "Synthetic sample eligibility result with fitting and non-fitting issuer-cited offers", content: json({ type: "object", additionalProperties: true }) },
+            "400": errorResponse("invalid_param"),
+          },
+        },
+      },
+      "/api/coverage": {
+        get: {
+          operationId: "getCoverageScore",
+          summary: "Live coverage score, verification health, median verification age, and declared scope",
+          responses: {
+            "200": { description: "Coverage score JSON", content: json({ type: "object", additionalProperties: true }) },
+            "400": errorResponse("invalid_param"),
+          },
+        },
+      },
       "/go/{id}": {
         get: {
           operationId: "applyRedirect",

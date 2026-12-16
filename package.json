@@ -2,13 +2,17 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.17.0",
     "@types/better-sqlite3": "^9.6.0",
+    "@x402/core": "^2.34.0",
+    "@x402/evm": "^2.34.0",
+    "@x402/fetch": "^2.34.0",
     "better-sqlite3": "^11.10.0",
     "zod": "^3.23.8"
   },
   "description": "Agent-first US bank account and credit card signup bonus discovery: MCP server + machine-readable feeds",
   "devDependencies": {
     "@types/node": "^22.10.0",
-    "typescript": "^5.7.0"
+    "typescript": "^5.7.0",
+    "viem": "^2.58.13"
   },
   "name": "bank-bonus-agent",
   "scripts": {

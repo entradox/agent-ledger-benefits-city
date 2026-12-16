@@ -1,28 +1,63 @@
 /**
- * Benefits City — x402 v2 pay-per-call Pro Agent API & Bonus Stack Optimizer.
+ * Benefits City — Canonical x402 v2 Pro Agent API & Shared Eligibility Integration.
  *
- * Core human browsing, MCP tools, and standard REST feeds stay 100% free and open.
- * High-value autonomous agent intelligence endpoints (enriched yield catalog,
- * conflict-checked bonus stack optimizer, and structured delta feed) are monetized
- * via x402 v2 USDC micropayments on Base — matching aiagentscity.com.
+ * Uses official @x402/core/http wire codecs (`encodePaymentRequiredHeader`,
+ * `decodePaymentSignatureHeader`, `encodePaymentResponseHeader`, `HTTPFacilitatorClient`)
+ * per x402 v2 specification (top-level `resource` object, `accepts[].amount`,
+ * `PAYMENT-REQUIRED` / `PAYMENT-SIGNATURE` / `PAYMENT-RESPONSE` headers).
+ *
+ * Pricing, resource URLs, public docs, OpenAPI, and discovery metadata all derive
+ * from the single `X402_ROUTES` definition below.
  *
  * Env:
- *   X402_PAY_TO            Base (eip155:8453) USDC recipient address (0x...)
- *   X402_NETWORK           default "eip155:8453" (Base mainnet)
- *   X402_ASSET             default "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" (Base USDC)
+ *   X402_PAY_TO            Base USDC recipient address (0x...)
+ *   X402_NETWORK           default "eip155:8453" (Base mainnet); staging uses "eip155:84532" (Base Sepolia)
+ *   X402_ASSET             default Base mainnet USDC (or Base Sepolia USDC when network=eip155:84532)
+ *   X402_ASSET_NAME        EIP-712 token name (default "USD Coin" on mainnet, "USDC" on Base Sepolia)
  *   X402_FACILITATOR_URL   default "https://x402.org/facilitator"
- *   X402_DEV_BYPASS_TOKEN  optional bearer/header token for local integration tests
+ *   X402_PAID_ENABLED      rollback switch: set "0" to disable paid routes cleanly (free tools stay online)
+ *   X402_CTA_ENABLED       rollback switch: set "0" to hide paid CTA on /agents#monetization
+ *   X402_VERIFIED_ROUTES   comma-separated route paths verified end-to-end on the configured network
+ *   X402_DEV_BYPASS_TOKEN  optional QA-only bypass token for local integration tests (never counted as customer sales)
  */
 import type { IncomingMessage } from "node:http";
+import {
+  HTTPFacilitatorClient,
+  decodePaymentSignatureHeader,
+  encodePaymentRequiredHeader,
+  encodePaymentResponseHeader,
+} from "@x402/core/http";
+import type { PaymentPayload, PaymentRequired, PaymentRequirements, SettleResponse, VerifyResponse } from "@x402/core/types";
 import { changelog } from "./changelog.js";
 import { listAll } from "./db.js";
-import { isUsStateCode } from "./contract.js";
+import {
+  ELIGIBILITY_CONTRACT_VERSION,
+  evaluateEligibility,
+  type EligibilityEvaluationResult,
+  type EligibilityInputRaw,
+  type EligibilityOptions,
+} from "./eligibility.js";
 import { toPublic, type PublicBonus } from "./links.js";
+import {
+  classifyTrafficClass,
+  hasPriorPaidDeliveryToday,
+  recordFunnelEvent,
+} from "./metrics.js";
 import { daysUntil } from "./stats.js";
 import type { Bonus } from "./types.js";
+import {
+  computePaymentKey,
+  getSettlement,
+  markDelivered,
+  sha256Hex,
+  upsertSettlement,
+  type TrafficClass,
+} from "./x402-store.js";
 
-const DEFAULT_NETWORK = "eip155:8453";
-const DEFAULT_USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
+const BASE_MAINNET = "eip155:8453";
+const BASE_SEPOLIA = "eip155:84532";
+const BASE_MAINNET_USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
+const BASE_SEPOLIA_USDC = "0x036CbD53842c5426634e7929541eC2318f3dCF7e";
 const DEFAULT_FACILITATOR = "https://x402.org/facilitator";
 
 export interface X402RouteSpec {
@@ -30,160 +65,569 @@ export interface X402RouteSpec {
   method: "GET" | "POST";
   price_usd: string;
   amount_atomic: string; // USDC 6 decimals
+  title: string;
   description: string;
+  pilot_flagship?: boolean;
 }
 
+/** Single source of truth for paid routes, prices, docs, OpenAPI, and /.well-known/x402.json. */
 export const X402_ROUTES: X402RouteSpec[] = [
-  {
-    path: "/api/x402/catalog",
-    method: "GET",
-    price_usd: "0.10",
-    amount_atomic: "100000",
-    description:
-      "Full enriched offer catalog with computed yield-efficiency metrics (return on deposit %, net first-year value, capital efficiency, churn rules, and offer history).",
-  },
   {
     path: "/api/x402/optimize",
     method: "POST",
     price_usd: "0.10",
     amount_atomic: "100000",
+    title: "Issuer-Cited US Personal Bank & Savings Eligibility Check",
     description:
-      "Autonomous Bonus Stack Optimizer: pass state, available cash, monthly spend, direct-deposit and business eligibility to get a conflict-checked, capital-allocated bonus stack maximizing total USD return.",
+      "Deterministic, issuer-cited eligibility check for US personal checking and savings signup bonuses: evaluates state, deposit cash, qualifying payroll/direct deposit, overlapping cash holds, fees/waivers, and deadlines. Returns fits_stated_constraints, needs_information, does_not_fit, and needs_review with source URLs and verification dates.",
+    pilot_flagship: true,
+  },
+  {
+    path: "/api/x402/catalog",
+    method: "GET",
+    price_usd: "0.10",
+    amount_atomic: "100000",
+    title: "Enriched US Offer Catalog",
+    description:
+      "Full enriched offer catalog with computed yield-efficiency metrics (return on deposit %, bonus minus unavoidable fees, capital efficiency, churn rules, and offer history).",
   },
   {
     path: "/api/x402/delta",
     method: "GET",
     price_usd: "0.05",
     amount_atomic: "50000",
+    title: "Structured Freshness & Change Delta Feed",
     description:
       "Structured change and freshness delta feed (?since=YYYY-MM-DD) for agent caches and monitoring workflows.",
   },
 ];
 
+export function x402PaidEnabled(): boolean {
+  return (process.env.X402_PAID_ENABLED ?? "1").trim() !== "0";
+}
+
+export function x402CtaEnabled(): boolean {
+  return x402PaidEnabled() && (process.env.X402_CTA_ENABLED ?? "1").trim() !== "0";
+}
+
+export function x402VerifiedRoutes(): Set<string> {
+  const raw = (process.env.X402_VERIFIED_ROUTES ?? "").trim();
+  if (!raw) return new Set();
+  return new Set(
+    raw
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean),
+  );
+}
+
 export function x402Config() {
   const payTo = (process.env.X402_PAY_TO ?? "").trim();
-  const network = (process.env.X402_NETWORK ?? DEFAULT_NETWORK).trim() || DEFAULT_NETWORK;
-  const asset = (process.env.X402_ASSET ?? DEFAULT_USDC).trim() || DEFAULT_USDC;
+  const network = ((process.env.X402_NETWORK ?? BASE_MAINNET).trim() || BASE_MAINNET) as `${string}:${string}`;
+  const isSepolia = network === BASE_SEPOLIA;
+  const asset =
+    (process.env.X402_ASSET ?? (isSepolia ? BASE_SEPOLIA_USDC : BASE_MAINNET_USDC)).trim() ||
+    (isSepolia ? BASE_SEPOLIA_USDC : BASE_MAINNET_USDC);
+  const assetName =
+    (process.env.X402_ASSET_NAME ?? (isSepolia ? "USDC" : "USD Coin")).trim() ||
+    (isSepolia ? "USDC" : "USD Coin");
   const facilitator = (process.env.X402_FACILITATOR_URL ?? DEFAULT_FACILITATOR).trim() || DEFAULT_FACILITATOR;
+  const facilitatorMainnetMismatch =
+    network === BASE_MAINNET && /^https?:\/\/x402\.org\/facilitator\/?$/i.test(facilitator);
   return {
+    enabled: x402PaidEnabled(),
+    ctaEnabled: x402CtaEnabled(),
     configured: /^0x[0-9a-fA-F]{40}$/.test(payTo),
     payTo,
     network,
     asset,
+    assetName,
     facilitator,
+    facilitatorMainnetMismatch,
   };
 }
 
-/** /.well-known/x402.json discovery manifest for autonomous payment-capable agents. */
+/** /.well-known/x402.json discovery manifest — derived from X402_ROUTES with transparent verification labels. */
 export function x402Manifest(publicUrl: string): object {
   const base = publicUrl.replace(/\/+$/, "");
   const cfg = x402Config();
+  const verified = x402VerifiedRoutes();
+  const anyVerified = X402_ROUTES.some((r) => verified.has(r.path));
+
+  let status: string;
+  if (!cfg.enabled) status = "disabled";
+  else if (!cfg.configured) status = "awaiting_wallet_config";
+  else if (cfg.facilitatorMainnetMismatch) status = "awaiting_mainnet_facilitator";
+  else if (!anyVerified) status = "configured_unverified";
+  else status = "live";
+
   return {
     x402Version: 2,
     service: "Benefits City Pro Agent API",
     provider: "AI Agent City",
-    status: cfg.configured ? "live" : "awaiting_wallet_config",
+    scope: "Globally accessible API for US financial offers",
+    eligibility_contract_version: ELIGIBILITY_CONTRACT_VERSION,
+    status,
+    paid_enabled: cfg.enabled,
     network: cfg.network,
     asset: cfg.asset,
     asset_symbol: "USDC",
     payTo: cfg.configured ? cfg.payTo : null,
     facilitator: cfg.facilitator,
+    ...(cfg.facilitatorMainnetMismatch
+      ? {
+          facilitator_warning:
+            "https://x402.org/facilitator advertises Base Sepolia (eip155:84532), not Base mainnet (eip155:8453). Configure a Base mainnet facilitator before mainnet cutover.",
+        }
+      : {}),
     free_tier: {
       mcp: `${base}/mcp`,
       rest_feed: `${base}/api/bonuses.json`,
       search: `${base}/api/search`,
+      sample_eligibility_check: `${base}/api/eligibility/sample`,
       traffic: `${base}/api/traffic`,
-      note: "Core browsing, MCP tools, and standard REST endpoints are always free.",
+      note: "Core browsing, search, comparison, REST feeds, anonymous MCP reads, and the synthetic sample eligibility check are always free.",
     },
     endpoints: X402_ROUTES.map((r) => ({
       url: `${base}${r.path}`,
       method: r.method,
+      title: r.title,
       price_usd: r.price_usd,
       amount_atomic: r.amount_atomic,
+      currency: "USDC",
+      network: cfg.network,
+      verification_status: verified.has(r.path) ? "verified" : "unverified",
       description: r.description,
     })),
   };
 }
 
-/** Build the x402 v2 PAYMENT-REQUIRED payload & base64 header value. */
+/** Build the canonical x402 v2 PaymentRequired payload & base64 PAYMENT-REQUIRED header. */
 export function buildPaymentRequired(publicUrl: string, route: X402RouteSpec) {
   const base = publicUrl.replace(/\/+$/, "");
   const cfg = x402Config();
-  const accepts = cfg.configured
+  const accepts: PaymentRequirements[] = cfg.configured
     ? [
         {
           scheme: "exact",
           network: cfg.network,
-          maxAmountRequired: route.amount_atomic,
-          resource: `${base}${route.path}`,
-          description: route.description,
-          mimeType: "application/json",
+          amount: route.amount_atomic,
+          asset: cfg.asset,
           payTo: cfg.payTo,
           maxTimeoutSeconds: 60,
-          asset: cfg.asset,
-          extra: { name: "USD Coin", version: "2" },
+          extra: { name: cfg.assetName, version: "2" },
         },
       ]
     : [];
-  const payload = {
+
+  const payload: PaymentRequired = {
     x402Version: 2,
     error: cfg.configured
-      ? `Payment required: $${route.price_usd} USDC on ${cfg.network}`
+      ? `PAYMENT-SIGNATURE header is required ($${route.price_usd} USDC on ${cfg.network})`
       : "x402 payment wallet (X402_PAY_TO) is not configured on this deployment yet.",
-    payment_configured: cfg.configured,
-    price_usd: route.price_usd,
+    resource: {
+      url: `${base}${route.path}`,
+      description: route.description,
+      mimeType: "application/json",
+    },
     accepts,
-    free_alternative: `${base}/mcp`,
   };
-  const header = Buffer.from(JSON.stringify(payload), "utf8").toString("base64");
+
+  const header = encodePaymentRequiredHeader(payload);
   return { payload, header };
 }
 
-export interface PaymentVerdict {
-  authorized: boolean;
-  reason?: string;
+/* ----------------------------------------------------- facilitator & settlement orchestration */
+
+export interface FacilitatorAdapter {
+  verify(paymentPayload: PaymentPayload, paymentRequirements: PaymentRequirements): Promise<VerifyResponse>;
+  settle(paymentPayload: PaymentPayload, paymentRequirements: PaymentRequirements): Promise<SettleResponse>;
+}
+
+let customFacilitator: FacilitatorAdapter | null = null;
+
+/** Inject a mock/staging facilitator in tests without monkey-patching global fetch. */
+export function setFacilitatorForTest(adapter: FacilitatorAdapter | null): void {
+  customFacilitator = adapter;
+}
+
+function getFacilitator(url: string): FacilitatorAdapter {
+  if (customFacilitator) return customFacilitator;
+  return new HTTPFacilitatorClient({ url });
+}
+
+export type X402ExecutionOutcome =
+  | { kind: "disabled"; status: 503; body: Record<string, unknown> }
+  | { kind: "challenge"; status: 402; body: PaymentRequired; paymentRequiredHeader: string; paymentResponseHeader?: string }
+  | { kind: "settlement_unknown"; status: 503; body: Record<string, unknown> }
+  | {
+      kind: "ok";
+      status: 200;
+      bodyText: string;
+      paymentResponseHeader?: string;
+      paymentKey?: string;
+      settlementId?: string | null;
+      replayed: boolean;
+      trafficClass: TrafficClass;
+    };
+
+const inFlight = new Map<string, Promise<X402ExecutionOutcome>>();
+
+function extractPayerAndNonce(paymentPayload: PaymentPayload): { payer: string; nonce: string } {
+  const inner = (paymentPayload.payload ?? {}) as Record<string, unknown>;
+  const auth = (inner.authorization ?? {}) as Record<string, unknown>;
+  const payer = typeof auth.from === "string" && auth.from ? auth.from : "unknown_payer";
+  const nonce =
+    typeof auth.nonce === "string" && auth.nonce
+      ? auth.nonce
+      : sha256Hex(JSON.stringify(inner)).slice(0, 32);
+  return { payer, nonce };
 }
 
 /**
- * Verify x402 payment header (PAYMENT-SIGNATURE or X-PAYMENT) against the configured facilitator,
- * or accept X402_DEV_BYPASS_TOKEN when explicitly set for testing.
+ * Full x402 v2 payment-to-delivery pipeline with:
+ *   - Request already validated BEFORE this function is called (so 400s never charge!)
+ *   - Concurrent single-flight deduplication per payment_key
+ *   - Persistent SQLite settlement & response caching for safe retry & delivery-failure recovery
+ *   - Timeout / unknown-settlement reconciliation before ever attempting a second charge
+ *   - Zero logging of PAYMENT-SIGNATURE or raw customer financial inputs
  */
-export async function verifyX402Request(
-  req: IncomingMessage,
-  publicUrl: string,
-  route: X402RouteSpec,
-): Promise<PaymentVerdict> {
-  const bypass = (process.env.X402_DEV_BYPASS_TOKEN ?? "").trim();
-  if (bypass) {
-    const supplied = String(req.headers["x-x402-bypass"] ?? "").trim();
-    if (supplied && supplied === bypass) return { authorized: true };
+export async function executePaidRoute(args: {
+  req: IncomingMessage;
+  publicUrl: string;
+  route: X402RouteSpec;
+  canonicalRequestBody: string;
+  computeResponse: () => Record<string, unknown>;
+}): Promise<X402ExecutionOutcome> {
+  const cfg = x402Config();
+  const trafficClass = classifyTrafficClass(args.req);
+
+  if (!cfg.enabled) {
+    return {
+      kind: "disabled",
+      status: 503,
+      body: {
+        error: {
+          type: "paid_route_disabled",
+          message: "Paid x402 routes are currently disabled. Free MCP tools, REST feeds, and sample eligibility check remain online.",
+        },
+        free_alternative: `${args.publicUrl.replace(/\/+$/, "")}/mcp`,
+      },
+    };
   }
 
-  const cfg = x402Config();
-  if (!cfg.configured) return { authorized: false, reason: "wallet_not_configured" };
+  // Optional QA-only dev bypass (never counted as customer revenue)
+  const bypass = (process.env.X402_DEV_BYPASS_TOKEN ?? "").trim();
+  if (bypass) {
+    const supplied = String(args.req.headers["x-x402-bypass"] ?? "").trim();
+    if (supplied && supplied === bypass) {
+      const bodyText = JSON.stringify(args.computeResponse(), null, 2);
+      return {
+        kind: "ok",
+        status: 200,
+        bodyText,
+        replayed: false,
+        trafficClass: "qa",
+      };
+    }
+  }
 
-  const sig = String(req.headers["payment-signature"] ?? req.headers["x-payment"] ?? "").trim();
-  if (!sig) return { authorized: false, reason: "missing_payment_header" };
+  const { payload: paymentRequired, header: paymentRequiredHeader } = buildPaymentRequired(
+    args.publicUrl,
+    args.route,
+  );
 
+  if (!cfg.configured || paymentRequired.accepts.length === 0) {
+    return {
+      kind: "challenge",
+      status: 402,
+      body: paymentRequired,
+      paymentRequiredHeader,
+    };
+  }
+
+  const sigHeader = String(args.req.headers["payment-signature"] ?? args.req.headers["x-payment"] ?? "").trim();
+  if (!sigHeader) {
+    recordFunnelEvent(args.req, "payment_challenge_issued", { route: args.route.path, trafficClass });
+    return {
+      kind: "challenge",
+      status: 402,
+      body: paymentRequired,
+      paymentRequiredHeader,
+    };
+  }
+
+  let paymentPayload: PaymentPayload;
   try {
-    const paymentPayload = JSON.parse(Buffer.from(sig, "base64").toString("utf8"));
-    const { payload } = buildPaymentRequired(publicUrl, route);
-    const r = await fetch(`${cfg.facilitator.replace(/\/+$/, "")}/verify`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({
-        x402Version: 2,
-        paymentPayload,
-        paymentRequirements: payload.accepts[0],
-      }),
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!r.ok) return { authorized: false, reason: `facilitator_http_${r.status}` };
-    const body = (await r.json()) as { isValid?: boolean; invalidReason?: string };
-    if (body.isValid) return { authorized: true };
-    return { authorized: false, reason: body.invalidReason ?? "invalid_payment" };
+    paymentPayload = decodePaymentSignatureHeader(sigHeader);
   } catch {
-    return { authorized: false, reason: "verification_error" };
+    const failResp: SettleResponse = {
+      success: false,
+      errorReason: "invalid_payment_header",
+      transaction: "",
+      network: cfg.network,
+    };
+    return {
+      kind: "challenge",
+      status: 402,
+      body: { ...paymentRequired, error: "Malformed PAYMENT-SIGNATURE header" },
+      paymentRequiredHeader,
+      paymentResponseHeader: encodePaymentResponseHeader(failResp),
+    };
+  }
+
+  const { payer, nonce } = extractPayerAndNonce(paymentPayload);
+  const requestHash = sha256Hex(`${args.route.method}|${args.route.path}|${args.canonicalRequestBody}`);
+  const paymentKey = computePaymentKey({
+    routePath: args.route.path,
+    requestHash,
+    payer,
+    nonce,
+  });
+
+  // 1. Check persistent store for already-settled / delivered result (safe idempotent replay & interrupted-delivery recovery)
+  const existing = getSettlement(paymentKey);
+  if (existing && (existing.status === "settled" || existing.status === "delivered") && existing.response_body) {
+    return {
+      kind: "ok",
+      status: 200,
+      bodyText: existing.response_body,
+      paymentResponseHeader: existing.payment_response ?? undefined,
+      paymentKey,
+      settlementId: existing.settlement_id,
+      replayed: true,
+      trafficClass: existing.traffic_class,
+    };
+  }
+
+  // 2. Concurrent single-flight deduplication
+  const running = inFlight.get(paymentKey);
+  if (running) {
+    const res = await running;
+    return res.kind === "ok" ? { ...res, replayed: true } : res;
+  }
+
+  const runPromise = (async (): Promise<X402ExecutionOutcome> => {
+    const facilitator = getFacilitator(cfg.facilitator);
+    const requirements = paymentRequired.accepts[0];
+
+    // 3. Reconcile prior settlement_unknown before ever attempting another charge
+    if (existing && existing.status === "settlement_unknown") {
+      try {
+        const recheck = await facilitator.verify(paymentPayload, requirements);
+        if (!recheck.isValid) {
+          // Nonce may already be consumed on-chain or authorization expired — do NOT attempt a second charge!
+          return {
+            kind: "settlement_unknown",
+            status: 503,
+            body: {
+              error: {
+                type: "settlement_reconciliation_required",
+                code: "reconcile_required",
+                message:
+                  "Previous settlement attempt had an unknown outcome and authorization is no longer fresh. Refusing to double-charge; check on-chain transaction status before issuing a new payment.",
+              },
+              payment_key: paymentKey,
+              retry_safe: false,
+            },
+          };
+        }
+        // Authorization is still valid and unused → safe to proceed to settle once below.
+      } catch {
+        return {
+          kind: "settlement_unknown",
+          status: 503,
+          body: {
+            error: {
+              type: "settlement_unknown",
+              code: "facilitator_unreachable",
+              message: "Facilitator unreachable during settlement reconciliation. Refusing to double-charge; retry safely with the same PAYMENT-SIGNATURE.",
+            },
+            payment_key: paymentKey,
+            retry_safe: true,
+          },
+        };
+      }
+    }
+
+    // 4. Verify authorization with facilitator
+    let verifyRes: VerifyResponse;
+    try {
+      verifyRes = await facilitator.verify(paymentPayload, requirements);
+    } catch {
+      return {
+        kind: "settlement_unknown",
+        status: 503,
+        body: {
+          error: {
+            type: "facilitator_unavailable",
+            code: "verify_failed",
+            message: "Payment verification temporarily unavailable. No funds were settled; you may retry.",
+          },
+          retry_safe: true,
+        },
+      };
+    }
+
+    if (!verifyRes.isValid) {
+      const failResp: SettleResponse = {
+        success: false,
+        errorReason: verifyRes.invalidReason ?? "invalid_payment",
+        transaction: "",
+        network: cfg.network,
+        payer: verifyRes.payer ?? payer,
+      };
+      return {
+        kind: "challenge",
+        status: 402,
+        body: { ...paymentRequired, error: `Payment verification failed: ${verifyRes.invalidReason ?? "invalid_payment"}` },
+        paymentRequiredHeader,
+        paymentResponseHeader: encodePaymentResponseHeader(failResp),
+      };
+    }
+
+    // 5. Compute response BEFORE settling so compute errors never charge the customer
+    const computedBodyText = JSON.stringify(args.computeResponse(), null, 2);
+
+    // Record in_flight prior to calling settle
+    upsertSettlement({
+      payment_key: paymentKey,
+      route_path: args.route.path,
+      request_hash: requestHash,
+      status: "in_flight",
+      settlement_id: null,
+      network: cfg.network,
+      amount_atomic: args.route.amount_atomic,
+      response_status: null,
+      response_body: null,
+      payment_response: null,
+      traffic_class: trafficClass,
+    });
+
+    // 6. Settle payment via facilitator
+    let settleRes: SettleResponse;
+    try {
+      settleRes = await facilitator.settle(paymentPayload, requirements);
+    } catch {
+      upsertSettlement({
+        payment_key: paymentKey,
+        route_path: args.route.path,
+        request_hash: requestHash,
+        status: "settlement_unknown",
+        settlement_id: null,
+        network: cfg.network,
+        amount_atomic: args.route.amount_atomic,
+        response_status: null,
+        response_body: null,
+        payment_response: null,
+        traffic_class: trafficClass,
+      });
+      return {
+        kind: "settlement_unknown",
+        status: 503,
+        body: {
+          error: {
+            type: "settlement_unknown",
+            code: "settlement_timeout",
+            message:
+              "Facilitator settlement timed out or returned an unknown outcome. Retry with the same PAYMENT-SIGNATURE to reconcile without double-charging.",
+          },
+          payment_key: paymentKey,
+          retry_safe: true,
+        },
+      };
+    }
+
+    const encodedSettlement = encodePaymentResponseHeader(settleRes);
+
+    if (!settleRes.success) {
+      upsertSettlement({
+        payment_key: paymentKey,
+        route_path: args.route.path,
+        request_hash: requestHash,
+        status: "failed",
+        settlement_id: null,
+        network: cfg.network,
+        amount_atomic: args.route.amount_atomic,
+        response_status: 402,
+        response_body: null,
+        payment_response: encodedSettlement,
+        traffic_class: trafficClass,
+      });
+      return {
+        kind: "challenge",
+        status: 402,
+        body: { ...paymentRequired, error: `Payment settlement failed: ${settleRes.errorReason ?? "settlement_failed"}` },
+        paymentRequiredHeader,
+        paymentResponseHeader: encodedSettlement,
+      };
+    }
+
+    // 7. Persist confirmed settlement + response JSON BEFORE delivering to socket
+    const settlementId = settleRes.transaction || `settled:${paymentKey.slice(0, 16)}`;
+    upsertSettlement({
+      payment_key: paymentKey,
+      route_path: args.route.path,
+      request_hash: requestHash,
+      status: "settled",
+      settlement_id: settlementId,
+      network: settleRes.network || cfg.network,
+      amount_atomic: args.route.amount_atomic,
+      response_status: 200,
+      response_body: computedBodyText,
+      payment_response: encodedSettlement,
+      traffic_class: trafficClass,
+    });
+
+    recordFunnelEvent(args.req, "payment_settled", {
+      route: args.route.path,
+      settlementId,
+      trafficClass,
+    });
+
+    if (hasPriorPaidDeliveryToday(args.req, settlementId)) {
+      recordFunnelEvent(args.req, "repeat_paid_delivery", {
+        route: args.route.path,
+        settlementId,
+        trafficClass,
+      });
+    }
+
+    return {
+      kind: "ok",
+      status: 200,
+      bodyText: computedBodyText,
+      paymentResponseHeader: encodedSettlement,
+      paymentKey,
+      settlementId,
+      replayed: false,
+      trafficClass,
+    };
+  })();
+
+  inFlight.set(paymentKey, runPromise);
+  try {
+    return await runPromise;
+  } finally {
+    inFlight.delete(paymentKey);
+  }
+}
+
+export function confirmPaidDelivery(
+  req: IncomingMessage,
+  paymentKey: string | undefined,
+  routePath: string,
+  settlementId: string | null | undefined,
+  trafficClass: TrafficClass,
+  replayed: boolean,
+): void {
+  if (paymentKey) markDelivered(paymentKey);
+  if (!replayed) {
+    recordFunnelEvent(req, "result_delivered", {
+      route: routePath,
+      settlementId: settlementId ?? null,
+      trafficClass,
+    });
   }
 }
 
@@ -193,9 +637,11 @@ export interface EnrichedBonus extends PublicBonus {
   analytics: {
     is_business: boolean;
     days_remaining: number | null;
+    bonus_minus_unavoidable_fees_usd: number;
     net_first_year_value_usd: number;
     return_on_deposit_pct: number | null;
     capital_efficiency: "high" | "medium" | "low" | "spend_based";
+    verification_tier: "issuer_confirmed" | "secondary_source" | "unverified";
   };
 }
 
@@ -211,14 +657,22 @@ export function enrichBonus(b: Bonus): EnrichedBonus {
     else if (rod >= 1.5) eff = "medium";
     else eff = "low";
   }
+  const verification_tier =
+    b.verification?.method === "issuer_page"
+      ? "issuer_confirmed"
+      : b.verification?.method === "aggregator_consensus"
+        ? "secondary_source"
+        : "unverified";
   return {
     ...pub,
     analytics: {
-      is_business: /business/i.test(b.product_name),
+      is_business: /\bbusiness\b/i.test(b.product_name),
       days_remaining: daysUntil(b.expiry_date),
+      bonus_minus_unavoidable_fees_usd: net,
       net_first_year_value_usd: net,
       return_on_deposit_pct: rod,
       capital_efficiency: eff,
+      verification_tier,
     },
   };
 }
@@ -227,164 +681,26 @@ export function enrichedCatalog() {
   const offers = listAll()
     .filter((b) => b.status !== "expired")
     .map(enrichBonus)
-    .sort((a, b) => b.analytics.net_first_year_value_usd - a.analytics.net_first_year_value_usd || a.id.localeCompare(b.id));
+    .sort((a, b) => b.analytics.bonus_minus_unavoidable_fees_usd - a.analytics.bonus_minus_unavoidable_fees_usd || a.id.localeCompare(b.id));
   return {
     generated_at: new Date().toISOString(),
     count: offers.length,
+    total_bonus_minus_unavoidable_fees_usd: offers.reduce((s, o) => s + o.analytics.bonus_minus_unavoidable_fees_usd, 0),
     total_net_first_year_usd: offers.reduce((s, o) => s + o.analytics.net_first_year_value_usd, 0),
     offers,
-    disclaimer: "Information only, not financial advice. Confirm current terms with each issuer before applying.",
-  };
-}
-
-/* ----------------------------------------------------- bonus stack optimizer */
-
-export interface OptimizeInput {
-  state?: string;
-  available_cash_usd?: number;
-  monthly_spend_usd?: number;
-  has_direct_deposit?: boolean;
-  has_business?: boolean;
-  include_credit_cards?: boolean;
-  max_offers?: number;
-}
-
-export interface OptimizedOffer {
-  id: string;
-  bank_or_issuer: string;
-  product_name: string;
-  bonus_type: Bonus["bonus_type"];
-  bonus_amount_usd: number;
-  net_first_year_value_usd: number;
-  required_cash_usd: number;
-  return_on_deposit_pct: number | null;
-  expiry_date: string | null;
-  apply_url: string | null;
-  rationale: string;
-}
-
-export interface OptimizeResult {
-  generated_at: string;
-  inputs: {
-    state: string | null;
-    available_cash_usd: number;
-    monthly_spend_usd: number;
-    has_direct_deposit: boolean;
-    has_business: boolean;
-    include_credit_cards: boolean;
-    max_offers: number;
-  };
-  total_estimated_usd: number;
-  total_cash_allocated_usd: number;
-  remaining_cash_usd: number;
-  selected_count: number;
-  offers: OptimizedOffer[];
-  methodology: string;
-  disclaimer: string;
-}
-
-export function optimizeBonusStack(raw: OptimizeInput): OptimizeResult {
-  const state = raw.state && isUsStateCode(raw.state) ? raw.state.toUpperCase() : null;
-  const availableCash = Math.max(0, Number(raw.available_cash_usd ?? 10000) || 0);
-  const monthlySpend = Math.max(0, Number(raw.monthly_spend_usd ?? 2500) || 0);
-  const hasDd = raw.has_direct_deposit ?? true;
-  const hasBiz = raw.has_business ?? false;
-  const includeCards = raw.include_credit_cards ?? true;
-  const maxOffers = Math.max(1, Math.min(10, Math.round(Number(raw.max_offers ?? 5) || 5)));
-
-  const candidates = listAll()
-    .filter((b) => b.status !== "expired" && b.bonus_amount_usd > 0)
-    .filter((b) => {
-      if (!includeCards && b.bonus_type === "credit_card") return false;
-      if (!hasBiz && /business/i.test(b.product_name)) return false;
-      if (!hasDd && b.direct_deposit_required) return false;
-      if (state && b.states_available !== "nationwide") {
-        if (!Array.isArray(b.states_available) || !b.states_available.includes(state)) return false;
-      }
-      // For non-cards with a stated minimum deposit, ensure user has enough cash to even start it.
-      if (b.bonus_type !== "credit_card" && b.min_deposit_usd && b.min_deposit_usd > availableCash) return false;
-      return true;
-    })
-    .map(enrichBonus);
-
-  // Score each offer: prioritize net first-year USD value, with a mild tie-break boost for higher capital efficiency.
-  const scored = candidates.sort((a, b) => {
-    const scoreA = a.analytics.net_first_year_value_usd + (a.analytics.return_on_deposit_pct ? Math.min(200, a.analytics.return_on_deposit_pct * 5) : 0);
-    const scoreB = b.analytics.net_first_year_value_usd + (b.analytics.return_on_deposit_pct ? Math.min(200, b.analytics.return_on_deposit_pct * 5) : 0);
-    return scoreB - scoreA || a.id.localeCompare(b.id);
-  });
-
-  const selected: OptimizedOffer[] = [];
-  const usedIssuerType = new Set<string>();
-  let remainingCash = availableCash;
-  let remainingQuarterlySpend = monthlySpend * 3;
-
-  for (const item of scored) {
-    if (selected.length >= maxOffers) break;
-    const issuerKey = `${item.bank_or_issuer.toLowerCase()}::${item.bonus_type}::${item.analytics.is_business ? "biz" : "pers"}`;
-    if (usedIssuerType.has(issuerKey)) continue; // Avoid same-issuer same-product-family conflicts
-
-    let cashNeeded = 0;
-    if (item.bonus_type === "credit_card") {
-      // Estimate rough 3-month spend capacity; skip cards clearly above user's 3-month spend if spend is low.
-      const spendMatch = item.requirements.join(" ").match(/spend\s+\$?([\d,]+)/i);
-      const reqSpend = spendMatch ? Number(spendMatch[1].replace(/,/g, "")) : 0;
-      if (reqSpend > 0 && reqSpend > remainingQuarterlySpend) continue;
-      if (reqSpend > 0) remainingQuarterlySpend -= reqSpend;
-    } else {
-      cashNeeded = item.min_deposit_usd ?? 0;
-      if (cashNeeded > remainingCash) continue;
-      remainingCash -= cashNeeded;
-    }
-
-    usedIssuerType.add(issuerKey);
-    const parts: string[] = [];
-    parts.push(`$${item.analytics.net_first_year_value_usd.toLocaleString("en-US")} net first-year value`);
-    if (cashNeeded > 0) {
-      parts.push(`uses $${cashNeeded.toLocaleString("en-US")} deposit (${item.analytics.return_on_deposit_pct ?? 0}% return)`);
-    } else if (item.direct_deposit_required) {
-      parts.push("funded via direct deposit (no locked cash)");
-    } else if (item.bonus_type === "credit_card") {
-      parts.push("fits estimated 3-month card spend");
-    }
-    if (item.expiry_date) parts.push(`expires ${item.expiry_date}`);
-
-    selected.push({
-      id: item.id,
-      bank_or_issuer: item.bank_or_issuer,
-      product_name: item.product_name,
-      bonus_type: item.bonus_type,
-      bonus_amount_usd: item.bonus_amount_usd,
-      net_first_year_value_usd: item.analytics.net_first_year_value_usd,
-      required_cash_usd: cashNeeded,
-      return_on_deposit_pct: item.analytics.return_on_deposit_pct,
-      expiry_date: item.expiry_date,
-      apply_url: item.apply_url,
-      rationale: parts.join(" · "),
-    });
-  }
-
-  return {
-    generated_at: new Date().toISOString(),
-    inputs: {
-      state,
-      available_cash_usd: availableCash,
-      monthly_spend_usd: monthlySpend,
-      has_direct_deposit: hasDd,
-      has_business: hasBiz,
-      include_credit_cards: includeCards,
-      max_offers: maxOffers,
-    },
-    total_estimated_usd: selected.reduce((s, o) => s + o.net_first_year_value_usd, 0),
-    total_cash_allocated_usd: availableCash - remainingCash,
-    remaining_cash_usd: remainingCash,
-    selected_count: selected.length,
-    offers: selected,
-    methodology:
-      "Greedy capital- and spend-constrained ranking by net first-year USD value (bonus minus annual fee), deduplicated by issuer + product family. Commission is never an input.",
     disclaimer:
-      "Information only, not financial or tax advice. Issuer eligibility rules (e.g. Chase 5/24, ChexSystems, lifetime language) govern approval.",
+      "Information only, not financial advice. Bonus minus unavoidable annual fee excludes taxes, conditional monthly fees, and foregone interest. Confirm current terms with each issuer before applying.",
   };
+}
+
+/* ----------------------------------------------------- shared planner wrapper */
+
+export type OptimizeInput = EligibilityInputRaw;
+export type OptimizeResult = EligibilityEvaluationResult;
+
+/** Shared deterministic eligibility & ranked planner used by both MCP preview and paid /api/x402/optimize. */
+export function optimizeBonusStack(raw: OptimizeInput, options: EligibilityOptions = {}): OptimizeResult {
+  return evaluateEligibility(raw, { defaultScope: "personal_bank_savings", ...options });
 }
 
 /* ----------------------------------------------------- delta feed */

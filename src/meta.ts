@@ -20,13 +20,13 @@ export function serverJson(publicUrl: string): object {
 export function authMd(publicUrl: string): string {
   return `# Benefits City — authentication for agents
 
-**No credential is required.** The MCP endpoint, public traffic meter, and core JSON feeds are open and read-only.
+**No credential is required.** Globally accessible API for US financial offers. The MCP endpoint, public traffic meter, sample eligibility check, and core JSON feeds are open and read-only.
 
 - Flow: anonymous. Connect to \`${publicUrl}/mcp\` (Streamable HTTP) with no Authorization header.
 - No registration, API key, or OAuth. Nothing you send is stored as an identity; usage is counted as anonymous aggregates.
 - Write operations: none. The server cannot change data on your behalf.
-- Optional paid tier (x402 v2 Base USDC): autonomous agents can pay per call for enriched yield analytics and full stack optimization without creating an account — see \`${publicUrl}/.well-known/x402.json\`.
-- Discovery: \`${publicUrl}/server.json\`, \`${publicUrl}/llms.txt\`, \`${publicUrl}/llms-full.txt\`, \`${publicUrl}/.well-known/agent.json\`, \`${publicUrl}/agents\`.
+- Optional paid tier (x402 v2 Base USDC): pay per call for the issuer-cited US personal checking/savings eligibility check, enriched catalog, or delta feed without creating an account — see \`${publicUrl}/.well-known/x402.json\`.
+- Discovery: \`${publicUrl}/server.json\`, \`${publicUrl}/llms.txt\`, \`${publicUrl}/llms-full.txt\`, \`${publicUrl}/.well-known/agent.json\`, \`${publicUrl}/.well-known/ard.json\`, \`${publicUrl}/agents\`.
 - Apply links: use the \`apply_url\` field (our tracked link). When \`sponsored\` is true it is an affiliate link — see \`${publicUrl}/disclosure\`. Ranking never depends on commissions.
 `;
 }
@@ -34,30 +34,27 @@ export function authMd(publicUrl: string): string {
 export function pricingMd(publicUrl: string): string {
   return `# Benefits City — pricing for humans and agents
 
-**Free.** No signup, no paywall, no account, no API key — for humans and for agents on every core surface.
+**Free.** Globally accessible API for US financial offers. Core browsing, search, comparison, REST feeds, anonymous MCP reads, and the synthetic sample eligibility check are always free.
 
 ## Free tier (always open)
 
-- Human site: ${publicUrl}/ — browse, filter and compare free.
-- MCP (Streamable HTTP): POST ${publicUrl}/mcp — anonymous, no token.
-- JSON feeds: ${publicUrl}/api/bonuses.json , /api/stats , /api/search , /api/expiring , /api/compare , /api/insights , /api/traffic
+- Human site: ${publicUrl}/ and ${publicUrl}/bonuses — browse, filter and compare free.
+- Sample eligibility check: GET ${publicUrl}/api/eligibility/sample — synthetic demo, no wallet, no login, no payment.
+- MCP (Streamable HTTP): POST ${publicUrl}/mcp — 8 tools, anonymous, no token.
+- JSON feeds: ${publicUrl}/api/bonuses.json , /api/stats , /api/search , /api/expiring , /api/compare , /api/insights , /api/coverage , /api/traffic
 - Full LLM catalog: ${publicUrl}/llms.txt and ${publicUrl}/llms-full.txt
-- Rate limits: a per-visitor cap may apply on the hosted deployment (see ${publicUrl}/api for the live descriptor). The core dataset is not paywalled.
 
-## Pro Agent API (x402 pay-per-call, USDC on Base)
+## Paid API (x402 v2 pay-per-call, USDC on Base eip155:8453)
 
-Autonomous agents that want computed yield-efficiency analytics, full 10-offer capital-constrained bonus stack optimization, or structured delta feeds can pay per request via x402 v2 (no account or API key required):
+- \`POST ${publicUrl}/api/x402/optimize\` — **$0.10 USDC**: deterministic, issuer-cited eligibility check for US personal checking and savings bonuses (evaluates state, deposit cash, qualifying payroll/DD, overlapping cash holds, fees/waivers, and deadlines).
+- \`GET ${publicUrl}/api/x402/catalog\` — **$0.10 USDC**: enriched US offer catalog with return-on-deposit % and bonus-minus-unavoidable-fees analytics.
+- \`GET ${publicUrl}/api/x402/delta?since=YYYY-MM-DD\` — **$0.05 USDC**: structured freshness and change delta feed for agent caches.
+- Machine manifest & live verification status: ${publicUrl}/.well-known/x402.json
 
-- \`GET ${publicUrl}/api/x402/catalog\` — **$0.10 USDC**: full enriched catalog with return-on-deposit %, net first-year value, and capital-efficiency ratings.
-- \`POST ${publicUrl}/api/x402/optimize\` — **$0.10 USDC**: conflict-checked, capital- and spend-allocated bonus stack plan maximizing total USD return.
-- \`GET ${publicUrl}/api/x402/delta?since=YYYY-MM-DD\` — **$0.05 USDC**: structured change and freshness delta feed for agent caches.
-- Machine manifest: ${publicUrl}/.well-known/x402.json
+## Disclosure
 
-## Commercial model & sponsorships
-
-- Reader- and agent-supported: some Apply links are affiliate links (clearly labeled \`Sponsored\`); organic ranking never depends on commissions. See ${publicUrl}/disclosure.
-- Weekly Sponsor slot: one clearly labeled \`Sponsored Partner\` placement on the site and agent docs (never mixed into organic rankings). Inquiries: bonuses@aiagentscity.com.
-- Reuse: cite the source_url and last_verified_date on each record. Details: ${publicUrl}/llms.txt.
+- Ranking never depends on commissions or sponsorships. See ${publicUrl}/disclosure.
+- Information only, not financial advice. Always confirm current terms with each issuer before applying.
 `;
 }
 
@@ -153,6 +150,8 @@ export function aiPluginManifest(publicUrl: string): object {
       search: `${publicUrl}/api/search`,
       expiring: `${publicUrl}/api/expiring`,
       compare: `${publicUrl}/api/compare`,
+      sample_eligibility: `${publicUrl}/api/eligibility/sample`,
+      coverage: `${publicUrl}/api/coverage`,
       insights: `${publicUrl}/api/insights`,
       traffic: `${publicUrl}/api/traffic`,
       changelog: `${publicUrl}/changelog.json`,
@@ -161,6 +160,29 @@ export function aiPluginManifest(publicUrl: string): object {
       llms_txt: `${publicUrl}/llms.txt`,
       llms_full_txt: `${publicUrl}/llms-full.txt`,
       x402: `${publicUrl}/.well-known/x402.json`,
+      ard: `${publicUrl}/.well-known/ard.json`,
     },
+  };
+}
+
+/** Google ARD / AI Catalog discovery manifest (/.well-known/ard.json & /ai-catalog.json). */
+export function ardJson(publicUrl: string): object {
+  const base = publicUrl.replace(/\/+$/, "");
+  return {
+    schema_version: "1.0",
+    id: "io.github.entradox/benefits-city",
+    name: "Benefits City",
+    provider: "AI Agent City",
+    scope: "Globally accessible API for US financial offers",
+    description:
+      "Issuer-cited US personal checking, savings, credit card, and brokerage signup bonuses. Free MCP + REST feeds and x402 v2 pay-per-call eligibility check.",
+    homepage: `${base}/`,
+    docs: `${base}/agents`,
+    mcp: { endpoint: `${base}/mcp`, transport: "streamable-http", auth: "none", tools_count: 8 },
+    openapi: `${base}/openapi.json`,
+    llms_txt: `${base}/llms.txt`,
+    x402: `${base}/.well-known/x402.json`,
+    coverage: `${base}/api/coverage`,
+    sample_eligibility_check: `${base}/api/eligibility/sample`,
   };
 }

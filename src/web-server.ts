@@ -47,7 +47,8 @@ import { insights } from "./insights.js";
 import { openapiJson } from "./openapi.js";
 import { banksIndexPage, bestPage, expiringPage, issuerPage, statePage, statesIndexPage } from "./seo-pages.js";
 import { restById, restCompare, restExpiring, restSearch, type RestResult } from "./rest.js";
-import { API_VERSION, SERVER_VERSION, agentJson, aiPluginManifest, authMd, pricingMd, serverCard, serverJson } from "./meta.js";
+import { API_VERSION, SERVER_VERSION, agentJson, aiPluginManifest, ardJson, authMd, pricingMd, serverCard, serverJson } from "./meta.js";
+import { coverageScore } from "./coverage-engine.js";
 import { createMcpServer, describeMcpTools } from "./mcp-tools.js";
 import {
   clientIp,
@@ -59,9 +60,12 @@ import {
   publicTrafficMeter,
   recordApplyClick,
   recordFeedHit,
+  recordFunnelEvent,
   recordPageView,
   runWithRequest,
 } from "./metrics.js";
+import { EligibilityValidationError, runSampleEligibilityCheck, validateEligibilityInput } from "./eligibility.js";
+import { closeX402Store } from "./x402-store.js";
 import { RateLimiter, configuredLimit } from "./rate-limit.js";
 import { internalDashboard } from "./internal-dashboard.js";
 import { getStats } from "./stats.js";
@@ -89,11 +93,11 @@ import {
 } from "./site.js";
 import {
   X402_ROUTES,
-  buildPaymentRequired,
   catalogDelta,
+  confirmPaidDelivery,
   enrichedCatalog,
+  executePaidRoute,
   optimizeBonusStack,
-  verifyX402Request,
   x402Manifest,
   type OptimizeInput,
 } from "./x402.js";
@@ -233,12 +237,14 @@ async function handleMcp(req: http.IncomingMessage, res: http.ServerResponse): P
   }
 }
 
-const server = http.createServer((req, res) => {
+export function createAppServer(): http.Server {
+  return http.createServer((req, res) => {
   if (req.method === "OPTIONS") {
     res.writeHead(204, {
       "access-control-allow-origin": "*",
       "access-control-allow-methods": "GET, POST, HEAD, OPTIONS",
       "access-control-allow-headers": "content-type, payment-signature, x-payment, x-x402-bypass, mcp-session-id",
+      "access-control-expose-headers": "payment-required, payment-response, x-idempotent-replay",
     });
     res.end();
     return;
@@ -311,7 +317,18 @@ const server = http.createServer((req, res) => {
         return;
       }
 
-      /* x402 Pro Agent API (USDC on Base) — handled before GET/HEAD guard so POST /api/x402/optimize works */
+      /* Free synthetic sample eligibility check (no wallet, no login, no PII, no payment) */
+      if (pathname === "/api/eligibility/sample" && (req.method === "GET" || req.method === "HEAD")) {
+        recordFeedHit(req, "api/eligibility/sample");
+        if (req.method === "GET") {
+          recordFunnelEvent(req, "sample_completed", { route: "/api/eligibility/sample" });
+        }
+        return send(res, 200, "application/json; charset=utf-8", JSON.stringify(runSampleEligibilityCheck(), null, 2), {
+          "cache-control": "public, max-age=60",
+        });
+      }
+
+      /* x402 v2 Pro Agent API (USDC on Base) — validate request BEFORE charging */
       const x402Route = X402_ROUTES.find((r) => r.path === pathname);
       if (x402Route) {
         if (req.method !== x402Route.method) {
@@ -320,20 +337,14 @@ const server = http.createServer((req, res) => {
           return;
         }
         recordFeedHit(req, `x402:${pathname.split("/").pop()}`);
-        const verdict = await verifyX402Request(req, ctx.publicUrl, x402Route);
-        if (!verdict.authorized) {
-          const { payload, header } = buildPaymentRequired(ctx.publicUrl, x402Route);
-          return send(res, 402, "application/json; charset=utf-8", JSON.stringify(payload, null, 2), {
-            "payment-required": header,
-            "cache-control": "no-store",
-          });
-        }
+
+        // Pre-payment validation so malformed/unsupported inputs return typed 400 without charging
+        let canonicalRequestBody = "";
+        let computeResponse: () => Record<string, unknown>;
+
         if (pathname === "/api/x402/catalog") {
-          return send(res, 200, "application/json; charset=utf-8", JSON.stringify(enrichedCatalog(), null, 2), {
-            "cache-control": "no-store",
-          });
-        }
-        if (pathname === "/api/x402/delta") {
+          computeResponse = () => enrichedCatalog() as unknown as Record<string, unknown>;
+        } else if (pathname === "/api/x402/delta") {
           const since = url.searchParams.get("since") ?? undefined;
           if (since && !/^\d{4}-\d{2}-\d{2}$/.test(since)) {
             return send(
@@ -341,13 +352,12 @@ const server = http.createServer((req, res) => {
               400,
               "application/json; charset=utf-8",
               JSON.stringify(errorEnvelope("invalid_param", "since must be YYYY-MM-DD", "since")),
+              { "cache-control": "no-store" },
             );
           }
-          return send(res, 200, "application/json; charset=utf-8", JSON.stringify(catalogDelta(since), null, 2), {
-            "cache-control": "no-store",
-          });
-        }
-        if (pathname === "/api/x402/optimize") {
+          canonicalRequestBody = since ? `since=${since}` : "";
+          computeResponse = () => catalogDelta(since) as unknown as Record<string, unknown>;
+        } else {
           let body: OptimizeInput;
           try {
             body = (await readJsonBody(req)) as OptimizeInput;
@@ -356,13 +366,73 @@ const server = http.createServer((req, res) => {
               res,
               400,
               "application/json; charset=utf-8",
-              JSON.stringify(errorEnvelope("invalid_param", "Request body must be valid JSON object")),
+              JSON.stringify(errorEnvelope("invalid_param", "Request body must be a valid JSON object")),
+              { "cache-control": "no-store" },
             );
           }
-          return send(res, 200, "application/json; charset=utf-8", JSON.stringify(optimizeBonusStack(body), null, 2), {
+          try {
+            const validated = validateEligibilityInput(body, "personal_bank_savings");
+            canonicalRequestBody = JSON.stringify(validated);
+          } catch (err) {
+            if (err instanceof EligibilityValidationError) {
+              return send(
+                res,
+                400,
+                "application/json; charset=utf-8",
+                JSON.stringify(errorEnvelope("invalid_param", err.message, err.param, err.code)),
+                { "cache-control": "no-store" },
+              );
+            }
+            throw err;
+          }
+          computeResponse = () => optimizeBonusStack(body) as unknown as Record<string, unknown>;
+        }
+
+        const outcome = await executePaidRoute({
+          req,
+          publicUrl: ctx.publicUrl,
+          route: x402Route,
+          canonicalRequestBody,
+          computeResponse,
+        });
+
+        if (outcome.kind === "disabled" || outcome.kind === "settlement_unknown") {
+          return send(res, outcome.status, "application/json; charset=utf-8", JSON.stringify(outcome.body, null, 2), {
             "cache-control": "no-store",
           });
         }
+        if (outcome.kind === "challenge") {
+          const hdrs: Record<string, string> = {
+            "payment-required": outcome.paymentRequiredHeader,
+            "access-control-expose-headers": "payment-required, payment-response",
+            "cache-control": "no-store",
+          };
+          if (outcome.paymentResponseHeader) hdrs["payment-response"] = outcome.paymentResponseHeader;
+          return send(res, 402, "application/json; charset=utf-8", JSON.stringify(outcome.body, null, 2), hdrs);
+        }
+
+        // Optional test-only fault injection to prove confirmed-payment interrupted-delivery recovery
+        if (process.env.X402_ALLOW_TEST_FAULTS === "1" && req.headers["x-test-fail-delivery"] === "1") {
+          res.destroy(new Error("simulated_delivery_interruption"));
+          return;
+        }
+
+        const okHeaders: Record<string, string> = {
+          "cache-control": "no-store",
+          "access-control-expose-headers": "payment-required, payment-response, x-idempotent-replay",
+        };
+        if (outcome.paymentResponseHeader) okHeaders["payment-response"] = outcome.paymentResponseHeader;
+        if (outcome.replayed) okHeaders["x-idempotent-replay"] = "true";
+
+        confirmPaidDelivery(
+          req,
+          outcome.paymentKey,
+          x402Route.path,
+          outcome.settlementId,
+          outcome.trafficClass,
+          outcome.replayed,
+        );
+        return send(res, 200, "application/json; charset=utf-8", outcome.bodyText, okHeaders);
       }
 
       /* Apply-click choke point */
@@ -555,6 +625,14 @@ const server = http.createServer((req, res) => {
         recordFeedHit(req, ".well-known/x402.json");
         return send(res, 200, "application/json; charset=utf-8", JSON.stringify(x402Manifest(ctx.publicUrl), null, 2));
       }
+      if (pathname === "/.well-known/ard.json" || pathname === "/ai-catalog.json") {
+        recordFeedHit(req, pathname.slice(1));
+        return send(res, 200, "application/json; charset=utf-8", JSON.stringify(ardJson(ctx.publicUrl), null, 2));
+      }
+      if (pathname === "/api/coverage") {
+        recordFeedHit(req, "api/coverage");
+        return send(res, 200, "application/json; charset=utf-8", JSON.stringify(coverageScore(), null, 2));
+      }
       if (pathname === `/${INDEXNOW_KEY}.txt`) {
         recordFeedHit(req, "indexnow-key");
         return send(res, 200, "text/plain; charset=utf-8", INDEXNOW_KEY);
@@ -729,22 +807,26 @@ const server = http.createServer((req, res) => {
     }
   })();
 });
-
-initMetrics();
-
-for (const sig of ["SIGINT", "SIGTERM"] as const) {
-  process.on(sig, () => {
-    closeMetrics();
-    process.exit(0);
-  });
 }
 
-server.listen(PORT, () => {
-  console.log(`benefits-city listening on http://localhost:${PORT}${BASE_PATH || ""}`);
-  console.log(`  site:    http://localhost:${PORT}${BASE_PATH || ""}/`);
-  console.log(`  traffic: http://localhost:${PORT}${BASE_PATH || ""}/traffic`);
-  console.log(`  mcp:     http://localhost:${PORT}${BASE_PATH || ""}/mcp`);
-  console.log(`  feed:    http://localhost:${PORT}${BASE_PATH || ""}/api/bonuses.json`);
-  console.log(`  llms:    http://localhost:${PORT}${BASE_PATH || ""}/llms.txt`);
-  console.log(`  x402:    http://localhost:${PORT}${BASE_PATH || ""}/.well-known/x402.json`);
-});
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  initMetrics();
+  const server = createAppServer();
+  for (const sig of ["SIGINT", "SIGTERM"] as const) {
+    process.on(sig, () => {
+      closeMetrics();
+      closeX402Store();
+      process.exit(0);
+    });
+  }
+  server.listen(PORT, () => {
+    console.log(`benefits-city listening on http://localhost:${PORT}${BASE_PATH || ""}`);
+    console.log(`  site:    http://localhost:${PORT}${BASE_PATH || ""}/`);
+    console.log(`  traffic: http://localhost:${PORT}${BASE_PATH || ""}/traffic`);
+    console.log(`  mcp:     http://localhost:${PORT}${BASE_PATH || ""}/mcp`);
+    console.log(`  feed:    http://localhost:${PORT}${BASE_PATH || ""}/api/bonuses.json`);
+    console.log(`  llms:    http://localhost:${PORT}${BASE_PATH || ""}/llms.txt`);
+    console.log(`  x402:    http://localhost:${PORT}${BASE_PATH || ""}/.well-known/x402.json`);
+  });
+}

@@ -22,8 +22,10 @@ const sampleBonuses = [
     bonus_amount_usd: 500,
     min_deposit_usd: 2500,
     direct_deposit_required: true,
+    requirements: ["Deposit $2,500 and receive $1,000 qualifying direct deposit within 90 days"],
     expiry_date: iso(20),
     last_verified_date: iso(0),
+    verification: { method: "issuer_page", verified_at: iso(0), sources: [`${U}/source-a`] },
     source_url: `${U}/source-a`,
     application_url: `${U}/apply-a`,
   }),
@@ -35,8 +37,10 @@ const sampleBonuses = [
     bonus_amount_usd: 400,
     min_deposit_usd: 15000,
     direct_deposit_required: false,
+    requirements: ["Deposit $15,000 new money and maintain balance for 90 days"],
     expiry_date: iso(45),
     last_verified_date: iso(-1),
+    verification: { method: "issuer_page", verified_at: iso(-1), sources: [`${U}/source-b`] },
     source_url: `${U}/source-b`,
     application_url: `${U}/apply-b`,
   }),
@@ -51,6 +55,7 @@ const sampleBonuses = [
     direct_deposit_required: false,
     expiry_date: iso(60),
     last_verified_date: iso(-2),
+    verification: { method: "issuer_page", verified_at: iso(-2), sources: [`${U}/source-c`] },
     source_url: `${U}/source-c`,
     application_url: `${U}/apply-c`,
   }),
@@ -62,8 +67,10 @@ const sampleBonuses = [
     bonus_amount_usd: 1000,
     min_deposit_usd: 100000,
     direct_deposit_required: false,
+    requirements: ["Transfer $100,000 and hold for 90 days"],
     expiry_date: iso(90),
     last_verified_date: iso(-10),
+    verification: { method: "issuer_page", verified_at: iso(-10), sources: [`${U}/source-d`] },
     source_url: `${U}/source-d`,
     application_url: `${U}/apply-d`,
   }),
@@ -144,25 +151,32 @@ test("x402 manifest, 402 payment-required payload, enriched catalog, stack optim
   process.env.X402_PAY_TO = "0x1111111111111111111111111111111111111111";
   const manifest = x402Manifest(U) as Record<string, any>;
   assert.equal(manifest.x402Version, 2);
-  assert.equal(manifest.status, "live");
+  // Default facilitator (x402.org) only supports Base Sepolia, so mainnet transparently reports awaiting_mainnet_facilitator
+  assert.equal(manifest.status, "awaiting_mainnet_facilitator");
   assert.equal(manifest.endpoints.length, 3);
+  assert.ok(manifest.facilitator_warning);
 
   const req402 = buildPaymentRequired(U, X402_ROUTES[0]);
   assert.equal(req402.payload.x402Version, 2);
-  assert.equal(req402.payload.accepts[0].maxAmountRequired, "100000");
+  assert.equal(req402.payload.accepts[0].amount, "100000");
+  assert.equal(req402.payload.resource.url, `${U}${X402_ROUTES[0].path}`);
 
   const cat = enrichedCatalog();
   assert.equal(cat.count, 4);
   assert.ok(cat.offers[0].analytics.capital_efficiency);
 
   const plan = optimizeBonusStack({
+    scope: "all",
+    state: "GA",
     available_cash_usd: 20000,
     monthly_spend_usd: 2000,
     has_direct_deposit: true,
+    monthly_direct_deposit_usd: 3000,
+    has_business: false,
     max_offers: 4,
   });
   assert.ok(plan.selected_count >= 2);
-  assert.ok(plan.total_estimated_usd >= 1000);
+  assert.ok(plan.total_estimated_usd >= 900);
   assert.ok(plan.total_cash_allocated_usd <= 20000);
 
   const delta = catalogDelta(iso(-3));

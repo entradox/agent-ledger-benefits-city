@@ -13,6 +13,8 @@ import { affiliateActive, disclosureShort, getSponsor, isSponsored, resolveApply
 import { publicTrafficMeter, type PublicTrafficMeter } from "./metrics.js";
 import { daysUntil, formatBonus, formatDate, formatUsd, getStats } from "./stats.js";
 import type { Bonus, BonusType } from "./types.js";
+import { runSampleEligibilityCheck } from "./eligibility.js";
+import { X402_ROUTES, x402Config, x402CtaEnabled, x402VerifiedRoutes } from "./x402.js";
 
 /** Product display name — rename here and it follows everywhere the site renders. */
 export const SITE_NAME = "Benefits City";
@@ -657,7 +659,7 @@ export function browsePage(ctx: SiteContext, query: BrowseQuery): string {
   if (query.dd === "no") filters.direct_deposit_required = false;
   if (isUsStateCode(query.state.trim())) filters.state = query.state.trim().toUpperCase();
   if (query.q.trim()) filters.query = query.q.trim();
-  filters.limit = 100;
+  filters.unbounded = true;
 
   let results = searchBonuses(filters);
   if (query.sort === "expiry") {
@@ -905,14 +907,61 @@ export function agentsPage(ctx: SiteContext): string {
       <p>Runnable example calls (title, tool, arguments) to copy.</p>
     </div>
 
-    <h2 id="monetization">Pro Agent API (x402 USDC on Base) &amp; Sponsorships</h2>
-    <p>Core browsing, MCP tools, and standard REST feeds are always free. For autonomous agents that need computed yield analytics or full multi-offer optimization without creating an account, ${SITE_NAME} supports <strong>x402 v2 pay-per-call micropayments (USDC on Base)</strong> — see <a href="${bp(ctx, "/.well-known/x402.json")}"><code>/.well-known/x402.json</code></a> and <a href="${bp(ctx, "/pricing.md")}"><code>/pricing.md</code></a>.</p>
-    <div class="x402-grid">
-      <div class="x402-card"><div class="x402-price">$0.10 USDC</div><div class="mono" style="font-size:12.5px">GET /api/x402/catalog</div><p style="font-size:13.5px;margin:0">Full enriched catalog with return-on-deposit %, net first-year value, and capital-efficiency ratings.</p></div>
-      <div class="x402-card"><div class="x402-price">$0.10 USDC</div><div class="mono" style="font-size:12.5px">POST /api/x402/optimize</div><p style="font-size:13.5px;margin:0">Full conflict-checked, capital- and spend-allocated bonus stack (up to 10 offers) maximizing USD return.</p></div>
-      <div class="x402-card"><div class="x402-price">$0.05 USDC</div><div class="mono" style="font-size:12.5px">GET /api/x402/delta</div><p style="font-size:13.5px;margin:0">Structured freshness &amp; change delta feed (<code>?since=YYYY-MM-DD</code>) for agent caches.</p></div>
-    </div>
-    <p><strong>Weekly Sponsor placement:</strong> Reach verified AI agent traffic (<a href="${bp(ctx, "/traffic")}">live meter</a>) with one clearly labeled <code>Sponsored Partner</code> slot — strictly separated from organic offer rankings. See <a href="${bp(ctx, "/contact")}">contact page</a> for inquiries.</p>
+    <h2 id="monetization">Check which US bank bonuses fit your deposit, payroll, and deadlines.</h2>
+    <p><strong>Globally accessible API for US offers</strong> (not worldwide eligibility). Humans stay in charge of applying — no bank login, no account opening, no moving money, and no brokerage recommendations in this pilot. Commissions and sponsorships never influence rankings.</p>
+    ${(() => {
+      const sample = runSampleEligibilityCheck();
+      const fit = sample.fitting_example;
+      const noFit = sample.non_fitting_example;
+      const cfg = x402Config();
+      const verified = x402VerifiedRoutes();
+      const optRoute = X402_ROUTES.find((r) => r.path === "/api/x402/optimize")!;
+      const fitHtml = fit
+        ? `<div class="x402-card" style="border-left:3px solid #10b981"><div class="mono" style="font-size:12px;color:#059669">FITS STATED CONSTRAINTS</div><strong>${esc(fit.bank_or_issuer)} · ${esc(fit.product_name)} ($${fit.financials.headline_bonus_usd})</strong><p style="font-size:13px;margin:6px 0">${esc(fit.checklist.slice(0, 2).join(" · "))}</p><p class="mono" style="font-size:12px;margin:0">${fit.evidence.source_url ? `<a href="${esc(fit.evidence.source_url)}" rel="nofollow noopener" target="_blank">Issuer evidence →</a>` : "Issuer source on file"} · ${esc(fit.evidence.verification_tier)} (${esc(fit.evidence.last_verified_date ?? "—")})</p></div>`
+        : "";
+      const noFitHtml = noFit
+        ? `<div class="x402-card" style="border-left:3px solid #ef4444"><div class="mono" style="font-size:12px;color:#dc2626">DOES NOT FIT</div><strong>${esc(noFit.bank_or_issuer)} · ${esc(noFit.product_name)} ($${noFit.financials.headline_bonus_usd})</strong><p style="font-size:13px;margin:6px 0">Why: ${esc(noFit.reason_codes.join(", "))}</p><p class="mono" style="font-size:12px;margin:0">${noFit.evidence.source_url ? `<a href="${esc(noFit.evidence.source_url)}" rel="nofollow noopener" target="_blank">Issuer evidence →</a>` : "Issuer source on file"} · ${esc(noFit.evidence.verification_tier)} (${esc(noFit.evidence.last_verified_date ?? "—")})</p></div>`
+        : "";
+      const stockSnippet = `import { wrapFetchWithPayment, x402Client } from "@x402/fetch";
+import { ExactEvmScheme } from "@x402/evm/exact/client";
+import { privateKeyToAccount } from "viem/accounts";
+
+const account = privateKeyToAccount(process.env.EVM_PRIVATE_KEY);
+const client = new x402Client().register("${cfg.network}", new ExactEvmScheme(account));
+const fetchWithPayment = wrapFetchWithPayment(fetch, client);
+
+const res = await fetchWithPayment("${ctx.publicUrl}/api/x402/optimize", {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({
+    state: "GA",
+    available_cash_usd: 5000,
+    has_direct_deposit: true,
+    monthly_direct_deposit_usd: 2000,
+    has_business: false,
+  }),
+});
+const plan = await res.json();`;
+      const paidBlock = x402CtaEnabled()
+        ? `<div class="panel" style="margin-top:18px" data-x402-cta="enabled">
+            <h3>Paid Eligibility Check — $${esc(optRoute.price_usd)} USDC on Base (${esc(cfg.network)})</h3>
+            <p><strong>What $${esc(optRoute.price_usd)} buys:</strong> one deterministic, issuer-cited evaluation of US personal checking and savings bonuses against your state, deposit cash, qualifying payroll/direct deposit, overlapping cash holds, fees/waivers, and deadlines (up to 10 ranked offers + exact checklists + source URLs). Status: <code>${verified.has(optRoute.path) ? "verified" : "unverified"}</code> (see <a href="${bp(ctx, "/.well-known/x402.json")}"><code>/.well-known/x402.json</code></a>).</p>
+            <div class="x402-grid" style="margin-top:12px">
+              ${X402_ROUTES.map((r) => `<div class="x402-card"><div class="x402-price">$${esc(r.price_usd)} USDC</div><div class="mono" style="font-size:12.5px">${esc(r.method)} ${esc(r.path)}</div><p style="font-size:13px;margin:4px 0 0">${esc(r.title)} · <code>${verified.has(r.path) ? "verified" : "unverified"}</code></p></div>`).join("")}
+            </div>
+            ${code("Runnable stock x402 v2 client (@x402/fetch + @x402/evm)", esc(stockSnippet))}
+          </div>`
+        : `<p class="mono" style="margin-top:14px">Paid x402 endpoints are currently paused. Free MCP tools, REST feeds, and the synthetic sample check remain online.</p>`;
+      return `<div class="panel" id="sample-eligibility-demo">
+        <p style="margin-top:0">Try a synthetic US personal checking &amp; savings check right now — <strong>no wallet, no login, no real financial inputs, and no payment</strong>.</p>
+        <p><button type="button" class="btn" id="run-sample-btn">Run a sample eligibility check</button> <a class="btn btn-ghost" href="${bp(ctx, "/api/eligibility/sample")}" style="margin-left:8px">View sample JSON →</a></p>
+        <p class="mono" style="font-size:12px;margin-top:10px">Synthetic profile: ${esc(sample.synthetic_profile.label)} (${esc(sample.synthetic_profile.state)}, $${(sample.synthetic_profile.available_cash_usd ?? 0).toLocaleString("en-US")} cash, direct deposit ${sample.synthetic_profile.has_direct_deposit ? "yes" : "no"} · $${(sample.synthetic_profile.monthly_direct_deposit_usd ?? 0).toLocaleString("en-US")}/mo)</p>
+        <div id="sample-results" class="x402-grid" style="margin-top:12px">${fitHtml}${noFitHtml}</div>
+        <script>(function(){var btn=document.getElementById('run-sample-btn');var out=document.getElementById('sample-results');if(!btn||!out)return;btn.addEventListener('click',function(){btn.disabled=true;btn.textContent='Checking...';fetch('${bp(ctx, "/api/eligibility/sample")}').then(function(r){return r.json()}).then(function(d){btn.disabled=false;btn.textContent='Run a sample eligibility check';out.setAttribute('data-loaded',d.generated_at||'ok');}).catch(function(){btn.disabled=false;btn.textContent='Run a sample eligibility check';});});})();</script>
+      </div>
+      ${paidBlock}
+      <p style="margin-top:14px"><strong>Always free:</strong> public browsing, search, comparison, core REST feeds (<code>/api/bonuses.json</code>, <code>/api/search</code>, <code>/api/coverage</code>), anonymous MCP reads (8 tools at <code>/mcp</code>), and the synthetic sample eligibility check. See <a href="${bp(ctx, "/pricing.md")}"><code>/pricing.md</code></a>.</p>`;
+    })()}
 
     <h2 id="feeds">JSON feeds</h2>
     ${code("Endpoints", esc(`GET ${ctx.publicUrl}/api/bonuses.json   # full feed
@@ -1217,8 +1266,11 @@ Every record carries source_url and last_verified_date. Card point values are es
 - OpenAPI: ${ctx.publicUrl}/openapi.json
 - Agent manifest (A2A): ${ctx.publicUrl}/.well-known/agent.json  (alias: /.well-known/agent-card.json)
 - MCP server card: ${ctx.publicUrl}/.well-known/mcp/server-card.json
-- Pro Agent API (x402 USDC on Base): ${ctx.publicUrl}/.well-known/x402.json
-  Endpoints: GET /api/x402/catalog ($0.10), POST /api/x402/optimize ($0.10), GET /api/x402/delta ($0.05)
+- Sample eligibility check (free, synthetic): ${ctx.publicUrl}/api/eligibility/sample
+- Live coverage score & verification health: ${ctx.publicUrl}/api/coverage
+- Google ARD / AI Catalog manifest: ${ctx.publicUrl}/.well-known/ard.json
+- Pro Agent API (x402 v2 USDC on Base — globally accessible API for US offers): ${ctx.publicUrl}/.well-known/x402.json
+  Endpoints: POST /api/x402/optimize ($0.10), GET /api/x402/catalog ($0.10), GET /api/x402/delta ($0.05)
 - Skill (markdown): ${ctx.publicUrl}/skill.md
 - Changelog: ${ctx.publicUrl}/changelog  (JSON: /changelog.json, Atom: /feed.xml)
 - Citable statistics: ${ctx.publicUrl}/api/insights

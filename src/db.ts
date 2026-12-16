@@ -125,6 +125,8 @@ export interface SearchFilters {
    *  card has no signup bonus, so value-ordering would bury exactly the records this filter selects. */
   balance_transfer?: boolean;
   limit?: number;
+  /** Internal-only bypass of LIMITS.limit.max so human /bonuses browse matches /api/bonuses.json total count. */
+  unbounded?: boolean;
 }
 
 /** Deterministic, commission-independent ordering: value desc, then id asc. */
@@ -176,6 +178,7 @@ export function searchBonuses(f: SearchFilters = {}): Bonus[] {
     );
   }
   out.sort(f.balance_transfer === true ? byTransferWindow : byValue);
+  if (f.unbounded) return out;
   const limit = Math.min(Math.max(f.limit ?? LIMITS.limit.default, LIMITS.limit.min), LIMITS.limit.max);
   return out.slice(0, limit);
 }

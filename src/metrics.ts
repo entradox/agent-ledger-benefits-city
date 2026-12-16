@@ -171,6 +171,20 @@ function open(): Database.Database | null {
         day TEXT NOT NULL, kind TEXT NOT NULL, n INTEGER NOT NULL,
         PRIMARY KEY (day, kind)
       );
+      CREATE TABLE IF NOT EXISTS paid_funnel (
+        id            INTEGER PRIMARY KEY AUTOINCREMENT,
+        ts            TEXT NOT NULL,
+        day           TEXT NOT NULL,
+        stage         TEXT NOT NULL,
+        route         TEXT NOT NULL,
+        traffic_class TEXT NOT NULL,
+        session_hash  TEXT,
+        settlement_id TEXT
+      );
+      CREATE INDEX IF NOT EXISTS idx_paid_funnel_day_stage ON paid_funnel(day, stage, traffic_class);
+      CREATE UNIQUE INDEX IF NOT EXISTS idx_paid_funnel_settled_dedupe
+        ON paid_funnel(stage, settlement_id)
+        WHERE stage = 'payment_settled' AND settlement_id IS NOT NULL;
     `);
     // Safe migration for pre-existing prod SQLite volumes that predate agent_family.
     try {
@@ -753,6 +767,122 @@ export function recentRows(limit = 5): Record<string, unknown>[] {
   } catch {
     return [];
   }
+}
+
+/* ------------------------------------------------ privacy-preserving paid funnel */
+
+export type FunnelStage =
+  | "sample_completed"
+  | "payment_challenge_issued"
+  | "payment_settled"
+  | "result_delivered"
+  | "repeat_paid_delivery";
+
+export type FunnelTrafficClass = "customer" | "qa" | "owner" | "crawler";
+
+/** Separate QA, owner, and crawler traffic from genuine customers without storing raw IPs or identities. */
+export function classifyTrafficClass(req: IncomingMessage | null): FunnelTrafficClass {
+  if (!req) return "qa";
+  const explicit = String(req.headers["x-traffic-class"] ?? "").trim().toLowerCase();
+  if (explicit === "qa" || explicit === "owner" || explicit === "crawler") return explicit;
+  if (req.headers["x-x402-bypass"]) return "qa";
+  const ua = String(req.headers["user-agent"] ?? "");
+  if (/googlebot|bingbot|claudebot|gptbot|oai-searchbot|perplexitybot|ccbot|ahrefs|semrush|lighthouse|crawler|spider/i.test(ua)) {
+    return "crawler";
+  }
+  return "customer";
+}
+
+export function recordFunnelEvent(
+  req: IncomingMessage | null,
+  stage: FunnelStage,
+  opts: { route?: string; settlementId?: string | null; trafficClass?: FunnelTrafficClass } = {},
+): void {
+  const database = open();
+  if (!database) return;
+  try {
+    const now = new Date();
+    const ts = now.toISOString();
+    const day = utcDay(now);
+    const route = (opts.route ?? "/api/x402/optimize").slice(0, 80);
+    const trafficClass = opts.trafficClass ?? classifyTrafficClass(req);
+    const sh = req ? sessionHash(req) : null;
+    const sid = opts.settlementId ?? null;
+    database
+      .prepare(
+        `INSERT OR IGNORE INTO paid_funnel (ts, day, stage, route, traffic_class, session_hash, settlement_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .run(ts, day, stage, route, trafficClass, sh, sid);
+  } catch (err) {
+    console.error("metrics: recordFunnelEvent failed:", err);
+  }
+}
+
+/** Same-day repeat paid delivery check using daily-salted hash (no cross-day identity tracking). */
+export function hasPriorPaidDeliveryToday(req: IncomingMessage | null, currentSettlementId: string): boolean {
+  const database = open();
+  if (!database || !req) return false;
+  const sh = sessionHash(req);
+  if (!sh) return false;
+  try {
+    const day = utcDay(new Date());
+    const row = database
+      .prepare(
+        `SELECT COUNT(*) AS n FROM paid_funnel
+         WHERE day = ? AND stage = 'payment_settled' AND session_hash = ? AND settlement_id IS NOT NULL AND settlement_id <> ?`,
+      )
+      .get(day, sh, currentSettlementId) as { n: number } | undefined;
+    return (row?.n ?? 0) > 0;
+  } catch {
+    return false;
+  }
+}
+
+export interface PaidFunnelSummary {
+  window_days: number;
+  customer: Record<FunnelStage, number>;
+  qa: Record<FunnelStage, number>;
+  owner: Record<FunnelStage, number>;
+  crawler: Record<FunnelStage, number>;
+}
+
+export function paidFunnelSummary(days = 14): PaidFunnelSummary {
+  const emptyStages = (): Record<FunnelStage, number> => ({
+    sample_completed: 0,
+    payment_challenge_issued: 0,
+    payment_settled: 0,
+    result_delivered: 0,
+    repeat_paid_delivery: 0,
+  });
+  const out: PaidFunnelSummary = {
+    window_days: Math.max(1, Math.min(90, Math.round(days))),
+    customer: emptyStages(),
+    qa: emptyStages(),
+    owner: emptyStages(),
+    crawler: emptyStages(),
+  };
+  const database = open();
+  if (!database) return out;
+  try {
+    const sinceDay = utcDay(new Date(Date.now() - out.window_days * 86_400_000));
+    const rows = database
+      .prepare(
+        `SELECT traffic_class, stage, COUNT(*) AS n
+         FROM paid_funnel
+         WHERE day >= ?
+         GROUP BY traffic_class, stage`,
+      )
+      .all(sinceDay) as { traffic_class: FunnelTrafficClass; stage: FunnelStage; n: number }[];
+    for (const r of rows) {
+      if (out[r.traffic_class] && r.stage in out[r.traffic_class]) {
+        out[r.traffic_class][r.stage] = r.n;
+      }
+    }
+  } catch {
+    /* ignore */
+  }
+  return out;
 }
 
 export function closeMetrics(): void {

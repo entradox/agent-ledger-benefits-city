@@ -18,6 +18,7 @@ import { publicTrafficMeter, recordMcpCall } from "./metrics.js";
 import { BONUS_TYPES, LIMITS, errorEnvelope, isUsStateCode } from "./contract.js";
 import { publicBase, toPublic } from "./links.js";
 import { SERVER_VERSION, SKILL_URI } from "./meta.js";
+import { EligibilityValidationError } from "./eligibility.js";
 import { optimizeBonusStack } from "./x402.js";
 
 /** Typed error envelope agents can self-correct from: {error:{type,message,code?,param?}}. */
@@ -118,11 +119,22 @@ const trafficOutput = z.object({
   daily: z.array(z.object({ day: z.string(), agents: z.number(), humans: z.number() })),
 });
 const optimizePreviewOutput = z.object({
+  contract_version: z.string(),
   generated_at: z.string(),
+  as_of_date_et: z.string(),
+  scope: z.string(),
+  ranking_method: z.string(),
   total_estimated_usd: z.number(),
   total_cash_allocated_usd: z.number(),
-  remaining_cash_usd: z.number(),
+  remaining_cash_usd: z.number().nullable(),
   selected_count: z.number(),
+  summary: z.record(z.string(), z.unknown()),
+  missing_input_questions: z.array(z.string()),
+  selected_plan: z.array(z.record(z.string(), z.unknown())),
+  fits_stated_constraints: z.array(z.record(z.string(), z.unknown())),
+  needs_information: z.array(z.record(z.string(), z.unknown())),
+  does_not_fit: z.array(z.record(z.string(), z.unknown())),
+  needs_review: z.array(z.record(z.string(), z.unknown())),
   offers: z.array(
     z.object({
       id: z.string(),
@@ -322,45 +334,89 @@ export function createMcpServer(): McpServer {
   server.registerTool(
     "optimize_bonus_stack",
     {
-      title: "Build a personalized top-3 bonus stack",
+      title: "Check eligibility & build a ranked top-3 bonus plan",
       description:
-        "Use when a user asks how to maximize signup bonuses given their state, available cash, monthly card spend, direct-deposit access, or business eligibility. Returns a free conflict-checked top-3 stack (for up to 10 offers + full yield matrix, call POST /api/x402/optimize).",
+        "Deterministic, issuer-cited eligibility check shared with the paid /api/x402/optimize endpoint. Explicit 0 and false are enforced as hard constraints; omitted inputs return needs_information instead of assuming eligibility. Defaults to US personal checking and savings (set scope='all' to evaluate legacy credit card spend). Returns a free top-3 preview (call POST /api/x402/optimize for up to 10 ranked offers).",
       inputSchema: {
         state: z
           .string()
           .refine(isUsStateCode, "state must be a 2-letter US state code, e.g. TX")
           .optional()
-          .describe("2-letter US state code."),
+          .describe("2-letter US state code. Omitted means unknown (state-restricted offers return needs_information)."),
         available_cash_usd: z
           .number()
           .nonnegative()
-          .default(10000)
-          .describe("Cash available for bank/savings/brokerage deposits (USD)."),
+          .optional()
+          .describe("Cash on hand available for opening/new-money deposits (USD). Explicit 0 means $0 available."),
         monthly_spend_usd: z
           .number()
           .nonnegative()
-          .default(2500)
-          .describe("Estimated monthly card spend (USD)."),
-        has_direct_deposit: z.boolean().default(true).describe("Whether the user can route a qualifying direct deposit."),
-        has_business: z.boolean().default(false).describe("Whether the user qualifies for business accounts/cards."),
-        include_credit_cards: z.boolean().default(true).describe("Include credit card welcome bonuses."),
+          .optional()
+          .describe("Estimated monthly card spend (USD). Explicit 0 excludes positive-spend credit cards."),
+        has_direct_deposit: z
+          .boolean()
+          .optional()
+          .describe("Whether the user can route a qualifying payroll/direct deposit. Explicit false excludes DD-required offers."),
+        monthly_direct_deposit_usd: z
+          .number()
+          .nonnegative()
+          .optional()
+          .describe("Monthly qualifying payroll/direct deposit flow (USD), tracked separately from cash on hand."),
+        has_business: z
+          .boolean()
+          .optional()
+          .describe("Whether the user qualifies for business accounts/cards. Explicit false excludes business offers."),
+        include_credit_cards: z
+          .boolean()
+          .optional()
+          .describe("Include credit card welcome bonuses when scope='all'."),
+        scope: z
+          .enum(["personal_bank_savings", "all"])
+          .optional()
+          .describe("Default 'personal_bank_savings' (US personal checking & savings). Pass 'all' to include legacy credit card evaluation."),
+        existing_banks: z
+          .array(z.string())
+          .optional()
+          .describe("Banks where the user already holds an account."),
+        prior_bonus_banks: z
+          .array(z.string())
+          .optional()
+          .describe("Banks from which the user previously received a bonus."),
       },
       outputSchema: optimizePreviewOutput,
       annotations: READ_ONLY_OPEN,
     },
     timed("optimize_bonus_stack", async (args) => {
-      const plan = optimizeBonusStack({ ...args, max_offers: 3 });
-      return structured({
-        generated_at: plan.generated_at,
-        total_estimated_usd: plan.total_estimated_usd,
-        total_cash_allocated_usd: plan.total_cash_allocated_usd,
-        remaining_cash_usd: plan.remaining_cash_usd,
-        selected_count: plan.selected_count,
-        offers: plan.offers,
-        pro_api_url: `${publicBase()}/api/x402/optimize`,
-        methodology: plan.methodology,
-        disclaimer: plan.disclaimer,
-      });
+      try {
+        const plan = optimizeBonusStack({ ...args, max_offers: 3 });
+        return structured({
+          contract_version: plan.contract_version,
+          generated_at: plan.generated_at,
+          as_of_date_et: plan.as_of_date_et,
+          scope: plan.inputs.scope,
+          ranking_method: plan.ranking_method,
+          total_estimated_usd: plan.total_estimated_usd,
+          total_cash_allocated_usd: plan.total_cash_allocated_usd,
+          remaining_cash_usd: plan.remaining_cash_usd,
+          selected_count: plan.selected_count,
+          summary: plan.summary as unknown as Record<string, unknown>,
+          missing_input_questions: plan.missing_input_questions,
+          selected_plan: plan.selected_plan as unknown as Record<string, unknown>[],
+          fits_stated_constraints: plan.fits_stated_constraints as unknown as Record<string, unknown>[],
+          needs_information: plan.needs_information as unknown as Record<string, unknown>[],
+          does_not_fit: plan.does_not_fit as unknown as Record<string, unknown>[],
+          needs_review: plan.needs_review as unknown as Record<string, unknown>[],
+          offers: plan.offers,
+          pro_api_url: `${publicBase()}/api/x402/optimize`,
+          methodology: plan.methodology,
+          disclaimer: plan.disclaimer,
+        });
+      } catch (err) {
+        if (err instanceof EligibilityValidationError) {
+          return errorResult("invalid_param", err.message, err.param, err.code);
+        }
+        throw err;
+      }
     }),
   );
 
