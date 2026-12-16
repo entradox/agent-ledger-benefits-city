@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-15",
+    "type": "feature",
+    "offer_id": null,
+    "title": "v0.4.0: 150 active verified offers, live AI agent traffic meter, global discovery, and x402 Pro API",
+    "summary": "Expanded the verified offer catalog to 150 active US bonuses (58 bank accounts, 12 savings, 57 credit cards, 23 brokerage). Added /llms-full.txt, global AI crawler allow-rules in robots.txt, /.well-known/agent-card.json, a public live AI agent traffic meter (/traffic, /api/traffic, /traffic-badge.svg, get_agent_traffic MCP tool), optimize_bonus_stack MCP tool, and optional x402 v2 Base USDC Pro Agent API endpoints."
+  },
+  {
     "date": "2026-10-06",
     "type": "added",
     "offer_id": "chase-900-checking-savings-bonus",

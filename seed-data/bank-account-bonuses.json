@@ -547,5 +547,2540 @@
       ],
       "verified_at": "2026-10-10"
     }
+  },
+  {
+    "id": "chase-total-checking-tiered-900",
+    "bank_or_issuer": "Chase",
+    "product_name": "Chase Total Checking (Tiered Direct Deposit Offer)",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 425,
+    "bonus_max_usd": 900,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Chase Total Checking account via the tiered offer page by 2027-01-27",
+      "Receive qualifying direct deposits within 90 days of offer enrollment: $2,500-$4,999.99 for $425, $5,000-$9,999.99 for $600, or $10,000+ for $900",
+      "Keep account open and unrestricted until bonus payout (within 15 days after completing requirements)"
+    ],
+    "min_deposit_usd": 0,
+    "direct_deposit_required": true,
+    "expiry_date": "2027-01-27",
+    "states_available": "nationwide",
+    "application_url": "https://www.chase.com/personal/offers/checking-tier",
+    "affiliate_url": null,
+    "source_url": "https://www.pointsyeah.com/insider/money/chase-total-checking-account-bonus",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 425,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.doctorofcredit.com/best-bank-account-bonuses/",
+        "https://www.pointsyeah.com/insider/money/chase-total-checking-account-bonus",
+        "https://financialpanther.com/chase-900-checking-bonus/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": 24,
+      "issuer_rules": [
+        "Not available to existing Chase checking customers or those who closed a Chase checking account within the past 90 days",
+        "Limit one new checking account-opening bonus every 24 months from the last coupon enrollment date"
+      ]
+    }
+  },
+  {
+    "id": "chase-private-client-checking-3000",
+    "bank_or_issuer": "Chase",
+    "product_name": "Chase Private Client Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 1000,
+    "bonus_max_usd": 3000,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Request offer code online and meet with a Chase banker to open or upgrade to Chase Private Client Checking by 2027-04-14",
+      "Transfer qualifying new money or securities within 45 days: $150,000-$249,999.99 for $1,000, $250,000-$499,999.99 for $2,000, or $500,000+ for $3,000",
+      "Maintain new money balance for 90 days from offer enrollment; bonus paid within 40 days"
+    ],
+    "min_deposit_usd": 150000,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-04-14",
+    "states_available": "nationwide",
+    "application_url": "https://www.chase.com/personal/offers/chase-private-client-account-offer",
+    "affiliate_url": null,
+    "source_url": "https://www.chase.com/personal/offers/chase-private-client-account-offer",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 1000,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.chase.com/personal/offers/chase-private-client-account-offer",
+        "https://www.nerdwallet.com/banking/best/bank-bonuses-and-promotions"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": 12,
+      "issuer_rules": [
+        "Existing Chase customers may upgrade to Chase Private Client Checking to qualify",
+        "Limit one Chase Private Client new money bonus per 12-month period"
+      ]
+    }
+  },
+  {
+    "id": "wells-fargo-everyday-checking-325",
+    "bank_or_issuer": "Wells Fargo",
+    "product_name": "Wells Fargo Everyday Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 325,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Wells Fargo Everyday Checking account online via the offer page or in-branch with offer code by 2027-01-13 ($25 minimum opening deposit)",
+      "Receive $1,000 or more in qualifying direct deposits within 90 days of offer enrollment",
+      "Keep account open and unrestricted until payout (within 30 days of meeting requirements)"
+    ],
+    "min_deposit_usd": 25,
+    "direct_deposit_required": true,
+    "expiry_date": "2027-01-13",
+    "states_available": "nationwide",
+    "application_url": "https://accountoffers.wellsfargo.com/checkingoffer/",
+    "affiliate_url": null,
+    "source_url": "https://accountoffers.wellsfargo.com/checkingoffer/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 325,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://accountoffers.wellsfargo.com/checkingoffer/",
+        "https://www.nerdwallet.com/banking/best/bank-bonuses-and-promotions"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": 12,
+      "issuer_rules": [
+        "New Wells Fargo consumer checking customers only",
+        "Ineligible if you received a Wells Fargo consumer checking bonus within the past 12 months"
+      ]
+    }
+  },
+  {
+    "id": "wells-fargo-clear-access-banking-125",
+    "bank_or_issuer": "Wells Fargo",
+    "product_name": "Wells Fargo Clear Access Banking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 125,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Clear Access Banking account via the offer page or in-branch with offer code by 2027-01-13 ($25 minimum opening deposit)",
+      "Complete 10 or more qualifying posted transactions (debit card purchases, Zelle, mobile check deposits, or Wells Fargo Bill Pay) within 60 calendar days of account opening",
+      "Keep account open and unrestricted until payout (within 30 days of meeting requirements)"
+    ],
+    "min_deposit_usd": 25,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-01-13",
+    "states_available": "nationwide",
+    "application_url": "https://accountoffers.wellsfargo.com/starterbonus/",
+    "affiliate_url": null,
+    "source_url": "https://accountoffers.wellsfargo.com/starterbonus/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 125,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://accountoffers.wellsfargo.com/starterbonus/",
+        "https://accountoffers.wellsfargo.com/checking125/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": 12,
+      "issuer_rules": [
+        "New Wells Fargo consumer checking customers only",
+        "Ineligible if you received a Wells Fargo consumer checking bonus within the past 12 months"
+      ]
+    }
+  },
+  {
+    "id": "wells-fargo-premier-checking-2000",
+    "bank_or_issuer": "Wells Fargo",
+    "product_name": "Wells Fargo Premier Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 2000,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Unlock offer code online and visit a Wells Fargo branch to open or upgrade to Premier Checking by 2027-01-13 ($25 minimum opening deposit for new account)",
+      "Bring $250,000 or more in new deposits to qualifying linked accounts by day 45 and maintain through day 90 after account opening or upgrade",
+      "Keep enrolled account open and unrestricted at payout (within 30 days of meeting requirements)"
+    ],
+    "min_deposit_usd": 250000,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-01-13",
+    "states_available": "nationwide",
+    "application_url": "https://accountoffers.wellsfargo.com/premierbonus/",
+    "affiliate_url": null,
+    "source_url": "https://accountoffers.wellsfargo.com/premierbonus/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 2000,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://accountoffers.wellsfargo.com/premierbonus/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": 12,
+      "issuer_rules": [
+        "Existing Wells Fargo customers without Premier Checking may upgrade in-branch to qualify",
+        "Must open or upgrade in a Wells Fargo branch with the offer code"
+      ]
+    }
+  },
+  {
+    "id": "bank-of-america-advantage-banking-500",
+    "bank_or_issuer": "Bank of America",
+    "product_name": "Bank of America Advantage Banking (SafeBalance / Plus / Relationship)",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 100,
+    "bonus_max_usd": 500,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new eligible Advantage SafeBalance, Advantage Plus, or Advantage Relationship Banking account by 2027-01-31 ($25-$100 minimum opening deposit)",
+      "Receive qualifying direct deposits within 90 days of account opening: $2,000-$4,999 for $100, $5,000-$9,999 for $300, or $10,000+ for $500",
+      "Keep account open and in good standing until payout (within 60 days of completing requirements)"
+    ],
+    "min_deposit_usd": 25,
+    "direct_deposit_required": true,
+    "expiry_date": "2027-01-31",
+    "states_available": "nationwide",
+    "application_url": "https://resources.bankofamerica.com/private/render-resource/740f727744834ebc9afc113707a31ed2",
+    "affiliate_url": null,
+    "source_url": "https://www.doctorofcredit.com/bank-of-america-100-500-checking-bonus/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 100,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://resources.bankofamerica.com/private/render-resource/740f727744834ebc9afc113707a31ed2",
+        "https://www.doctorofcredit.com/bank-of-america-100-500-checking-bonus/",
+        "https://www.nerdwallet.com/banking/learn/bank-of-america-checking-account-bonus"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": 12,
+      "issuer_rules": [
+        "Not eligible if you owned or co-owned a Bank of America personal checking account within the last 12 months"
+      ]
+    }
+  },
+  {
+    "id": "citi-regular-checking-325",
+    "bank_or_issuer": "Citibank",
+    "product_name": "Citi Regular Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 325,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Citi Regular Checking account by 2027-01-11 and enroll in the offer the same day",
+      "Complete at least 2 qualifying Direct Deposits or other qualifying transactions totaling $3,000 or more within 90 calendar days from account open date",
+      "Keep Regular Checking account open until payout (within 90-120 calendar days after open date)"
+    ],
+    "min_deposit_usd": 0,
+    "direct_deposit_required": true,
+    "expiry_date": "2027-01-11",
+    "states_available": "nationwide",
+    "application_url": "https://banking.citi.com/cbol/OM/checking/direct-deposit-offer/default.htm",
+    "affiliate_url": null,
+    "source_url": "https://banking.citi.com/cbol/OM/checking/direct-deposit-offer/default.htm",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 325,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://banking.citi.com/cbol/OM/checking/direct-deposit-offer/default.htm",
+        "https://www.forbes.com/advisor/banking/citibank-promotions-bonus/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": 12,
+      "issuer_rules": [
+        "New Citi consumer checking customers only"
+      ]
+    }
+  },
+  {
+    "id": "us-bank-smartly-checking-q4-450",
+    "bank_or_issuer": "U.S. Bank",
+    "product_name": "U.S. Bank Smartly Checking (Q4 Digital Offer)",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 250,
+    "bonus_max_usd": 450,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Apply for a new U.S. Bank Smartly Checking account by 2027-06-01 and make an opening deposit of at least $25 within 60 days",
+      "Enroll in the U.S. Bank Mobile App or online banking within 90 days of account opening",
+      "Make at least 2 qualifying direct deposits within 90 days totaling $2,000-$4,999.99 ($250), $5,000-$7,999.99 ($350), or $8,000+ ($450)"
+    ],
+    "min_deposit_usd": 25,
+    "direct_deposit_required": true,
+    "expiry_date": "2027-06-01",
+    "states_available": "nationwide",
+    "application_url": "https://www.usbank.com/splash/checking/2026-q4-digital-checking-offer.html",
+    "affiliate_url": null,
+    "source_url": "https://www.usbank.com/splash/checking/2026-q4-digital-checking-offer.html",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 250,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.usbank.com/splash/checking/2026-q4-digital-checking-offer.html",
+        "https://www.nerdwallet.com/banking/best/bank-bonuses-and-promotions"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": 12,
+      "issuer_rules": [
+        "12-month anti-churn lookback period"
+      ]
+    }
+  },
+  {
+    "id": "capital-one-360-checking-debit-250",
+    "bank_or_issuer": "Capital One",
+    "product_name": "360 Checking (Debit Spend Offer)",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 250,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Capital One 360 Checking account using promo code DEBIT250",
+      "Use the 360 Checking debit card for at least 20 qualifying in-person or online purchases of $10 or more each within 75 days of account opening",
+      "Keep account open and in good standing until payout (within 135 days from account opening)"
+    ],
+    "min_deposit_usd": 0,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.capitalone.com/bank/debit250/",
+    "affiliate_url": null,
+    "source_url": "https://www.capitalone.com/bank/debit250/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 250,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.capitalone.com/bank/debit250/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": 24,
+      "issuer_rules": [
+        "New 360 Checking customers only; cannot be combined with CHECKING250"
+      ]
+    }
+  },
+  {
+    "id": "huntington-perks-checking-400",
+    "bank_or_issuer": "Huntington Bank",
+    "product_name": "Huntington Perks Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 400,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Huntington Perks Checking account via the offer page or in-branch with coupon by 2027-01-15",
+      "Receive qualifying ACH direct deposits totaling $500 or more within 90 days of account opening",
+      "Keep the checking account open for at least 90 days; bonus deposited within 14 days after meeting requirements"
+    ],
+    "min_deposit_usd": 0,
+    "direct_deposit_required": true,
+    "expiry_date": "2027-01-15",
+    "states_available": [
+      "AL",
+      "AR",
+      "CO",
+      "FL",
+      "GA",
+      "IL",
+      "IN",
+      "KY",
+      "LA",
+      "MI",
+      "MN",
+      "MS",
+      "MO",
+      "NC",
+      "OH",
+      "PA",
+      "SC",
+      "TN",
+      "TX",
+      "WV",
+      "WI"
+    ],
+    "application_url": "https://www.huntington.com/checking-account-promotions-bonuses-offers",
+    "affiliate_url": null,
+    "source_url": "https://www.huntington.com/checking-account-promotions-bonuses-offers",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 400,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.huntington.com/checking-account-promotions-bonuses-offers"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": 24,
+      "issuer_rules": [
+        "Not eligible if you are an existing Huntington personal checking customer or closed one within the last 12 months"
+      ]
+    }
+  },
+  {
+    "id": "huntington-platinum-perks-checking-600",
+    "bank_or_issuer": "Huntington Bank",
+    "product_name": "Huntington Platinum Perks Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 600,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Huntington Platinum Perks Checking account via the offer page or in-branch with coupon by 2027-01-15",
+      "Deposit $25,000 or more in new money within 90 days of account opening",
+      "Keep the checking account open for at least 90 days; bonus deposited within 14 days after meeting requirements"
+    ],
+    "min_deposit_usd": 25000,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-01-15",
+    "states_available": [
+      "AL",
+      "AR",
+      "CO",
+      "FL",
+      "GA",
+      "IL",
+      "IN",
+      "KY",
+      "LA",
+      "MI",
+      "MN",
+      "MS",
+      "MO",
+      "NC",
+      "OH",
+      "PA",
+      "SC",
+      "TN",
+      "TX",
+      "WV",
+      "WI"
+    ],
+    "application_url": "https://www.huntington.com/checking-account-promotions-bonuses-offers",
+    "affiliate_url": null,
+    "source_url": "https://www.huntington.com/checking-account-promotions-bonuses-offers",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 600,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.huntington.com/checking-account-promotions-bonuses-offers"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": 24,
+      "issuer_rules": [
+        "Limited to one account-related gift incentive per rolling 24-month period across all Huntington deposit relationships"
+      ]
+    }
+  },
+  {
+    "id": "keybank-key-smart-checking-2027-300",
+    "bank_or_issuer": "KeyBank",
+    "product_name": "Key Smart Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 300,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Key Smart Checking account using offer code KCMA1226 by 2027-05-21",
+      "Make a $10 minimum opening deposit and receive $2,000 or more in eligible direct deposits within 90 days of account opening",
+      "Keep account open at time of payout (deposited within 60 days of meeting requirements)"
+    ],
+    "min_deposit_usd": 10,
+    "direct_deposit_required": true,
+    "expiry_date": "2027-05-21",
+    "states_available": [
+      "AK",
+      "CO",
+      "CT",
+      "ID",
+      "IN",
+      "MA",
+      "ME",
+      "MI",
+      "NY",
+      "OH",
+      "OR",
+      "PA",
+      "UT",
+      "VT",
+      "WA"
+    ],
+    "application_url": "https://www.key.com/personal/checking/key-smart-checking-account.html",
+    "affiliate_url": null,
+    "source_url": "https://www.key.com/personal/checking/checking-account-bonus-offers.html",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 300,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.key.com/personal/checking/key-smart-checking-account.html",
+        "https://www.key.com/personal/checking/checking-account-bonus-offers.html"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": 12,
+      "issuer_rules": [
+        "Not available to individuals who were a primary owner of a KeyBank personal checking account in the last 12 months"
+      ]
+    }
+  },
+  {
+    "id": "keybank-key-select-checking-500",
+    "bank_or_issuer": "KeyBank",
+    "product_name": "Key Select Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 500,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Key Select Checking account using offer code KCMB1226 by 2027-05-21",
+      "Make a $50 minimum opening deposit and receive $5,000 or more in eligible direct deposits within 90 days of account opening",
+      "Keep account open at time of payout (deposited within 60 days of meeting requirements)"
+    ],
+    "min_deposit_usd": 50,
+    "direct_deposit_required": true,
+    "expiry_date": "2027-05-21",
+    "states_available": [
+      "AK",
+      "CO",
+      "CT",
+      "ID",
+      "IN",
+      "MA",
+      "ME",
+      "MI",
+      "NY",
+      "OH",
+      "OR",
+      "PA",
+      "UT",
+      "VT",
+      "WA"
+    ],
+    "application_url": "https://www.key.com/personal/checking/key-select-checking-account.html",
+    "affiliate_url": null,
+    "source_url": "https://www.key.com/personal/checking/checking-account-bonus-offers.html",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 500,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.key.com/personal/checking/key-select-checking-account.html",
+        "https://www.key.com/personal/checking/checking-account-bonus-offers.html"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": 12,
+      "issuer_rules": [
+        "15-state KeyBank footprint"
+      ]
+    }
+  },
+  {
+    "id": "td-bank-complete-checking-200",
+    "bank_or_issuer": "TD Bank",
+    "product_name": "TD Complete Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 200,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new TD Complete Checking account through the qualifying offer page by 2027-01-30",
+      "Receive $500 or more in qualifying direct deposits (each at least $250 payroll, pension, or government benefit) within 60 days of account opening",
+      "Bonus paid on or before 180 days after account opening; keep open at least 6 months to avoid clawback"
+    ],
+    "min_deposit_usd": 0,
+    "direct_deposit_required": true,
+    "expiry_date": "2027-01-30",
+    "states_available": [
+      "CT",
+      "DC",
+      "DE",
+      "FL",
+      "MA",
+      "MD",
+      "ME",
+      "NC",
+      "NH",
+      "NJ",
+      "NY",
+      "PA",
+      "RI",
+      "SC",
+      "VA",
+      "VT"
+    ],
+    "application_url": "https://www.td.com/us/en/personal-banking/checking-and-saving-bonus",
+    "affiliate_url": null,
+    "source_url": "https://www.td.com/us/en/personal-banking/checking-and-saving-bonus",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 200,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.td.com/us/en/personal-banking/checking-and-saving-bonus"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": true,
+      "cooldown_months": 12,
+      "issuer_rules": [
+        "Ineligible if existing TD personal checking customer, closed within 12 months, or ever received a prior TD personal checking bonus"
+      ]
+    }
+  },
+  {
+    "id": "td-bank-beyond-checking-2027-300",
+    "bank_or_issuer": "TD Bank",
+    "product_name": "TD Beyond Checking (2027 Offer)",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 300,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new TD Beyond Checking account through the qualifying offer page by 2027-01-30",
+      "Receive $2,500 or more in qualifying direct deposits within 60 days of account opening",
+      "Bonus paid on or before 180 days after account opening; can stack with $200 TD Signature Savings bonus for $500 total"
+    ],
+    "min_deposit_usd": 0,
+    "direct_deposit_required": true,
+    "expiry_date": "2027-01-30",
+    "states_available": [
+      "CT",
+      "DC",
+      "DE",
+      "FL",
+      "MA",
+      "MD",
+      "ME",
+      "NC",
+      "NH",
+      "NJ",
+      "NY",
+      "PA",
+      "RI",
+      "SC",
+      "VA",
+      "VT"
+    ],
+    "application_url": "https://www.td.com/us/en/personal-banking/checking-and-saving-bonus",
+    "affiliate_url": null,
+    "source_url": "https://www.td.com/us/en/personal-banking/checking-and-saving-bonus",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 300,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.td.com/us/en/personal-banking/checking-and-saving-bonus"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": true,
+      "cooldown_months": 12,
+      "issuer_rules": [
+        "Once per lifetime on TD personal checking bonuses"
+      ]
+    }
+  },
+  {
+    "id": "fifth-third-momentum-checking-450",
+    "bank_or_issuer": "Fifth Third Bank",
+    "product_name": "Fifth Third Momentum Checking / Preferred Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 300,
+    "bonus_max_usd": 450,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Fifth Third Momentum Checking or Preferred Checking account with unique offer code by 2027-03-31",
+      "Receive qualifying payroll or government direct deposits totaling $500+ within 90 days of account opening ($300 bonus)",
+      "Optional stack ($150 additional): increase total Fifth Third deposit balances by $5,000+ in new money within 45 days and maintain for 90 days"
+    ],
+    "min_deposit_usd": 0,
+    "direct_deposit_required": true,
+    "expiry_date": "2027-03-31",
+    "states_available": [
+      "FL",
+      "GA",
+      "IL",
+      "IN",
+      "KY",
+      "MI",
+      "NC",
+      "OH",
+      "SC",
+      "TN",
+      "WV"
+    ],
+    "application_url": "https://www.53.com/content/fifth-third/en/mkg/checking-offer.html",
+    "affiliate_url": null,
+    "source_url": "https://www.53.com/content/fifth-third/en/mkg/checking-offer.html",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 300,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.53.com/content/fifth-third/en/mkg/checking-offer.html"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": 13,
+      "issuer_rules": [
+        "Not eligible if you have ownership in an existing Fifth Third deposit account or one closed within the last 13 months"
+      ]
+    }
+  },
+  {
+    "id": "regions-lifegreen-checking-400",
+    "bank_or_issuer": "Regions Bank",
+    "product_name": "LifeGreen Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 400,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Register for the offer by 2026-12-31, then open a new LifeGreen Checking account using promo code EZV3F2M by 2027-01-31 ($25 opening deposit)",
+      "Enroll in online banking and receive qualifying ACH direct deposits totaling $1,000 or more within 90 days of account opening",
+      "Keep account open with a positive balance until payout (within 60 days of completing requirements)"
+    ],
+    "min_deposit_usd": 25,
+    "direct_deposit_required": true,
+    "expiry_date": "2026-12-31",
+    "states_available": [
+      "AL",
+      "AR",
+      "FL",
+      "GA",
+      "IA",
+      "IL",
+      "IN",
+      "KY",
+      "LA",
+      "MO",
+      "MS",
+      "NC",
+      "SC",
+      "TN",
+      "TX"
+    ],
+    "application_url": "https://www.regions.com/promo/switch-to-regions-checking",
+    "affiliate_url": null,
+    "source_url": "https://thebonusstack.com/bonuses/regions-lifegreen-checking",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 400,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.regions.com/promo/switch-to-regions-checking",
+        "https://thebonusstack.com/bonuses/regions-lifegreen-checking"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": 12,
+      "issuer_rules": [
+        "Not eligible if you had a personal Regions checking account within 12 months prior to opening"
+      ]
+    }
+  },
+  {
+    "id": "santander-checking-500",
+    "bank_or_issuer": "Santander Bank",
+    "product_name": "Simply Right / Essential / Select / Private Client Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 300,
+    "bonus_max_usd": 500,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new eligible Santander checking account in-branch with a Promotion Code by 2026-12-18 ($25 opening deposit)",
+      "Receive at least 1 qualifying direct deposit within the first 90 days",
+      "Maintain an average daily balance over the first 90 days of $2,000+ ($300 bonus) or $5,000+ ($500 bonus)"
+    ],
+    "min_deposit_usd": 2000,
+    "direct_deposit_required": true,
+    "expiry_date": "2026-12-18",
+    "states_available": [
+      "CT",
+      "DE",
+      "FL",
+      "MA",
+      "NH",
+      "NJ",
+      "NY",
+      "PA",
+      "RI"
+    ],
+    "application_url": "https://www.santanderbank.com/pages/personal/checking-accounts-pa",
+    "affiliate_url": null,
+    "source_url": "https://www.santanderbank.com/pages/personal/checking-accounts-pa",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 300,
+        "valid_from": "2026-12-14",
+        "valid_to": "2026-12-18"
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.santanderbank.com/pages/personal/checking-accounts-pa"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": 12,
+      "issuer_rules": [
+        "Not available to current Santander checking customers or those who had one within the last 12 months"
+      ]
+    }
+  },
+  {
+    "id": "hsbc-premier-checking-3000",
+    "bank_or_issuer": "HSBC Bank USA",
+    "product_name": "HSBC Premier Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 1000,
+    "bonus_max_usd": 3000,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new HSBC Premier Checking account by 2026-12-31",
+      "Add qualifying new money in deposit and/or eligible investment accounts within 30 calendar days: $50,000-$99,999.99 ($1,000), $100,000-$249,999.99 ($1,500), $250,000-$499,999.99 ($2,000), or $500,000+ ($3,000)",
+      "Maintain qualifying balance for 3 full consecutive calendar months following the opening month"
+    ],
+    "min_deposit_usd": 50000,
+    "direct_deposit_required": false,
+    "expiry_date": "2026-12-31",
+    "states_available": "nationwide",
+    "application_url": "https://www.us.hsbc.com/checking-accounts/campaigns/premier-relationship/",
+    "affiliate_url": null,
+    "source_url": "https://www.us.hsbc.com/checking-accounts/campaigns/premier-relationship/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 1000,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.us.hsbc.com/checking-accounts/campaigns/premier-relationship/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": true,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Strictly new HSBC U.S. customers only"
+      ]
+    }
+  },
+  {
+    "id": "webster-bank-premium-checking-savings-900",
+    "bank_or_issuer": "Webster Bank",
+    "product_name": "Webster Premium Checking + Premium Savings",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 300,
+    "bonus_max_usd": 900,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Webster Bank eligible personal checking account by 2026-12-31 ($25 min opening deposit) and receive $500+ in qualifying direct deposits within 90 days ($300 bonus)",
+      "Open a new Premium Savings account on the same day, deposit $15,000+ in new-to-bank money within 21 days, and maintain for 90 days ($300 bonus)",
+      "Complete both checking and savings requirements to earn an extra $300 combo bonus ($900 total)"
+    ],
+    "min_deposit_usd": 25,
+    "direct_deposit_required": true,
+    "expiry_date": "2026-12-31",
+    "states_available": [
+      "CT",
+      "MA",
+      "NJ",
+      "NY",
+      "RI"
+    ],
+    "application_url": "https://cloud.email.websterbank.com/premium-bonus",
+    "affiliate_url": null,
+    "source_url": "https://cloud.email.websterbank.com/premium-bonus",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 300,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://cloud.email.websterbank.com/premium-bonus"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": 12,
+      "issuer_rules": [
+        "Ineligible if any account owner had a personal Webster checking or savings account within the previous 12 months"
+      ]
+    }
+  },
+  {
+    "id": "old-national-bank-checking-600",
+    "bank_or_issuer": "Old National Bank",
+    "product_name": "ONB Everyday Checking / ONB Preferred Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 300,
+    "bonus_max_usd": 600,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new ONB Everyday Checking or ONB Preferred Checking account by 2026-12-31",
+      "Make 3 or more qualifying direct deposits during the opening month and the following 3 calendar months totaling $3,500+ ($300 bonus) or $12,000+ ($600 bonus)",
+      "Maintain a balance greater than $0 at the time of bonus processing"
+    ],
+    "min_deposit_usd": 0,
+    "direct_deposit_required": true,
+    "expiry_date": "2026-12-31",
+    "states_available": [
+      "IA",
+      "IL",
+      "IN",
+      "KY",
+      "MI",
+      "MN",
+      "WI"
+    ],
+    "application_url": "https://www.oldnational.com/personal/checking/checking-offer/",
+    "affiliate_url": null,
+    "source_url": "https://www.oldnational.com/personal/checking/checking-offer/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 300,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.oldnational.com/personal/checking/checking-offer/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": 36,
+      "issuer_rules": [
+        "36-month cooldown on ONB checking bonuses"
+      ]
+    }
+  },
+  {
+    "id": "first-horizon-private-client-checking-3000",
+    "bank_or_issuer": "First Horizon Bank",
+    "product_name": "Private Client Reserve Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 1000,
+    "bonus_max_usd": 3000,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Meet with a Private Client Relationship Manager to open a new Private Client Reserve Checking account by 2026-12-31",
+      "Deposit qualifying new money within 45 calendar days: $100,000-$249,999 ($1,000), $250,000-$499,999 ($2,000), or $500,000+ ($3,000)",
+      "Maintain combined end-of-day balance at or above tier for 90 consecutive days and receive at least 2 qualifying direct deposits"
+    ],
+    "min_deposit_usd": 100000,
+    "direct_deposit_required": true,
+    "expiry_date": "2026-12-31",
+    "states_available": [
+      "AL",
+      "AR",
+      "FL",
+      "GA",
+      "LA",
+      "MS",
+      "NC",
+      "NY",
+      "SC",
+      "TN",
+      "TX",
+      "VA"
+    ],
+    "application_url": "https://www.firsthorizon.com/forms/private-client-cash-offer",
+    "affiliate_url": null,
+    "source_url": "https://www.firsthorizon.com/forms/private-client-cash-offer",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 1000,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.firsthorizon.com/forms/private-client-cash-offer"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Private Client wealth eligibility applies"
+      ]
+    }
+  },
+  {
+    "id": "flagstar-checking-500",
+    "bank_or_issuer": "Flagstar Bank",
+    "product_name": "Flagstar Ready Checking / Elite Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 400,
+    "bonus_max_usd": 500,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Flagstar Ready Checking ($400 bonus) or Flagstar Elite Checking ($500 bonus) account",
+      "Complete 3 monthly qualifying direct deposits within 90 days: $1,500 total for Ready Checking ($400) or $2,500/month ($7,500 total) for Elite Checking ($500)"
+    ],
+    "min_deposit_usd": 0,
+    "direct_deposit_required": true,
+    "expiry_date": null,
+    "states_available": [
+      "AZ",
+      "CA",
+      "FL",
+      "IN",
+      "MI",
+      "NJ",
+      "NY",
+      "OH",
+      "WI"
+    ],
+    "application_url": "https://www.flagstar.com/personal/bank/checking/ready-checking.html",
+    "affiliate_url": null,
+    "source_url": "https://bonusfolio.com/flagstar-bonus/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 400,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.flagstar.com/personal/bank/checking/ready-checking.html",
+        "https://bonusfolio.com/flagstar-bonus/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": 12,
+      "issuer_rules": [
+        "New Flagstar personal checking customers"
+      ]
+    }
+  },
+  {
+    "id": "chase-business-complete-checking-500",
+    "bank_or_issuer": "Chase",
+    "product_name": "Chase Business Complete Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 400,
+    "bonus_max_usd": 500,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Chase Business Complete Checking account online or in-branch by 2027-01-21",
+      "Deposit $2,000 in new money within 30 days of offer enrollment for $400 bonus, or $10,000 in new money for $500 bonus",
+      "Maintain the qualifying balance for 60 days from offer enrollment",
+      "Complete 5 qualifying transactions within 90 days of offer enrollment"
+    ],
+    "min_deposit_usd": 2000,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-01-21",
+    "states_available": "nationwide",
+    "application_url": "https://www.chase.com/business/offers/business-checking",
+    "affiliate_url": null,
+    "source_url": "https://www.chase.com/business/offers/business-checking",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 400,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.chase.com/business/offers/business-checking",
+        "https://www.nerdwallet.com/business/banking/learn/business-bank-account-promotions"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": 24,
+      "issuer_rules": [
+        "One Chase business checking offer every 2 years from last offer enrollment date"
+      ]
+    }
+  },
+  {
+    "id": "us-bank-business-essentials-400",
+    "bank_or_issuer": "U.S. Bank",
+    "product_name": "U.S. Bank Business Essentials",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 400,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new U.S. Bank Business Essentials account online with promo code Q4DIG26 by 2027-01-13",
+      "Deposit at least $5,000 in new money within 30 days of account opening and maintain for 60 days",
+      "Complete 6 qualifying transactions within 60 days of opening"
+    ],
+    "min_deposit_usd": 5000,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-01-13",
+    "states_available": "nationwide",
+    "application_url": "https://www.usbank.com/business-banking/banking-products/business-bank-accounts/business-checking-account/business-essentials.html",
+    "affiliate_url": null,
+    "source_url": "https://www.usbank.com/business-banking/banking-products/business-bank-accounts/business-checking-account/business-essentials.html",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 400,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.usbank.com/business-banking/banking-products/business-bank-accounts/business-checking-account/business-essentials.html"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": 12,
+      "issuer_rules": [
+        "$0 monthly maintenance fee; 12-month lookback"
+      ]
+    }
+  },
+  {
+    "id": "us-bank-platinum-business-checking-1200",
+    "bank_or_issuer": "U.S. Bank",
+    "product_name": "U.S. Bank Platinum Business Checking Package",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 1200,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new U.S. Bank Platinum Business Checking Package account with promo code Q4DIG26 by 2027-01-13",
+      "Deposit at least $25,000 in new money within 30 days and maintain daily balance for 60 days",
+      "Complete 6 qualifying transactions within 60 days of account opening"
+    ],
+    "min_deposit_usd": 25000,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-01-13",
+    "states_available": "nationwide",
+    "application_url": "https://www.usbank.com/business-banking/banking-products/business-bank-accounts/business-checking-account.html",
+    "affiliate_url": null,
+    "source_url": "https://www.usbank.com/business-banking/banking-products/business-bank-accounts/business-checking-account.html",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 1200,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.usbank.com/business-banking/banking-products/business-bank-accounts/business-checking-account.html"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": 12,
+      "issuer_rules": [
+        "12-month lookback; limit one bonus per business"
+      ]
+    }
+  },
+  {
+    "id": "wells-fargo-business-checking-825",
+    "bank_or_issuer": "Wells Fargo",
+    "product_name": "Wells Fargo Initiate / Navigate / Optimize Business Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 400,
+    "bonus_max_usd": 825,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Initiate, Navigate, or Optimize Business Checking account online or in-branch with bonus offer code by 2027-01-13",
+      "Deposit $2,500-$9,999 by day 30 for $400 bonus, $10,000-$24,999 for $550 bonus, or $25,000+ for $825 bonus",
+      "Maintain the qualifying balance through day 60 and complete 5+ qualifying posted transactions"
+    ],
+    "min_deposit_usd": 2500,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-01-13",
+    "states_available": "nationwide",
+    "application_url": "https://accountoffers.wellsfargo.com/business-checking-bonus/",
+    "affiliate_url": null,
+    "source_url": "https://accountoffers.wellsfargo.com/business-checking-bonus/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 400,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://accountoffers.wellsfargo.com/business-checking-bonus/",
+        "https://frequentmiler.com/wells-fargo-400-825-bonus-for-new-business-checking-account-no-direct-deposit-required/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": 24,
+      "issuer_rules": [
+        "Limit one business checking bonus per business and per owner within 24 months"
+      ]
+    }
+  },
+  {
+    "id": "bank-of-america-business-advantage-750",
+    "bank_or_issuer": "Bank of America",
+    "product_name": "Bank of America Business Advantage Fundamentals / Relationship Banking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 400,
+    "bonus_max_usd": 750,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Business Advantage Fundamentals or Relationship Banking account online by 2026-12-31",
+      "Deposit $5,000+ in new money within 30 days for $400 bonus, or $15,000+ for $750 bonus",
+      "Maintain the qualifying daily balance during days 31 through 90 after account opening"
+    ],
+    "min_deposit_usd": 5000,
+    "direct_deposit_required": false,
+    "expiry_date": "2026-12-31",
+    "states_available": "nationwide",
+    "application_url": "https://www.bankofamerica.com/smallbusiness/deposits/business-advantage-banking/business-advantage-fundamentals-application/",
+    "affiliate_url": null,
+    "source_url": "https://www.nerdwallet.com/business/banking/learn/business-bank-account-promotions",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 400,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.nerdwallet.com/business/banking/learn/business-bank-account-promotions",
+        "https://www.doctorofcredit.com/bank-of-america-400-750-business-checking-bonus/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": 12,
+      "issuer_rules": [
+        "12-month lookback; limit one bonus per business owner"
+      ]
+    }
+  },
+  {
+    "id": "amex-business-checking-35000-mr",
+    "bank_or_issuer": "American Express",
+    "product_name": "American Express Business Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 350,
+    "bonus_max_usd": null,
+    "bonus_points": 35000,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open your first American Express Business Checking account",
+      "Deposit $5,000+ in eligible deposits within 30 days and maintain $5,000 average balance for 60 days",
+      "Complete 5+ qualifying transactions within 60 days; awarded as 35,000 Membership Rewards points"
+    ],
+    "min_deposit_usd": 5000,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.americanexpress.com/en-us/business/banking/",
+    "affiliate_url": null,
+    "source_url": "https://www.americanexpress.com/en-us/business/banking/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 350,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.americanexpress.com/en-us/business/banking/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": true,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "First American Express Business Checking account only; $0 monthly fee"
+      ]
+    }
+  },
+  {
+    "id": "capital-one-business-checking-500",
+    "bank_or_issuer": "Capital One",
+    "product_name": "Capital One Business Basic Checking / Enhanced Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 500,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Capital One Business Basic or Enhanced Checking account online with promo code SBOFFER500",
+      "Deposit at least $5,000 from non-Capital One accounts within 30 days and maintain for 60 of the first 90 days",
+      "Complete 10 qualifying electronic transactions within 90 days"
+    ],
+    "min_deposit_usd": 5000,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.capitalone.com/small-business/bank/bizchecking500/",
+    "affiliate_url": null,
+    "source_url": "https://www.capitalone.com/small-business/bank/bizchecking500/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 500,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.capitalone.com/small-business/bank/bizchecking500/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Ineligible if user on a Capital One Business Checking account opened on or after Jan 1, 2025"
+      ]
+    }
+  },
+  {
+    "id": "pnc-business-checking-400",
+    "bank_or_issuer": "PNC Bank",
+    "product_name": "PNC Business Checking / Business Checking Plus",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 400,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new PNC Business Checking or Business Checking Plus account by 2026-12-31",
+      "Maintain a minimum average ledger balance of $2,000 for each of the first 3 statement cycles",
+      "Complete at least 10 qualifying transactions within the first 3 statement cycles"
+    ],
+    "min_deposit_usd": 2000,
+    "direct_deposit_required": false,
+    "expiry_date": "2026-12-31",
+    "states_available": [
+      "AL",
+      "AZ",
+      "CA",
+      "CO",
+      "DC",
+      "DE",
+      "FL",
+      "GA",
+      "IL",
+      "IN",
+      "KS",
+      "KY",
+      "MA",
+      "MD",
+      "MI",
+      "MO",
+      "NC",
+      "NJ",
+      "NM",
+      "NY",
+      "OH",
+      "PA",
+      "SC",
+      "TN",
+      "TX",
+      "VA",
+      "WI",
+      "WV"
+    ],
+    "application_url": "https://www.pnc.com/en/small-business/banking/business-checking-overview/business-checking-offer.html",
+    "affiliate_url": null,
+    "source_url": "https://www.pnc.com/en/small-business/banking/business-checking-overview/business-checking-offer.html",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 400,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.pnc.com/en/small-business/banking/business-checking-overview/business-checking-offer.html"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": 12,
+      "issuer_rules": [
+        "Annual revenue under $10M; 12-month lookback"
+      ]
+    }
+  },
+  {
+    "id": "pnc-treasury-enterprise-analysis-business-checking-1000",
+    "bank_or_issuer": "PNC Bank",
+    "product_name": "PNC Treasury Enterprise Plan / Analysis Business Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 1000,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new PNC Treasury Enterprise Plan or Analysis Business Checking account by 2026-12-31",
+      "Maintain a minimum average ledger balance of $30,000 for each of the first 3 statement cycles"
+    ],
+    "min_deposit_usd": 30000,
+    "direct_deposit_required": false,
+    "expiry_date": "2026-12-31",
+    "states_available": [
+      "AL",
+      "AZ",
+      "CA",
+      "CO",
+      "DC",
+      "DE",
+      "FL",
+      "GA",
+      "IL",
+      "IN",
+      "KS",
+      "KY",
+      "MA",
+      "MD",
+      "MI",
+      "MO",
+      "NC",
+      "NJ",
+      "NM",
+      "NY",
+      "OH",
+      "PA",
+      "SC",
+      "TN",
+      "TX",
+      "VA",
+      "WI",
+      "WV"
+    ],
+    "application_url": "https://www.pnc.com/en/small-business/banking/business-checking-overview/business-checking-offer.html",
+    "affiliate_url": null,
+    "source_url": "https://www.pnc.com/en/small-business/banking/business-checking-overview/business-checking-offer.html",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 1000,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.pnc.com/en/small-business/banking/business-checking-overview/business-checking-offer.html"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": 12,
+      "issuer_rules": [
+        "12-month lookback"
+      ]
+    }
+  },
+  {
+    "id": "huntington-unlimited-business-checking-400",
+    "bank_or_issuer": "Huntington Bank",
+    "product_name": "Huntington Unlimited Business Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 400,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Huntington Unlimited Business Checking account by 2027-02-11",
+      "Make cumulative new money deposits of $5,000 or more within 60 days and keep open for at least 90 days"
+    ],
+    "min_deposit_usd": 5000,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-02-11",
+    "states_available": [
+      "AL",
+      "AR",
+      "CO",
+      "FL",
+      "GA",
+      "IL",
+      "IN",
+      "KY",
+      "LA",
+      "MI",
+      "MN",
+      "MS",
+      "MO",
+      "NC",
+      "OH",
+      "OK",
+      "PA",
+      "SC",
+      "TN",
+      "TX",
+      "WV",
+      "WI"
+    ],
+    "application_url": "https://www.huntington.com/business-banking-promotions-offers",
+    "affiliate_url": null,
+    "source_url": "https://www.huntington.com/business-banking-promotions-offers",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 400,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.huntington.com/business-banking-promotions-offers"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": 12,
+      "issuer_rules": [
+        "12-month lookback across Huntington business deposit relationships"
+      ]
+    }
+  },
+  {
+    "id": "huntington-unlimited-plus-business-checking-1000",
+    "bank_or_issuer": "Huntington Bank",
+    "product_name": "Huntington Unlimited Plus Business Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 1000,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Huntington Unlimited Plus Business Checking account by 2027-02-11",
+      "Deposit $20,000+ in new money within 30 days and maintain daily balance for 60 days; keep open 90 days"
+    ],
+    "min_deposit_usd": 20000,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-02-11",
+    "states_available": [
+      "AL",
+      "AR",
+      "CO",
+      "FL",
+      "GA",
+      "IL",
+      "IN",
+      "KY",
+      "LA",
+      "MI",
+      "MN",
+      "MS",
+      "MO",
+      "NC",
+      "OH",
+      "OK",
+      "PA",
+      "SC",
+      "TN",
+      "TX",
+      "WV",
+      "WI"
+    ],
+    "application_url": "https://www.huntington.com/business-banking-promotions-offers",
+    "affiliate_url": null,
+    "source_url": "https://www.huntington.com/business-banking-promotions-offers",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 1000,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.huntington.com/business-banking-promotions-offers"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": 12,
+      "issuer_rules": [
+        "12-month lookback"
+      ]
+    }
+  },
+  {
+    "id": "bmo-business-checking-1500",
+    "bank_or_issuer": "BMO Bank",
+    "product_name": "BMO Simple / Digital / Premium / Elite Business Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 400,
+    "bonus_max_usd": 1500,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new BMO Business Checking account online or at a branch by 2027-02-01",
+      "Fund by day 30 with $4,000+ ($400), $25,000+ ($750), $50,000+ ($1,000), or $100,000+ ($1,500) in new money",
+      "Maintain the qualifying minimum balance from day 31 through day 90"
+    ],
+    "min_deposit_usd": 4000,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-02-01",
+    "states_available": "nationwide",
+    "application_url": "https://www.bmo.com/en-us/main/business-banking/bank-accounts/bb-checking-offer/",
+    "affiliate_url": null,
+    "source_url": "https://www.bmo.com/en-us/main/business-banking/bank-accounts/bb-checking-offer/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 400,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.bmo.com/en-us/main/business-banking/bank-accounts/bb-checking-offer/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": 12,
+      "issuer_rules": [
+        "New BMO business checking customers (12-month lookback)"
+      ]
+    }
+  },
+  {
+    "id": "truist-small-business-checking-800",
+    "bank_or_issuer": "Truist Bank",
+    "product_name": "Truist Simple / Dynamic Business Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 400,
+    "bonus_max_usd": 800,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Truist Simple or Dynamic Business Checking account with promo code LP03B4DFC28701B by 2027-03-24",
+      "Deposit $2,500+ within 30 days for $400 bonus, or $10,000+ for $800 bonus",
+      "Maintain the qualifying balance from days 30 through 90 after account opening"
+    ],
+    "min_deposit_usd": 2500,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-03-24",
+    "states_available": [
+      "AL",
+      "DC",
+      "FL",
+      "GA",
+      "IN",
+      "KY",
+      "MD",
+      "NC",
+      "NJ",
+      "OH",
+      "PA",
+      "SC",
+      "TN",
+      "TX",
+      "VA",
+      "WV"
+    ],
+    "application_url": "https://www.truist.com/open-account/small-business",
+    "affiliate_url": null,
+    "source_url": "https://www.truist.com/open-account/small-business",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 400,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.truist.com/open-account/small-business"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": 12,
+      "issuer_rules": [
+        "$0 monthly fee on Truist Simple Business Checking; 365-day lookback"
+      ]
+    }
+  },
+  {
+    "id": "bluevine-business-checking-500",
+    "bank_or_issuer": "Bluevine",
+    "product_name": "Bluevine Business Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 500,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open and fund a new Bluevine Business Checking account using referral code NW500 or CNBC500 by 2027-01-31",
+      "Complete qualifying activity every 30 days for 90 days ($2,000+ Bluevine card spend, $5,000+ merchant deposits, or $5,000+ outbound payroll)"
+    ],
+    "min_deposit_usd": 5000,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-01-31",
+    "states_available": "nationwide",
+    "application_url": "https://www.nerdwallet.com/business/banking/learn/business-bank-account-promotions",
+    "affiliate_url": null,
+    "source_url": "https://www.nerdwallet.com/business/banking/learn/business-bank-account-promotions",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 500,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.nerdwallet.com/business/banking/learn/business-bank-account-promotions",
+        "https://www.cnbc.com/select/best-business-account-bonuses/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": 12,
+      "issuer_rules": [
+        "$0 monthly fee on Standard plan; 12-month lookback"
+      ]
+    }
+  },
+  {
+    "id": "grasshopper-innovator-business-checking-300",
+    "bank_or_issuer": "Grasshopper Bank",
+    "product_name": "Grasshopper Innovator Business Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 300,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Grasshopper Innovator Business Checking account with promo code NW300 or CNBC300 by 2026-12-31",
+      "Deposit $10,000+ in new money within 30 days and maintain $10,000 average daily balance days 31-90"
+    ],
+    "min_deposit_usd": 10000,
+    "direct_deposit_required": false,
+    "expiry_date": "2026-12-31",
+    "states_available": "nationwide",
+    "application_url": "https://www.grasshopper.bank/moneycrashers/",
+    "affiliate_url": null,
+    "source_url": "https://www.nerdwallet.com/business/banking/learn/business-bank-account-promotions",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 300,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.grasshopper.bank/moneycrashers/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": 12,
+      "issuer_rules": [
+        "$0 monthly fee; 12-month lookback"
+      ]
+    }
+  },
+  {
+    "id": "axos-basic-business-checking-200",
+    "bank_or_issuer": "Axos Bank",
+    "product_name": "Axos Basic Business Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 200,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Axos Basic Business Checking account using promo code START200 by 2027-01-31",
+      "Maintain an average daily balance of at least $3,000 per statement cycle ($50/cycle up to 4 payouts = $200)"
+    ],
+    "min_deposit_usd": 3000,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-01-31",
+    "states_available": "nationwide",
+    "application_url": "https://www.axosbank.com/business/business-checking-accounts/basic-business-checking",
+    "affiliate_url": null,
+    "source_url": "https://www.axosbank.com/business/business-checking-accounts/basic-business-checking",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 200,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.axosbank.com/business/business-checking-accounts/basic-business-checking"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": true,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Business formed less than 1 year ago; $0 monthly fee"
+      ]
+    }
+  },
+  {
+    "id": "axos-business-bundle-checking-savings-600",
+    "bank_or_issuer": "Axos Bank",
+    "product_name": "Axos Business Bundle (Basic Business Checking + Business Premium Savings)",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 600,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open an Axos Basic Business Checking + Business Premium Savings bundle using promo code SBB600 by 2027-01-31",
+      "Deposit $1,000+ into Checking, make 2+ $50 debit purchases, and maintain $1,500+ Checking and $50,000+ Savings average daily balances ($100/cycle x 6 = $600)"
+    ],
+    "min_deposit_usd": 51500,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-01-31",
+    "states_available": "nationwide",
+    "application_url": "https://www.axosbank.com/business/axos-business-bundle",
+    "affiliate_url": null,
+    "source_url": "https://www.axosbank.com/business/axos-business-bundle",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 600,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.axosbank.com/business/axos-business-bundle"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "$0 monthly fees; $50 early termination fee if closed within 180 days"
+      ]
+    }
+  },
+  {
+    "id": "mercury-business-account-300",
+    "bank_or_issuer": "Mercury",
+    "product_name": "Mercury Business Account",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 300,
+    "bonus_max_usd": 500,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Standard partner offer: Open a new Mercury Business Account and deposit $10,000+ within 90 days for $300",
+      "Referral link offer: Deposit $5,000 within 90 days and maintain for 30 consecutive days for $500"
+    ],
+    "min_deposit_usd": 5000,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.nerdwallet.com/business/banking/learn/business-bank-account-promotions",
+    "affiliate_url": null,
+    "source_url": "https://www.doctorofcredit.com/mercury-fintech-500-business-checking-bonus/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 300,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.nerdwallet.com/business/banking/learn/business-bank-account-promotions",
+        "https://www.doctorofcredit.com/mercury-fintech-500-business-checking-bonus/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "$0 monthly maintenance fee; FDIC via Choice Financial Group / Column N.A."
+      ]
+    }
+  },
+  {
+    "id": "rho-business-checking-350",
+    "bank_or_issuer": "Rho",
+    "product_name": "Rho Business Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 350,
+    "bonus_max_usd": 1000,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Affiliate offer ($350): Open with promo code NERDWALLET, deposit $10,000+, and maintain $10,000 average daily balance for 90 days",
+      "Referral program ($500-$1,000): Maintain $20,000 ($500) or $100,000 ($1,000) for 30 consecutive days within 90 days"
+    ],
+    "min_deposit_usd": 10000,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.rho.co/lp/affiliate-banking",
+    "affiliate_url": null,
+    "source_url": "https://www.rho.co/lp/affiliate-banking",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 350,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.rho.co/lp/affiliate-banking",
+        "https://www.rho.co/referral-program"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": 4,
+      "issuer_rules": [
+        "U.S.-incorporated businesses; $0 monthly fee"
+      ]
+    }
+  },
+  {
+    "id": "figfcu-business-checking-1500",
+    "bank_or_issuer": "Farmers Insurance Federal Credit Union (FIGFCU)",
+    "product_name": "FIGFCU Basic Business Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 400,
+    "bonus_max_usd": 1500,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new FIGFCU business checking account by 2026-12-31",
+      "Deposit $5,000+ ($400), $15,000+ ($750), $50,000+ ($1,000), or $100,000+ ($1,500) within 30 days and maintain days 30-90",
+      "Complete 5 qualifying transactions and enroll in digital banking + eStatements within 90 days"
+    ],
+    "min_deposit_usd": 5000,
+    "direct_deposit_required": false,
+    "expiry_date": "2026-12-31",
+    "states_available": "nationwide",
+    "application_url": "https://www.doctorofcredit.com/farmers-insurance-federal-credit-union-figfcu-up-to-1500-business-checking-bonus/",
+    "affiliate_url": null,
+    "source_url": "https://www.doctorofcredit.com/farmers-insurance-federal-credit-union-figfcu-up-to-1500-business-checking-bonus/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 400,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.doctorofcredit.com/farmers-insurance-federal-credit-union-figfcu-up-to-1500-business-checking-bonus/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Nationwide membership via American Consumer Council"
+      ]
+    }
+  },
+  {
+    "id": "lili-business-checking-300",
+    "bank_or_issuer": "Lili",
+    "product_name": "Lili Business Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 300,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Lili Business Checking account via eligible partner link by 2027-04-01",
+      "Deposit $5,000 within 30 days, maintain for 60 days, and make 5+ Lili Visa debit purchases"
+    ],
+    "min_deposit_usd": 5000,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-04-01",
+    "states_available": "nationwide",
+    "application_url": "https://www.doctorofcredit.com/lili-fintech-300-business-checking-bonus/",
+    "affiliate_url": null,
+    "source_url": "https://www.doctorofcredit.com/lili-fintech-300-business-checking-bonus/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 300,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.doctorofcredit.com/lili-fintech-300-business-checking-bonus/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "$0 monthly fee on Lili Core"
+      ]
+    }
+  },
+  {
+    "id": "provident-cu-dividend-business-checking-475",
+    "bank_or_issuer": "Provident Credit Union",
+    "product_name": "Dividend Business Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 475,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Dividend Business Checking account in-branch using promo code SEED475",
+      "Make $2,500+ in deposits within 60 days and $400+/mo in Provident Business card purchases for 2 consecutive months"
+    ],
+    "min_deposit_usd": 2500,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": [
+      "CA"
+    ],
+    "application_url": "https://providentcu.org/business/checking/dividend-checking/bonus",
+    "affiliate_url": null,
+    "source_url": "https://providentcu.org/business/checking/dividend-checking/bonus",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 475,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://providentcu.org/business/checking/dividend-checking/bonus"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Must open in-branch in California"
+      ]
+    }
+  },
+  {
+    "id": "fnbo-free-business-checking-250",
+    "bank_or_issuer": "First National Bank of Omaha (FNBO)",
+    "product_name": "FNBO Free Business Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 250,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new FNBO Free Business Checking account with promo code 250BIZ by 2026-12-31",
+      "Deposit $1,000 or complete 10 debit card transactions within 31 days of account opening"
+    ],
+    "min_deposit_usd": 1000,
+    "direct_deposit_required": false,
+    "expiry_date": "2026-12-31",
+    "states_available": [
+      "CO",
+      "IA",
+      "IL",
+      "KS",
+      "NE",
+      "SD",
+      "TX",
+      "WY"
+    ],
+    "application_url": "https://www.fnbo.com/small-business",
+    "affiliate_url": null,
+    "source_url": "https://www.fnbo.com/small-business",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 250,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.fnbo.com/small-business"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "$0 monthly maintenance fee"
+      ]
+    }
+  },
+  {
+    "id": "found-business-checking-50",
+    "bank_or_issuer": "Found",
+    "product_name": "Found Business Checking",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 50,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Sign up for a new Found Business Checking account using offer code REVENUED by 2026-12-31",
+      "Receive at least $1,000 in deposits/earnings within 90 days"
+    ],
+    "min_deposit_usd": 1000,
+    "direct_deposit_required": false,
+    "expiry_date": "2026-12-31",
+    "states_available": "nationwide",
+    "application_url": "https://found.com/revenued",
+    "affiliate_url": null,
+    "source_url": "https://found.com/revenued",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 50,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://found.com/revenued"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "$0 monthly maintenance fee on base plan"
+      ]
+    }
+  },
+  {
+    "id": "citizens-for-startups-analysis-checking-2500",
+    "bank_or_issuer": "Citizens Bank",
+    "product_name": "Citizens Private Bank Analysis Checking (Citizens for Startups Business)",
+    "bonus_type": "bank_account",
+    "bonus_amount_usd": 2500,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Enroll in Citizens for Startups by 2026-12-31 and open a Citizens Private Bank Analysis Checking account",
+      "Hold the qualifying balance within 60 days of enrollment to receive up to $2,500 cash bonus"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": "2026-12-31",
+    "states_available": "nationwide",
+    "application_url": "https://www.citizensbank.com/private-banking/areas-of-focus/innovation-banking/citizens-for-startups.aspx",
+    "affiliate_url": null,
+    "source_url": "https://www.citizensbank.com/private-banking/areas-of-focus/innovation-banking/citizens-for-startups.aspx",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 2500,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.citizensbank.com/private-banking/areas-of-focus/innovation-banking/citizens-for-startups.aspx"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Eligible startups enrolling in Citizens for Startups"
+      ]
+    }
   }
 ]

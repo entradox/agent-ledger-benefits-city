@@ -1,31 +1,22 @@
 /**
- * Benefits City — privacy-preserving usage metrics.
- *
- * WHAT THIS IS FOR
- *   The site was live but flying blind: no visitor counts, no Apply-click counts, no
- *   agent-usage measurement. This module records six event kinds and answers three
- *   questions: is anyone using it, what are they clicking, and are agents discovering it.
+ * Benefits City — privacy-preserving usage & AI agent traffic metrics.
  *
  * STORAGE
  *   SQLite at METRICS_DB_PATH (prod: /data/metrics.sqlite, inside the service's Railway
- *   volume — NOT the container filesystem, which is wiped on every deploy). The site's
- *   offer data still lives in the JSON store; this is a separate, additive database.
+ *   volume — NOT the container filesystem, which is wiped on every deploy).
  *
  * PRIVACY — non-negotiable, and enforced structurally rather than by convention:
  *   · No PII and no raw IPs are ever written. We store a SHA-256 of (daily salt + IP +
  *     user-agent), truncated, used ONLY to approximate a session count.
  *   · The salt is random per UTC day and stored in `meta`. Because it rotates daily,
  *     yesterday's hashes cannot be linked to today's — this is not a persistent user id.
- *   · DNT:1 or Sec-GPC:1 → the event is dropped entirely.
- *   · Known bots/crawlers are dropped from human counts.
- *   · There is NO column that holds a raw IP, an email, or a free-text user string.
- *     `param_summary` on MCP calls is sanitised to known enum-ish values.
- *
- * PERFORMANCE
- *   Recording is fire-and-forget: hashing is synchronous (cheap), the row goes into an
- *   in-memory queue, and a single transaction flushes the queue on a timer. A request
- *   never waits on a disk write, so a slow or locked DB cannot slow a page.
+ *   · DNT:1 or Sec-GPC:1 → human page_view/apply_click events are dropped entirely.
+ *   · Known bots/crawlers/AI agents are classified into fixed coarse families
+ *     (e.g. "Claude / Anthropic", "ChatGPT / OpenAI", "MCP Client") — raw User-Agent
+ *     strings are NEVER stored.
+ *   · `param_summary` on MCP calls is sanitised to known enum-ish values.
  */
+import { AsyncLocalStorage } from "node:async_hooks";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -36,6 +27,13 @@ import { BONUS_TYPES, isUsStateCode } from "./contract.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, "..");
+
+const reqStorage = new AsyncLocalStorage<IncomingMessage>();
+
+/** Run an async handler with the active HTTP request bound for MCP telemetry attribution. */
+export function runWithRequest<T>(req: IncomingMessage, fn: () => Promise<T>): Promise<T> {
+  return reqStorage.run(req, fn);
+}
 
 export type EventKind =
   | "page_view"
@@ -49,6 +47,7 @@ export interface MetricEvent {
   path?: string;
   referrer?: string;
   device_class?: string;
+  agent_family?: string;
   session_hash?: string;
   offer_id?: string;
   dest_host?: string;
@@ -71,12 +70,35 @@ function dbPath(): string {
   return process.env.METRICS_DB_PATH ?? path.join(PROJECT_ROOT, "data", "metrics.sqlite");
 }
 
-/* ------------------------------------------------------- bot / DNT filtering */
+/* ------------------------------------------------------- bot / agent / DNT */
 
 const BOT_RE =
-  /(bot|crawler|spider|crawl|slurp|bingpreview|facebookexternalhit|embedly|quora link preview|pinterest|vkShare|W3C_Validator|redditbot|applebot|whatsapp|flipboard|tumblr|bitlybot|SkypeUriPreview|nuzzel|Discordbot|Google Page Speed|Qwantify|pinterestbot|Bitrix link preview|XING-contenttabreceiver|Chrome-Lighthouse|headlesschrome|python-requests|python-urllib|curl|wget|axios|node-fetch|undici|Go-http-client|okhttp|java\/|libwww|httpclient)/i;
+  /(bot|crawler|spider|crawl|slurp|bingpreview|facebookexternalhit|embedly|quora link preview|pinterest|vkShare|W3C_Validator|redditbot|applebot|whatsapp|flipboard|tumblr|bitlybot|SkypeUriPreview|nuzzel|Discordbot|Google Page Speed|Qwantify|pinterestbot|Bitrix link preview|XING-contenttabreceiver|Chrome-Lighthouse|headlesschrome|python-requests|python-urllib|httpx|aiohttp|curl|wget|axios|node-fetch|undici|Go-http-client|okhttp|java\/|libwww|httpclient|claudebot|claude-web|claude-user|anthropic|gptbot|oai-searchbot|chatgpt-user|openai|perplexity|google-extended|cohere-ai|youbot|duckassistbot|meta-externalagent|mcp-remote|modelcontextprotocol|firecrawl|tavily|exa-search|jina|ccbot)/i;
 
-/** True when we must NOT record this request at all. */
+/** Classify an incoming request into a fixed, non-PII agent family label. Raw UAs are never stored. */
+export function classifyAgent(req: IncomingMessage | null): string {
+  if (!req) return "Stdio / CLI";
+  const ua = String(req.headers["user-agent"] ?? "");
+  const mcpClient = String(req.headers["x-mcp-client"] ?? req.headers["x-agent-name"] ?? "");
+  const sig = `${mcpClient} ${ua}`.trim();
+  if (!sig) return "Other Agent";
+  if (/claudebot|claude-web|claude-user|claude-code|claude desktop|anthropic/i.test(sig)) return "Claude / Anthropic";
+  if (/gptbot|oai-searchbot|chatgpt-user|openai/i.test(sig)) return "ChatGPT / OpenAI";
+  if (/perplexity/i.test(sig)) return "Perplexity";
+  if (/google-extended|gemini|google-agent|googlebot|google-inspectiontool/i.test(sig)) return "Gemini / Google";
+  if (/cursor|windsurf|cline|copilot|vscode|zed/i.test(sig)) return "Cursor / IDE";
+  if (/mcp-remote|modelcontextprotocol|mcp-client|mcp\//i.test(sig)) return "MCP Client";
+  if (/applebot/i.test(sig)) return "Apple / Siri";
+  if (/meta-external|facebookexternalhit|llama/i.test(sig)) return "Meta AI";
+  if (/cohere-ai|youbot|duckassistbot|phind|exa|tavily|firecrawl|jina|diffbot|ccbot/i.test(sig)) return "AI Search / Crawler";
+  if (/python-requests|python-urllib|httpx|aiohttp|curl|wget|axios|node-fetch|undici|go-http-client|okhttp|java\/|libwww|httpclient/i.test(sig)) {
+    return "REST / SDK Agent";
+  }
+  if (BOT_RE.test(sig)) return "Other Bot";
+  return "Browser / Direct";
+}
+
+/** True when we must NOT record this human request at all. */
 export function suppressed(req: IncomingMessage): boolean {
   const dnt = req.headers["dnt"];
   if (dnt === "1" || dnt === "yes") return true;
@@ -87,7 +109,9 @@ export function suppressed(req: IncomingMessage): boolean {
 }
 
 export function isBot(req: IncomingMessage): boolean {
-  return BOT_RE.test(String(req.headers["user-agent"] ?? ""));
+  const ua = String(req.headers["user-agent"] ?? "");
+  if (!ua) return true;
+  return BOT_RE.test(ua);
 }
 
 export function deviceClass(req: IncomingMessage): string {
@@ -121,22 +145,23 @@ function open(): Database.Database | null {
     db.pragma("synchronous = NORMAL");
     db.exec(`
       CREATE TABLE IF NOT EXISTS events (
-        id           INTEGER PRIMARY KEY AUTOINCREMENT,
-        ts           TEXT NOT NULL,
-        day          TEXT NOT NULL,
-        kind         TEXT NOT NULL,
-        path         TEXT,
-        referrer     TEXT,
-        device_class TEXT,
-        session_hash TEXT,
-        offer_id     TEXT,
-        dest_host    TEXT,
-        tool         TEXT,
+        id            INTEGER PRIMARY KEY AUTOINCREMENT,
+        ts            TEXT NOT NULL,
+        day           TEXT NOT NULL,
+        kind          TEXT NOT NULL,
+        path          TEXT,
+        referrer      TEXT,
+        device_class  TEXT,
+        agent_family  TEXT,
+        session_hash  TEXT,
+        offer_id      TEXT,
+        dest_host     TEXT,
+        tool          TEXT,
         param_summary TEXT,
-        latency_ms   INTEGER,
-        session_id   TEXT,
-        feed         TEXT,
-        query        TEXT
+        latency_ms    INTEGER,
+        session_id    TEXT,
+        feed          TEXT,
+        query         TEXT
       );
       CREATE INDEX IF NOT EXISTS idx_events_day        ON events(day);
       CREATE INDEX IF NOT EXISTS idx_events_kind_day   ON events(kind, day);
@@ -147,6 +172,12 @@ function open(): Database.Database | null {
         PRIMARY KEY (day, kind)
       );
     `);
+    // Safe migration for pre-existing prod SQLite volumes that predate agent_family.
+    try {
+      db.exec("ALTER TABLE events ADD COLUMN agent_family TEXT");
+    } catch {
+      /* column already exists */
+    }
     return db;
   } catch (err) {
     console.error("metrics: DB unavailable, recording disabled:", err);
@@ -173,18 +204,10 @@ function dailySalt(database: Database.Database, day: string): string {
   if (row) return row.v;
   const salt = crypto.randomBytes(16).toString("hex");
   database.prepare("INSERT OR REPLACE INTO meta (k, v) VALUES (?, ?)").run(key, salt);
-  // Delete every earlier day's salt: with the salt gone, past session hashes can no longer be
-  // brute-forced back to an IP, which is what makes "not linkable across days" actually true.
   database.prepare("DELETE FROM meta WHERE k LIKE 'salt:%' AND k < ?").run(key);
   return salt;
 }
 
-/**
- * Client IP for the session hash. Proxies APPEND to X-Forwarded-For, so only entries added by our
- * own edge are trustworthy and anything to their left is client-written. TRUSTED_PROXY_HOPS is the
- * number of proxies in front of this service (default 1: the Railway edge); the client is the entry
- * that many places from the right. With no XFF, the TCP peer is used.
- */
 export function clientIp(req: IncomingMessage): string {
   const hops = Math.max(1, Number.parseInt(process.env.TRUSTED_PROXY_HOPS ?? "1", 10) || 1);
   const xff = req.headers["x-forwarded-for"];
@@ -217,8 +240,6 @@ export function sessionHash(req: IncomingMessage): string {
 /** Raw usage events are kept this many days, then deleted (stated on the /disclosure page). */
 export const EVENT_RETENTION_DAYS = 90;
 
-/** Delete events older than `days`. Returns the number of rows removed. Aggregates (rollup_daily)
- *  hold no personal data and are kept. */
 export function purgeOldEvents(days: number = EVENT_RETENTION_DAYS): number {
   const database = open();
   if (!database) return 0;
@@ -228,8 +249,6 @@ export function purgeOldEvents(days: number = EVENT_RETENTION_DAYS): number {
 
 let lastPurgeDay = "";
 
-/** Run the retention purge at most once per UTC day. Called at startup AND from the flush timer,
- *  so a server that stays up for months still honours the published retention period. */
 export function maybePurgeOldEvents(now: Date = new Date()): boolean {
   const day = utcDay(now);
   if (day === lastPurgeDay) return false;
@@ -238,9 +257,6 @@ export function maybePurgeOldEvents(now: Date = new Date()): boolean {
   return true;
 }
 
-/** Browse-filter summary for the funnel. Only values from the filters' fixed vocabularies are kept
- *  verbatim; anything else is recorded as `invalid`. The free-text search box is recorded only as
- *  present (q=1), never verbatim — a search phrase can identify a person. */
 export function browseFilterSummary(sp: URLSearchParams): string {
   const clean: Record<string, (v: string) => string> = {
     type: (v) => ((BONUS_TYPES as readonly string[]).includes(v) ? v : "invalid"),
@@ -260,7 +276,6 @@ export function browseFilterSummary(sp: URLSearchParams): string {
 let queue: MetricEvent[] = [];
 let timer: NodeJS.Timeout | null = null;
 
-/** Cap the queue so a sustained DB outage cannot grow memory without bound. */
 const MAX_QUEUE = 5000;
 
 function flush(): void {
@@ -274,10 +289,10 @@ function flush(): void {
     const ts = now.toISOString();
     const day = utcDay(now);
     const ins = database.prepare(`
-      INSERT INTO events (ts, day, kind, path, referrer, device_class, session_hash,
+      INSERT INTO events (ts, day, kind, path, referrer, device_class, agent_family, session_hash,
                           offer_id, dest_host, tool, param_summary, latency_ms,
                           session_id, feed, query)
-      VALUES (@ts, @day, @kind, @path, @referrer, @device_class, @session_hash,
+      VALUES (@ts, @day, @kind, @path, @referrer, @device_class, @agent_family, @session_hash,
               @offer_id, @dest_host, @tool, @param_summary, @latency_ms,
               @session_id, @feed, @query)
     `);
@@ -295,6 +310,7 @@ function flush(): void {
           path: e.path ?? null,
           referrer: e.referrer ?? null,
           device_class: e.device_class ?? null,
+          agent_family: e.agent_family ?? null,
           session_hash: e.session_hash ?? null,
           offer_id: e.offer_id ?? null,
           dest_host: e.dest_host ?? null,
@@ -324,12 +340,10 @@ export function record(e: MetricEvent): void {
     timer = setInterval(() => {
       flush();
     }, 1000);
-    // Do not hold the event loop open just for metrics.
     timer.unref?.();
   }
 }
 
-/** Flush synchronously — used by tests and by shutdown so in-flight events are not lost. */
 export function flushNow(): void {
   flush();
 }
@@ -362,7 +376,7 @@ export function recordApplyClick(req: IncomingMessage, offerId: string, destHost
 }
 
 /** MCP/CLI traffic is machine traffic — recorded regardless of bot filtering.
- *  `req` is optional: the stdio transport has no HTTP request at all. */
+ *  `req` is optional: if null, checks AsyncLocalStorage for the active Streamable HTTP request. */
 export function recordMcpCall(
   req: IncomingMessage | null,
   tool: string,
@@ -370,24 +384,26 @@ export function recordMcpCall(
   paramSummary: string,
 ): void {
   if (process.env.METRICS_ENABLED !== "1" && !process.env.METRICS_DB_PATH) return;
+  const activeReq = req ?? reqStorage.getStore() ?? null;
   record({
     kind: "mcp_tool_call",
     tool: tool.slice(0, 80),
     param_summary: paramSummary.slice(0, 200),
     latency_ms: Math.max(0, Math.round(latencyMs)),
-    session_id: req ? sessionHash(req) : "stdio",
+    agent_family: classifyAgent(activeReq),
+    device_class: "agent",
+    session_id: activeReq ? sessionHash(activeReq) : "stdio",
   });
 }
 
-/** Feed/discovery hits. Agents fetching llms.txt is the leading discovery indicator. */
+/** Feed/discovery hits. Agents fetching llms.txt, OpenAPI, MCP, or JSON feeds. */
 export function recordFeedHit(req: IncomingMessage, feed: string): void {
   const bot = isBot(req);
-  // Feed hits are deliberately NOT bot-filtered: a crawler reading llms.txt or the JSON
-  // feed is exactly the agent-discovery signal we are trying to measure.
   record({
     kind: "feed_hit",
     feed: feed.slice(0, 60),
     device_class: bot ? "agent" : deviceClass(req),
+    agent_family: classifyAgent(req),
     session_id: sessionHash(req),
   });
 }
@@ -411,13 +427,182 @@ export function liveCounters(): LiveCounters {
     const since = sinceIso(24);
     const q = (sql: string) => (database.prepare(sql).get(since) as { n: number } | undefined)?.n ?? 0;
     return {
-      // Distinct day-scoped sessions, not raw hits.
       visitors_24h: q("SELECT COUNT(DISTINCT session_hash) AS n FROM events WHERE ts >= ? AND kind = 'page_view'"),
       apply_clicks_24h: q("SELECT COUNT(*) AS n FROM events WHERE ts >= ? AND kind = 'apply_click'"),
       mcp_calls_24h: q("SELECT COUNT(*) AS n FROM events WHERE ts >= ? AND kind = 'mcp_tool_call'"),
     };
   } catch {
     return { visitors_24h: 0, apply_clicks_24h: 0, mcp_calls_24h: 0 };
+  }
+}
+
+export interface PublicTrafficMeter {
+  generated_at: string;
+  window_days: number;
+  metrics_active: boolean;
+  agent_hits_24h: number;
+  agent_hits_7d: number;
+  agent_hits_all_time: number;
+  unique_agent_sessions_24h: number;
+  mcp_calls_24h: number;
+  mcp_calls_all_time: number;
+  feed_hits_24h: number;
+  agent_outbound_clicks_24h: number;
+  human_visitors_24h: number;
+  human_apply_clicks_24h: number;
+  by_agent_family: { family: string; hits: number; share_pct: number }[];
+  by_surface: { surface: string; hits: number }[];
+  top_tools: { tool: string; calls: number; avg_latency_ms: number }[];
+  daily: { day: string; agents: number; humans: number }[];
+}
+
+function surfaceBucket(kind: string, feed: string | null): string {
+  if (kind === "mcp_tool_call" || feed === "mcp") return "MCP";
+  const f = feed ?? "";
+  if (f.startsWith("x402:")) return "x402 Pro API";
+  if (f.startsWith("api/") || f === "api" || f === "openapi.json") return "REST API";
+  if (f === "llms.txt" || f === "llms-full.txt" || f === "skill.md" || f.startsWith("okf")) return "LLMs / Docs";
+  if (f.startsWith(".well-known/") || f === "server.json" || f === "robots.txt" || f === "sitemap.xml") return "Discovery";
+  if (f.startsWith("go:")) return "Outbound Apply";
+  return "Web / Feeds";
+}
+
+/** Public, privacy-preserving AI agent traffic meter for /, /traffic, /api/traffic, and MCP. */
+export function publicTrafficMeter(days = 14): PublicTrafficMeter {
+  const windowDays = Math.max(1, Math.min(90, Math.round(days)));
+  const empty: PublicTrafficMeter = {
+    generated_at: new Date().toISOString(),
+    window_days: windowDays,
+    metrics_active: false,
+    agent_hits_24h: 0,
+    agent_hits_7d: 0,
+    agent_hits_all_time: 0,
+    unique_agent_sessions_24h: 0,
+    mcp_calls_24h: 0,
+    mcp_calls_all_time: 0,
+    feed_hits_24h: 0,
+    agent_outbound_clicks_24h: 0,
+    human_visitors_24h: 0,
+    human_apply_clicks_24h: 0,
+    by_agent_family: [],
+    by_surface: [],
+    top_tools: [],
+    daily: [],
+  };
+  const database = open();
+  if (!database) return empty;
+  try {
+    const since24h = sinceIso(24);
+    const since7d = sinceIso(24 * 7);
+    const sinceWindow = new Date(Date.now() - windowDays * 86_400_000).toISOString();
+    const sinceDay = utcDay(new Date(Date.now() - windowDays * 86_400_000));
+
+    const q1 = (sql: string, ...args: unknown[]) =>
+      (database.prepare(sql).get(...args) as { n: number } | undefined)?.n ?? 0;
+
+    const agent_hits_24h = q1(
+      "SELECT COUNT(*) AS n FROM events WHERE ts >= ? AND kind IN ('mcp_tool_call','feed_hit')",
+      since24h,
+    );
+    const agent_hits_7d = q1(
+      "SELECT COUNT(*) AS n FROM events WHERE ts >= ? AND kind IN ('mcp_tool_call','feed_hit')",
+      since7d,
+    );
+    const agent_hits_all_time = q1(
+      "SELECT COALESCE(SUM(n), 0) AS n FROM rollup_daily WHERE kind IN ('mcp_tool_call','feed_hit')",
+    );
+    const unique_agent_sessions_24h = q1(
+      "SELECT COUNT(DISTINCT session_id) AS n FROM events WHERE ts >= ? AND kind IN ('mcp_tool_call','feed_hit') AND session_id IS NOT NULL AND session_id <> ''",
+      since24h,
+    );
+    const mcp_calls_24h = q1("SELECT COUNT(*) AS n FROM events WHERE ts >= ? AND kind = 'mcp_tool_call'", since24h);
+    const mcp_calls_all_time = q1("SELECT COALESCE(SUM(n), 0) AS n FROM rollup_daily WHERE kind = 'mcp_tool_call'");
+    const feed_hits_24h = q1("SELECT COUNT(*) AS n FROM events WHERE ts >= ? AND kind = 'feed_hit'", since24h);
+    const agent_outbound_clicks_24h = q1(
+      "SELECT COUNT(*) AS n FROM events WHERE ts >= ? AND kind = 'feed_hit' AND feed LIKE 'go:%'",
+      since24h,
+    );
+    const human_visitors_24h = q1(
+      "SELECT COUNT(DISTINCT session_hash) AS n FROM events WHERE ts >= ? AND kind = 'page_view'",
+      since24h,
+    );
+    const human_apply_clicks_24h = q1(
+      "SELECT COUNT(*) AS n FROM events WHERE ts >= ? AND kind = 'apply_click'",
+      since24h,
+    );
+
+    const familyRows = database
+      .prepare(
+        `SELECT COALESCE(agent_family, 'Unclassified') AS family, COUNT(*) AS hits
+         FROM events
+         WHERE ts >= ? AND kind IN ('mcp_tool_call','feed_hit')
+         GROUP BY family ORDER BY hits DESC LIMIT 12`,
+      )
+      .all(sinceWindow) as { family: string; hits: number }[];
+    const familyTotal = familyRows.reduce((s, r) => s + r.hits, 0) || 1;
+    const by_agent_family = familyRows.map((r) => ({
+      family: r.family,
+      hits: r.hits,
+      share_pct: Math.round((r.hits / familyTotal) * 1000) / 10,
+    }));
+
+    const surfaceRows = database
+      .prepare(
+        `SELECT kind, feed, COUNT(*) AS hits
+         FROM events
+         WHERE ts >= ? AND kind IN ('mcp_tool_call','feed_hit')
+         GROUP BY kind, feed`,
+      )
+      .all(sinceWindow) as { kind: string; feed: string | null; hits: number }[];
+    const surfaceMap = new Map<string, number>();
+    for (const r of surfaceRows) {
+      const bucket = surfaceBucket(r.kind, r.feed);
+      surfaceMap.set(bucket, (surfaceMap.get(bucket) ?? 0) + r.hits);
+    }
+    const by_surface = [...surfaceMap.entries()]
+      .map(([surface, hits]) => ({ surface, hits }))
+      .sort((a, b) => b.hits - a.hits);
+
+    const top_tools = database
+      .prepare(
+        `SELECT tool, COUNT(*) AS calls, CAST(ROUND(AVG(COALESCE(latency_ms, 0))) AS INTEGER) AS avg_latency_ms
+         FROM events
+         WHERE ts >= ? AND kind = 'mcp_tool_call' AND tool IS NOT NULL
+         GROUP BY tool ORDER BY calls DESC LIMIT 10`,
+      )
+      .all(sinceWindow) as { tool: string; calls: number; avg_latency_ms: number }[];
+
+    const daily = database
+      .prepare(
+        `SELECT day,
+                SUM(CASE WHEN kind IN ('mcp_tool_call','feed_hit') THEN n ELSE 0 END) AS agents,
+                SUM(CASE WHEN kind = 'page_view' THEN n ELSE 0 END) AS humans
+         FROM rollup_daily WHERE day >= ? GROUP BY day ORDER BY day`,
+      )
+      .all(sinceDay) as { day: string; agents: number; humans: number }[];
+
+    return {
+      generated_at: new Date().toISOString(),
+      window_days: windowDays,
+      metrics_active: true,
+      agent_hits_24h,
+      agent_hits_7d,
+      agent_hits_all_time,
+      unique_agent_sessions_24h,
+      mcp_calls_24h,
+      mcp_calls_all_time,
+      feed_hits_24h,
+      agent_outbound_clicks_24h,
+      human_visitors_24h,
+      human_apply_clicks_24h,
+      by_agent_family,
+      by_surface,
+      top_tools,
+      daily,
+    };
+  } catch (err) {
+    console.error("metrics: publicTrafficMeter failed:", err);
+    return empty;
   }
 }
 
@@ -452,7 +637,6 @@ export interface DashboardData {
   anomalies: string[];
 }
 
-/** How many days of history the dashboard shows. */
 const DASH_DAYS = 14;
 
 export function dashboardData(): DashboardData {
@@ -473,7 +657,6 @@ export function dashboardData(): DashboardData {
   try {
     const since = new Date(Date.now() - DASH_DAYS * 86400_000).toISOString();
 
-    // Rollups keep the daily chart fast as events grow.
     const daily = database
       .prepare(
         `SELECT day,
@@ -532,9 +715,6 @@ export function dashboardData(): DashboardData {
 
     const totals = database.prepare("SELECT COUNT(*) AS n FROM events").get() as { n: number };
 
-    /* Anomalies: traffic spike, or a sudden offer-404 rate. Both are computed against
-       the trailing baseline rather than a fixed threshold, so they stay meaningful as
-       traffic grows. */
     const anomalies: string[] = [];
     if (daily.length >= 3) {
       const last = daily[daily.length - 1]?.visitors ?? 0;
@@ -563,7 +743,6 @@ export function dashboardData(): DashboardData {
   }
 }
 
-/** Row-level view used by tests/spot-checks to prove no PII is stored. */
 export function recentRows(limit = 5): Record<string, unknown>[] {
   const database = open();
   if (!database) return [];

@@ -59,7 +59,7 @@
       "Welcome offers vary by applicant and you may not be eligible for an offer; Amex shows your exact offer after a soft credit check",
       "Points valued up to ~$3,500 at 2.0 cents per point (TPG September 2026 Membership Rewards valuation)",
       "Restricted to one welcome bonus per card per lifetime with American Express",
-      "Verification note: American Express serves welcome-offer figures only to a rendered browser, so this amount was confirmed 2026-10-01 against bonus trackers rather than a static read of the issuer page. Confirm your own offer on the issuer page before applying \u2014 Amex varies offers by applicant and channel."
+      "Verification note: American Express serves welcome-offer figures only to a rendered browser, so this amount was confirmed 2026-10-01 against bonus trackers rather than a static read of the issuer page. Confirm your own offer on the issuer page before applying — Amex varies offers by applicant and channel."
     ],
     "source_url": "https://www.americanexpress.com/us/credit-cards/card/platinum/",
     "states_available": "nationwide",
@@ -90,7 +90,7 @@
       "Welcome offers vary by applicant and you may not be eligible for an offer",
       "Points valued up to ~$2,000 at 2.0 cents per point (TPG September 2026 Membership Rewards valuation)",
       "Restricted to one welcome bonus per card per lifetime with American Express",
-      "Verification note: American Express serves welcome-offer figures only to a rendered browser, so this amount was confirmed 2026-10-01 against bonus trackers rather than a static read of the issuer page. Confirm your own offer on the issuer page before applying \u2014 Amex varies offers by applicant and channel."
+      "Verification note: American Express serves welcome-offer figures only to a rendered browser, so this amount was confirmed 2026-10-01 against bonus trackers rather than a static read of the issuer page. Confirm your own offer on the issuer page before applying — Amex varies offers by applicant and channel."
     ],
     "source_url": "https://www.americanexpress.com/us/credit-cards/card/gold-card/",
     "states_available": "nationwide",
@@ -122,7 +122,7 @@
       "Points valued up to ~$6,000 at 2.0 cents per point (TPG September 2026 Membership Rewards valuation)",
       "Restricted to one welcome bonus per card per lifetime with American Express",
       "The public offer confirmed 2026-10-01 is 200,000 points. Offers of 250,000-300,000 points are targeted/YMMV and are not available to every applicant; this record now tracks the public offer.",
-      "Verification note: American Express serves welcome-offer figures only to a rendered browser, so this amount was confirmed 2026-10-01 against bonus trackers rather than a static read of the issuer page. Confirm your own offer on the issuer page before applying \u2014 Amex varies offers by applicant and channel."
+      "Verification note: American Express serves welcome-offer figures only to a rendered browser, so this amount was confirmed 2026-10-01 against bonus trackers rather than a static read of the issuer page. Confirm your own offer on the issuer page before applying — Amex varies offers by applicant and channel."
     ],
     "source_url": "https://www.americanexpress.com/us/credit-cards/business/business-credit-cards/american-express-business-platinum-credit-card-amex/",
     "states_available": "nationwide",
@@ -153,7 +153,7 @@
       "Welcome offers vary by applicant and you may not be eligible for an offer",
       "Points valued up to ~$4,000 at 2.0 cents per point (TPG September 2026 Membership Rewards valuation)",
       "Restricted to one welcome bonus per card per lifetime with American Express",
-      "Verification note: American Express serves welcome-offer figures only to a rendered browser, so this amount was confirmed 2026-10-01 against bonus trackers rather than a static read of the issuer page. Confirm your own offer on the issuer page before applying \u2014 Amex varies offers by applicant and channel."
+      "Verification note: American Express serves welcome-offer figures only to a rendered browser, so this amount was confirmed 2026-10-01 against bonus trackers rather than a static read of the issuer page. Confirm your own offer on the issuer page before applying — Amex varies offers by applicant and channel."
     ],
     "source_url": "https://www.americanexpress.com/us/credit-cards/business/business-credit-cards/american-express-business-gold-card-amex/",
     "states_available": "nationwide",
@@ -622,6 +622,1577 @@
         "https://www.nerdwallet.com/credit-cards/news/united-credit-cards-new-welcome-offers-october-2026"
       ],
       "verified_at": "2026-10-06"
+    }
+  },
+  {
+    "id": "chase-ink-business-cash-750",
+    "bank_or_issuer": "Chase",
+    "product_name": "Ink Business Cash Credit Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 750,
+    "bonus_max_usd": 1125,
+    "bonus_points": 75000,
+    "annual_fee_usd": 0,
+    "requirements": [
+      "Spend $6,000 on purchases in the first 3 months from account opening",
+      "Valued conservatively at $750 (1 cent per point cash back; up to $1,125 at 1.5 cents/pt with transferable UR card)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://creditcards.chase.com/a1/Business/Cash0925",
+    "affiliate_url": null,
+    "source_url": "https://creditcards.chase.com/a1/Business/Cash0925",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 750,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://creditcards.chase.com/a1/Business/Cash0925"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Subject to Chase 5/24 approval rule"
+      ]
+    }
+  },
+  {
+    "id": "chase-ink-business-unlimited-750",
+    "bank_or_issuer": "Chase",
+    "product_name": "Ink Business Unlimited Credit Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 750,
+    "bonus_max_usd": 1125,
+    "bonus_points": 75000,
+    "annual_fee_usd": 0,
+    "requirements": [
+      "Spend $6,000 on purchases in the first 3 months after account opening",
+      "Valued conservatively at $750 (1 cent/pt cash back; up to $1,125 at 1.5 cents/pt with transferable UR card)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://creditcards.chase.com/business-credit-cards/ink/unlimited",
+    "affiliate_url": null,
+    "source_url": "https://creditcards.chase.com/business-credit-cards/ink/unlimited",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 750,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://creditcards.chase.com/business-credit-cards/ink/unlimited"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": true,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Subject to Chase 5/24 approval rule"
+      ]
+    }
+  },
+  {
+    "id": "chase-ink-business-premier-1000",
+    "bank_or_issuer": "Chase",
+    "product_name": "Ink Business Premier Credit Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 1000,
+    "bonus_max_usd": 1000,
+    "bonus_points": null,
+    "annual_fee_usd": 195,
+    "requirements": [
+      "Spend $10,000 on purchases in the first 3 months from account opening",
+      "Cash back rewards valued at 1 cent per point ($1,000)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://creditcards.chase.com/business-credit-cards/ink/premier",
+    "affiliate_url": null,
+    "source_url": "https://creditcards.chase.com/business-credit-cards/ink/premier",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 1000,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://creditcards.chase.com/business-credit-cards/ink/premier"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": true,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Subject to Chase 5/24 approval rule"
+      ]
+    }
+  },
+  {
+    "id": "chase-world-of-hyatt-4fn",
+    "bank_or_issuer": "Chase",
+    "product_name": "The World of Hyatt Credit Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 800,
+    "bonus_max_usd": 1200,
+    "bonus_points": null,
+    "annual_fee_usd": 95,
+    "requirements": [
+      "Spend $5,000 on purchases within the first 3 months to earn 4 Free Night Awards (Category 1-4 Hyatt hotels)",
+      "Valued conservatively at $200/night ($800 total; up to $1,200 at peak Cat 4)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://creditcards.chase.com/travel-credit-cards/world-of-hyatt-credit-card",
+    "affiliate_url": null,
+    "source_url": "https://creditcards.chase.com/travel-credit-cards/world-of-hyatt-credit-card",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 800,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://creditcards.chase.com/travel-credit-cards/world-of-hyatt-credit-card"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": 24,
+      "issuer_rules": [
+        "Subject to Chase 5/24 and 24-month bonus cooldown"
+      ]
+    }
+  },
+  {
+    "id": "chase-marriott-bonvoy-boundless-3fn",
+    "bank_or_issuer": "Chase",
+    "product_name": "Marriott Bonvoy Boundless Credit Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 900,
+    "bonus_max_usd": 1125,
+    "bonus_points": null,
+    "annual_fee_usd": 95,
+    "requirements": [
+      "Spend $3,000 on eligible purchases within 3 months to earn 3 Free Night Awards (up to 50,000 pts each)",
+      "Valued conservatively at $300/award ($900 total)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://creditcards.chase.com/travel-credit-cards/marriott-bonvoy/boundless",
+    "affiliate_url": null,
+    "source_url": "https://creditcards.chase.com/travel-credit-cards/marriott-bonvoy/boundless",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 900,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://creditcards.chase.com/travel-credit-cards/marriott-bonvoy/boundless"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": 24,
+      "issuer_rules": [
+        "Subject to Chase 5/24 and cross-issuer Marriott 24-month rule"
+      ]
+    }
+  },
+  {
+    "id": "chase-ihg-one-rewards-premier-140k",
+    "bank_or_issuer": "Chase",
+    "product_name": "IHG One Rewards Premier Credit Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 700,
+    "bonus_max_usd": 750,
+    "bonus_points": 140000,
+    "annual_fee_usd": 150,
+    "requirements": [
+      "Spend $3,000 in first 3 months for 140,000 IHG points (+10,000 pts for adding an authorized user)",
+      "Valued conservatively at 0.5 cents/pt ($700 base; $750 max)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://creditcards.chase.com/travel-credit-cards/ihg-rewards-club/premier",
+    "affiliate_url": null,
+    "source_url": "https://creditcards.chase.com/travel-credit-cards/ihg-rewards-club/premier",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 700,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://creditcards.chase.com/travel-credit-cards/ihg-rewards-club/premier"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": 24,
+      "issuer_rules": [
+        "Subject to Chase 5/24 and 24-month cooldown"
+      ]
+    }
+  },
+  {
+    "id": "chase-southwest-priority-90k",
+    "bank_or_issuer": "Chase",
+    "product_name": "Southwest Rapid Rewards Priority Credit Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 1125,
+    "bonus_max_usd": 1125,
+    "bonus_points": 90000,
+    "annual_fee_usd": 229,
+    "requirements": [
+      "Spend $3,000 on purchases in the first 3 months for 90,000 Rapid Rewards points",
+      "Valued conservatively at 1.25 cents/pt ($1,125)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": "2026-12-14",
+    "states_available": "nationwide",
+    "application_url": "https://creditcards.chase.com/airline-credit-cards",
+    "affiliate_url": null,
+    "source_url": "https://creditcards.chase.com/airline-credit-cards",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 1125,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://creditcards.chase.com/airline-credit-cards"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": 24,
+      "issuer_rules": [
+        "Subject to Chase 5/24 and 24-month personal Southwest cooldown"
+      ]
+    }
+  },
+  {
+    "id": "chase-southwest-performance-business-80k",
+    "bank_or_issuer": "Chase",
+    "product_name": "Southwest Rapid Rewards Performance Business Credit Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 1000,
+    "bonus_max_usd": 1000,
+    "bonus_points": 80000,
+    "annual_fee_usd": 299,
+    "requirements": [
+      "Spend $5,000 on purchases in the first 3 months for 80,000 Rapid Rewards points",
+      "Valued conservatively at 1.25 cents/pt ($1,000)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://creditcards.chase.com/business-credit-cards/southwest/performance-business",
+    "affiliate_url": null,
+    "source_url": "https://creditcards.chase.com/business-credit-cards/southwest/performance-business",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 1000,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://creditcards.chase.com/business-credit-cards/southwest/performance-business"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": 24,
+      "issuer_rules": [
+        "Subject to Chase 5/24 and 24-month cooldown"
+      ]
+    }
+  },
+  {
+    "id": "chase-united-quest-90k",
+    "bank_or_issuer": "Chase",
+    "product_name": "United Quest Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 1040,
+    "bonus_max_usd": 1170,
+    "bonus_points": 90000,
+    "annual_fee_usd": 350,
+    "requirements": [
+      "Spend $4,000 in first 3 months for 80,000 United miles + 500 PQP (+10,000 miles for authorized user)",
+      "Valued conservatively at 1.3 cents/mile ($1,040 base; $1,170 max)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://creditcards.chase.com/travel-credit-cards/united/united-quest",
+    "affiliate_url": null,
+    "source_url": "https://creditcards.chase.com/travel-credit-cards/united/united-quest",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 1040,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://creditcards.chase.com/travel-credit-cards/united/united-quest"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": 24,
+      "issuer_rules": [
+        "Subject to Chase 5/24 and 24-month cooldown"
+      ]
+    }
+  },
+  {
+    "id": "chase-united-club-100k",
+    "bank_or_issuer": "Chase",
+    "product_name": "United Club Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 1170,
+    "bonus_max_usd": 1300,
+    "bonus_points": 100000,
+    "annual_fee_usd": 695,
+    "requirements": [
+      "Spend $5,000 in first 3 months for 90,000 United miles (+10,000 miles for authorized user)",
+      "Valued conservatively at 1.3 cents/mile ($1,170 base; $1,300 max)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://creditcards.chase.com/travel-credit-cards/united/club-infinite",
+    "affiliate_url": null,
+    "source_url": "https://creditcards.chase.com/travel-credit-cards/united/club-infinite",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 1170,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://creditcards.chase.com/travel-credit-cards/united/club-infinite"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": 24,
+      "issuer_rules": [
+        "Subject to Chase 5/24 and 24-month cooldown"
+      ]
+    }
+  },
+  {
+    "id": "amex-blue-cash-preferred-300",
+    "bank_or_issuer": "American Express",
+    "product_name": "Blue Cash Preferred Card from American Express",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 250,
+    "bonus_max_usd": 300,
+    "bonus_points": null,
+    "annual_fee_usd": 95,
+    "requirements": [
+      "Spend $3,000 in first 6 months to earn as high as $300 cash back ($0 intro annual fee year 1, then $95)",
+      "Valued at face value ($250-$300)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.americanexpress.com/us/credit-cards/card/blue-cash-preferred/",
+    "affiliate_url": null,
+    "source_url": "https://www.americanexpress.com/us/credit-cards/card/blue-cash-preferred/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 250,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.americanexpress.com/us/credit-cards/card/blue-cash-preferred/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": true,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Amex once-per-lifetime welcome offer rule"
+      ]
+    }
+  },
+  {
+    "id": "amex-blue-cash-everyday-200",
+    "bank_or_issuer": "American Express",
+    "product_name": "Blue Cash Everyday Card from American Express",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 200,
+    "bonus_max_usd": 200,
+    "bonus_points": null,
+    "annual_fee_usd": 0,
+    "requirements": [
+      "Spend $2,000 in first 6 months to earn as high as $200 cash back ($0 annual fee)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.americanexpress.com/us/credit-cards/",
+    "affiliate_url": null,
+    "source_url": "https://www.americanexpress.com/us/credit-cards/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 200,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.americanexpress.com/us/credit-cards/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": true,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Amex once-per-lifetime welcome offer rule"
+      ]
+    }
+  },
+  {
+    "id": "amex-blue-business-plus-50k",
+    "bank_or_issuer": "American Express",
+    "product_name": "The Blue Business Plus Credit Card from American Express",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 750,
+    "bonus_max_usd": 1000,
+    "bonus_points": 50000,
+    "annual_fee_usd": 0,
+    "requirements": [
+      "Spend $5,000 in eligible purchases within first 3 months to earn as high as 50,000 Membership Rewards points",
+      "Valued conservatively at 1.5 cents/pt ($750; up to $1,000 at 2 cents/pt)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.americanexpress.com/en-us/business/credit-cards/blue-business-plus/",
+    "affiliate_url": null,
+    "source_url": "https://www.cnn.com/cnn-underscored/money/best-american-express-credit-cards-amex",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 750,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.cnn.com/cnn-underscored/money/best-american-express-credit-cards-amex",
+        "https://frequentmiler.com/top-current-credit-card-offers/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": true,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Amex once-per-lifetime rule; max 5 Amex credit cards"
+      ]
+    }
+  },
+  {
+    "id": "amex-blue-business-cash-500",
+    "bank_or_issuer": "American Express",
+    "product_name": "The Blue Business Cash Card from American Express",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 500,
+    "bonus_max_usd": 500,
+    "bonus_points": null,
+    "annual_fee_usd": 0,
+    "requirements": [
+      "Spend $5,000 in purchases within first 3 months for as high as $500 statement credit ($0 annual fee)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.americanexpress.com/en-us/business/credit-cards/blue-business-cash/",
+    "affiliate_url": null,
+    "source_url": "https://www.americanexpress.com/en-us/business/credit-cards/blue-business-cash/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 500,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.americanexpress.com/en-us/business/credit-cards/blue-business-cash/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": true,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Amex once-per-lifetime rule"
+      ]
+    }
+  },
+  {
+    "id": "amex-delta-skymiles-gold-80k",
+    "bank_or_issuer": "American Express",
+    "product_name": "Delta SkyMiles Gold American Express Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 960,
+    "bonus_max_usd": 960,
+    "bonus_points": 80000,
+    "annual_fee_usd": 150,
+    "requirements": [
+      "Spend $2,000 in first 6 months to earn as high as 80,000 Delta SkyMiles ($0 intro annual fee year 1, then $150)",
+      "Valued conservatively at 1.2 cents/mile ($960)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.delta.com/us/en/skymiles/airline-credit-cards/american-express-personal-cards",
+    "affiliate_url": null,
+    "source_url": "https://www.delta.com/us/en/skymiles/airline-credit-cards/american-express-personal-cards",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 960,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.delta.com/us/en/skymiles/airline-credit-cards/american-express-personal-cards"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": true,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Amex once-per-lifetime and Delta card family language applies"
+      ]
+    }
+  },
+  {
+    "id": "amex-delta-skymiles-reserve-125k",
+    "bank_or_issuer": "American Express",
+    "product_name": "Delta SkyMiles Reserve American Express Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 1500,
+    "bonus_max_usd": 1500,
+    "bonus_points": 125000,
+    "annual_fee_usd": 650,
+    "requirements": [
+      "Spend $5,000 in first 6 months to earn as high as 125,000 Delta SkyMiles",
+      "Valued conservatively at 1.2 cents/mile ($1,500)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.americanexpress.com/us/credit-cards/card/delta-skymiles-reserve-american-express-card/",
+    "affiliate_url": null,
+    "source_url": "https://www.delta.com/us/en/skymiles/airline-credit-cards/american-express-personal-cards",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 1500,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.delta.com/us/en/skymiles/airline-credit-cards/american-express-personal-cards"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": true,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Amex once-per-lifetime rule"
+      ]
+    }
+  },
+  {
+    "id": "amex-delta-skymiles-reserve-business-125k",
+    "bank_or_issuer": "American Express",
+    "product_name": "Delta SkyMiles Reserve Business American Express Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 1500,
+    "bonus_max_usd": 1500,
+    "bonus_points": 125000,
+    "annual_fee_usd": 650,
+    "requirements": [
+      "Spend $15,000 in first 6 months to earn as high as 125,000 Delta SkyMiles",
+      "Valued conservatively at 1.2 cents/mile ($1,500)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.delta.com/us/en/skymiles/airline-credit-cards/american-express-business-cards",
+    "affiliate_url": null,
+    "source_url": "https://www.delta.com/us/en/skymiles/airline-credit-cards/american-express-business-cards",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 1500,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.delta.com/us/en/skymiles/airline-credit-cards/american-express-business-cards"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": true,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Amex once-per-lifetime rule"
+      ]
+    }
+  },
+  {
+    "id": "amex-hilton-honors-70k-fn",
+    "bank_or_issuer": "American Express",
+    "product_name": "Hilton Honors American Express Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 600,
+    "bonus_max_usd": 850,
+    "bonus_points": 70000,
+    "annual_fee_usd": 0,
+    "requirements": [
+      "Spend $2,000 in first 6 months for 70,000 Hilton Honors points + 1 Free Night Reward",
+      "Valued conservatively at 0.5 cents/pt ($350) + $250 FNR ($600 total)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-01-13",
+    "states_available": "nationwide",
+    "application_url": "https://www.americanexpress.com/us/credit-cards/",
+    "affiliate_url": null,
+    "source_url": "https://thepointsguy.com/credit-cards/hilton-honors-amex-current-offers",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 600,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://thepointsguy.com/credit-cards/hilton-honors-amex-current-offers"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": true,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Amex once-per-lifetime per card"
+      ]
+    }
+  },
+  {
+    "id": "amex-hilton-honors-surpass-130k-fn",
+    "bank_or_issuer": "American Express",
+    "product_name": "Hilton Honors American Express Surpass Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 900,
+    "bonus_max_usd": 1150,
+    "bonus_points": 130000,
+    "annual_fee_usd": 150,
+    "requirements": [
+      "Spend $3,000 in first 6 months for 130,000 Hilton Honors points + 1 Free Night Reward",
+      "Valued conservatively at 0.5 cents/pt ($650) + $250 FNR ($900 total)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-01-13",
+    "states_available": "nationwide",
+    "application_url": "https://www.americanexpress.com/us/credit-cards/card/hilton-honors-surpass/",
+    "affiliate_url": null,
+    "source_url": "https://www.americanexpress.com/us/credit-cards/card/hilton-honors-surpass/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 900,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.americanexpress.com/us/credit-cards/card/hilton-honors-surpass/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": true,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Amex once-per-lifetime per card"
+      ]
+    }
+  },
+  {
+    "id": "amex-hilton-honors-aspire-200k",
+    "bank_or_issuer": "American Express",
+    "product_name": "Hilton Honors American Express Aspire Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 1000,
+    "bonus_max_usd": 1200,
+    "bonus_points": 200000,
+    "annual_fee_usd": 550,
+    "requirements": [
+      "Spend $6,000 in first 6 months for 200,000 Hilton Honors points",
+      "Valued conservatively at 0.5 cents/pt ($1,000; up to $1,200 at 0.6 cents/pt)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-01-13",
+    "states_available": "nationwide",
+    "application_url": "https://www.americanexpress.com/us/credit-cards/card/hilton-honors-aspire/",
+    "affiliate_url": null,
+    "source_url": "https://www.americanexpress.com/us/credit-cards/card/hilton-honors-aspire/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 1000,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.americanexpress.com/us/credit-cards/card/hilton-honors-aspire/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": true,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Amex once-per-lifetime per card"
+      ]
+    }
+  },
+  {
+    "id": "amex-hilton-honors-business-150k-fn",
+    "bank_or_issuer": "American Express",
+    "product_name": "The Hilton Honors American Express Business Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 1000,
+    "bonus_max_usd": 1250,
+    "bonus_points": 150000,
+    "annual_fee_usd": 195,
+    "requirements": [
+      "Spend $8,000 in first 6 months for 150,000 Hilton Honors points + 1 Free Night Reward",
+      "Valued conservatively at 0.5 cents/pt ($750) + $250 FNR ($1,000 total)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-01-13",
+    "states_available": "nationwide",
+    "application_url": "https://www.americanexpress.com/us/credit-cards/business/business-credit-cards/hilton-honors/",
+    "affiliate_url": null,
+    "source_url": "https://www.americanexpress.com/us/credit-cards/business/business-credit-cards/hilton-honors/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 1000,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.americanexpress.com/us/credit-cards/business/business-credit-cards/hilton-honors/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": true,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Amex once-per-lifetime per card"
+      ]
+    }
+  },
+  {
+    "id": "amex-marriott-bonvoy-brilliant-100k",
+    "bank_or_issuer": "American Express",
+    "product_name": "Marriott Bonvoy Brilliant American Express Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 750,
+    "bonus_max_usd": 750,
+    "bonus_points": 100000,
+    "annual_fee_usd": 650,
+    "requirements": [
+      "Spend $6,000 in first 6 months for 100,000 Marriott Bonvoy points",
+      "Valued conservatively at 0.75 cents/pt ($750)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.americanexpress.com/us/credit-cards/card/marriott-bonvoy-brilliant/",
+    "affiliate_url": null,
+    "source_url": "https://www.americanexpress.com/us/credit-cards/card/marriott-bonvoy-brilliant/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 750,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.americanexpress.com/us/credit-cards/card/marriott-bonvoy-brilliant/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": true,
+      "cooldown_months": 24,
+      "issuer_rules": [
+        "Amex once-per-lifetime and Marriott 24-month cross-issuer rule"
+      ]
+    }
+  },
+  {
+    "id": "amex-marriott-bonvoy-business-75k",
+    "bank_or_issuer": "American Express",
+    "product_name": "Marriott Bonvoy Business American Express Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 563,
+    "bonus_max_usd": 563,
+    "bonus_points": 75000,
+    "annual_fee_usd": 125,
+    "requirements": [
+      "Spend $6,000 in first 6 months for 75,000 Marriott Bonvoy points",
+      "Valued conservatively at 0.75 cents/pt ($563)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.americanexpress.com/us/credit-cards/business/business-credit-cards/amex-marriott-bonvoy-business-credit-card/",
+    "affiliate_url": null,
+    "source_url": "https://www.americanexpress.com/us/credit-cards/business/business-credit-cards/amex-marriott-bonvoy-business-credit-card/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 563,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.americanexpress.com/us/credit-cards/business/business-credit-cards/amex-marriott-bonvoy-business-credit-card/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": true,
+      "cooldown_months": 24,
+      "issuer_rules": [
+        "Amex once-per-lifetime rule"
+      ]
+    }
+  },
+  {
+    "id": "capital-one-venture-x-business-300k",
+    "bank_or_issuer": "Capital One",
+    "product_name": "Capital One Venture X Business",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 2250,
+    "bonus_max_usd": 5500,
+    "bonus_points": 300000,
+    "annual_fee_usd": 395,
+    "requirements": [
+      "Tier 1: Spend $40,000 in first 4 months for 150,000 miles ($2,250 at 1.5 cents/mile)",
+      "Tier 2: Spend $120,000 total in first 4 months for an extra 150,000 miles + $1,000 travel credit ($5,500 max)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.capitalone.com/small-business/credit-cards/venture-x-business/",
+    "affiliate_url": null,
+    "source_url": "https://www.capitalone.com/small-business/credit-cards/venture-x-business/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 2250,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.capitalone.com/small-business/credit-cards/venture-x-business/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": 48,
+      "issuer_rules": [
+        "Pay-in-full charge card; Capital One 1/6 approval cadence"
+      ]
+    }
+  },
+  {
+    "id": "capital-one-spark-cash-plus-2000",
+    "bank_or_issuer": "Capital One",
+    "product_name": "Capital One Spark Cash Plus",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 2000,
+    "bonus_max_usd": 4000,
+    "bonus_points": null,
+    "annual_fee_usd": 150,
+    "requirements": [
+      "Spend $30,000 in first 3 months for $2,000 cash bonus (+$2,000 per $500k spent in year 1)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.capitalone.com/small-business/credit-cards/spark-cash-plus/",
+    "affiliate_url": null,
+    "source_url": "https://www.capitalone.com/small-business/credit-cards/spark-cash-plus/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 2000,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.capitalone.com/small-business/credit-cards/spark-cash-plus/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "$150 fee refunded with $150k annual spend"
+      ]
+    }
+  },
+  {
+    "id": "capital-one-venture-business-100k",
+    "bank_or_issuer": "Capital One",
+    "product_name": "Capital One Venture Business Credit Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 1500,
+    "bonus_max_usd": 1850,
+    "bonus_points": 100000,
+    "annual_fee_usd": 95,
+    "requirements": [
+      "Spend $10,000 in first 3 months for 100,000 Capital One miles",
+      "Valued conservatively at 1.5 cents/mile ($1,500)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.capitalone.com/small-business/credit-cards/",
+    "affiliate_url": null,
+    "source_url": "https://thepointsguy.com/credit-cards/capital-one-spark-current-offers",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 1500,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://thepointsguy.com/credit-cards/capital-one-spark-current-offers"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Capital One 1/6 approval cadence"
+      ]
+    }
+  },
+  {
+    "id": "capital-one-ventureone-20k",
+    "bank_or_issuer": "Capital One",
+    "product_name": "Capital One VentureOne Rewards Credit Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 300,
+    "bonus_max_usd": 370,
+    "bonus_points": 20000,
+    "annual_fee_usd": 0,
+    "requirements": [
+      "Spend $500 in first 3 months for 20,000 miles ($0 annual fee)",
+      "Valued conservatively at 1.5 cents/mile ($300)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.capitalone.com/learn-grow/money-management/venture-vs-ventureone/",
+    "affiliate_url": null,
+    "source_url": "https://www.capitalone.com/learn-grow/money-management/venture-vs-ventureone/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 300,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.capitalone.com/learn-grow/money-management/venture-vs-ventureone/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": 48,
+      "issuer_rules": [
+        "Capital One 1/6 approval cadence"
+      ]
+    }
+  },
+  {
+    "id": "citi-double-cash-200",
+    "bank_or_issuer": "Citi",
+    "product_name": "Citi Double Cash Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 200,
+    "bonus_max_usd": 300,
+    "bonus_points": 20000,
+    "annual_fee_usd": 0,
+    "requirements": [
+      "Spend $1,500 in first 6 months for $200 cash back (20,000 ThankYou Points; $0 annual fee)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.citi.com/credit-cards/citi-double-cash-credit-card",
+    "affiliate_url": null,
+    "source_url": "https://www.citi.com/credit-cards/citi-double-cash-credit-card",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 200,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.citi.com/credit-cards/citi-double-cash-credit-card"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": 48,
+      "issuer_rules": [
+        "Citi 8/65 rule and 48-month cooldown"
+      ]
+    }
+  },
+  {
+    "id": "citi-aadvantage-platinum-select-80k",
+    "bank_or_issuer": "Citi",
+    "product_name": "Citi / AAdvantage Platinum Select World Elite Mastercard",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 1120,
+    "bonus_max_usd": 1120,
+    "bonus_points": 80000,
+    "annual_fee_usd": 99,
+    "requirements": [
+      "Spend $3,500 in first 4 months for 80,000 AAdvantage miles ($0 intro annual fee year 1, then $99)",
+      "Valued conservatively at 1.4 cents/mile ($1,120)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.citi.com/credit-cards/view-all-credit-cards",
+    "affiliate_url": null,
+    "source_url": "https://www.citi.com/credit-cards/view-all-credit-cards",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 1120,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.citi.com/credit-cards/view-all-credit-cards",
+        "https://thepointsguy.com/credit-cards/citi-aadvantage-platinum-select-bonus-eligibility"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": 48,
+      "issuer_rules": [
+        "48-month cooldown and Citi 8/65 rule"
+      ]
+    }
+  },
+  {
+    "id": "citi-aadvantage-business-75k",
+    "bank_or_issuer": "Citi",
+    "product_name": "Citi / AAdvantage Business World Elite Mastercard",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 1050,
+    "bonus_max_usd": 1050,
+    "bonus_points": 75000,
+    "annual_fee_usd": 99,
+    "requirements": [
+      "Spend $5,000 in first 5 months for 75,000 AAdvantage miles ($0 intro annual fee year 1, then $99)",
+      "Valued conservatively at 1.4 cents/mile ($1,050)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.citi.com/credit-cards/view-all-credit-cards",
+    "affiliate_url": null,
+    "source_url": "https://www.citi.com/credit-cards/view-all-credit-cards",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 1050,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.citi.com/credit-cards/view-all-credit-cards"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": 48,
+      "issuer_rules": [
+        "Max 1 Citi business card per 95 days; 48-month cooldown"
+      ]
+    }
+  },
+  {
+    "id": "wells-fargo-active-cash-100",
+    "bank_or_issuer": "Wells Fargo",
+    "product_name": "Wells Fargo Active Cash Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 100,
+    "bonus_max_usd": 100,
+    "bonus_points": null,
+    "annual_fee_usd": 0,
+    "requirements": [
+      "Spend $500 in purchases in first 3 months for $100 cash rewards ($0 annual fee)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://creditcards.wellsfargo.com/active-cash-credit-card/",
+    "affiliate_url": null,
+    "source_url": "https://creditcards.wellsfargo.com/active-cash-credit-card/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 100,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://creditcards.wellsfargo.com/active-cash-credit-card/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": 48,
+      "issuer_rules": [
+        "Wells Fargo 1/6 approval cadence"
+      ]
+    }
+  },
+  {
+    "id": "wells-fargo-autograph-20k",
+    "bank_or_issuer": "Wells Fargo",
+    "product_name": "Wells Fargo Autograph Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 200,
+    "bonus_max_usd": 300,
+    "bonus_points": 20000,
+    "annual_fee_usd": 0,
+    "requirements": [
+      "Spend $1,000 in first 3 months for 20,000 Wells Fargo Rewards points ($0 annual fee; $200 cash or up to $300 via transfer partners)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://creditcards.wellsfargo.com/autograph-visa-credit-card/",
+    "affiliate_url": null,
+    "source_url": "https://creditcards.wellsfargo.com/autograph-visa-credit-card/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 200,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://creditcards.wellsfargo.com/autograph-visa-credit-card/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": 48,
+      "issuer_rules": [
+        "Wells Fargo 1/6 approval cadence"
+      ]
+    }
+  },
+  {
+    "id": "wells-fargo-signify-business-cash-500",
+    "bank_or_issuer": "Wells Fargo",
+    "product_name": "Signify Business Cash Card by Wells Fargo",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 500,
+    "bonus_max_usd": 500,
+    "bonus_points": null,
+    "annual_fee_usd": 0,
+    "requirements": [
+      "Spend $5,000 in purchases for your business in first 3 months for $500 cash rewards ($0 annual fee)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://creditcards.wellsfargo.com/rewards-credit-cards/",
+    "affiliate_url": null,
+    "source_url": "https://creditcards.wellsfargo.com/rewards-credit-cards/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 500,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://creditcards.wellsfargo.com/rewards-credit-cards/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Small business eligibility required"
+      ]
+    }
+  },
+  {
+    "id": "wells-fargo-choice-privileges-select-60k",
+    "bank_or_issuer": "Wells Fargo",
+    "product_name": "Choice Privileges Select Mastercard",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 360,
+    "bonus_max_usd": 480,
+    "bonus_points": 60000,
+    "annual_fee_usd": 95,
+    "requirements": [
+      "Spend $3,000 in first 3 months for 60,000 Choice Privileges points",
+      "Valued conservatively at 0.6 cents/pt ($360)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://creditcards.wellsfargo.com/",
+    "affiliate_url": null,
+    "source_url": "https://www.bankrate.com/credit-cards/issuers/wells-fargo/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 360,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://creditcards.wellsfargo.com/",
+        "https://www.bankrate.com/credit-cards/issuers/wells-fargo/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": 15,
+      "issuer_rules": [
+        "15-month cooldown on Choice Privileges cards"
+      ]
+    }
+  },
+  {
+    "id": "bofa-atmos-rewards-ascent-70k",
+    "bank_or_issuer": "Bank of America",
+    "product_name": "Atmos Rewards Ascent Visa Signature Credit Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 1050,
+    "bonus_max_usd": 1150,
+    "bonus_points": 70000,
+    "annual_fee_usd": 95,
+    "requirements": [
+      "Spend $2,500 within 90 days for 70,000 Atmos Rewards (Alaska/Hawaiian) points + $99 Companion Fare",
+      "Valued conservatively at 1.5 cents/pt ($1,050)"
+    ],
+    "min_deposit_usd": null,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.bankofamerica.com/credit-cards/products/alaska-airlines-credit-card/",
+    "affiliate_url": null,
+    "source_url": "https://www.bankofamerica.com/credit-cards/products/alaska-airlines-credit-card/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 1050,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.bankofamerica.com/credit-cards/products/alaska-airlines-credit-card/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": 24,
+      "issuer_rules": [
+        "Bank of America 2/3/4 rule"
+      ]
     }
   }
 ]

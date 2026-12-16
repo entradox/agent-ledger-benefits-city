@@ -14,14 +14,11 @@ import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { expiringSoon, getBonusById, searchBonuses } from "./db.js";
 import { compareBonuses } from "./compare.js";
-import { recordMcpCall } from "./metrics.js";
+import { publicTrafficMeter, recordMcpCall } from "./metrics.js";
 import { BONUS_TYPES, LIMITS, errorEnvelope, isUsStateCode } from "./contract.js";
-import { toPublic } from "./links.js";
+import { publicBase, toPublic } from "./links.js";
 import { SERVER_VERSION, SKILL_URI } from "./meta.js";
-
-function textResult(obj: unknown) {
-  return { content: [{ type: "text" as const, text: JSON.stringify(obj, null, 2) }] };
-}
+import { optimizeBonusStack } from "./x402.js";
 
 /** Typed error envelope agents can self-correct from: {error:{type,message,code?,param?}}. */
 function errorResult(type: string, message: string, param?: string, code?: string) {
@@ -30,28 +27,12 @@ function errorResult(type: string, message: string, param?: string, code?: strin
 
 const SKILL_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "skill", "benefits-city", "SKILL.md");
 
-/* ---- OpenAI plugin tool metadata ------------------------------------------------------------
- * ChatGPT plugin review requires a `title` and three safety hints per tool, and recommends an
- * output schema so the model and the reviewer can see the result shape without calling it.
- *
- * readOnlyHint  — every tool here fetches/looks up/computes. None creates, updates, deletes,
- *                 sends, enqueues or logs. So true for all six, and destructiveHint false for all
- *                 six (no irreversible side effect exists on this server).
- * openWorldHint — true: results describe public US banking offers sourced from issuers and
- *                 aggregators on the open internet. Per ChatGPT's own worked example, web search is
- *                 openWorldHint:true even though it is read-only, so readOnly does NOT imply
- *                 bounded. This is the counter-intuitive one and it is deliberate.
- * ------------------------------------------------------------------------------------------- */
 const READ_ONLY_OPEN = {
   readOnlyHint: true,
   openWorldHint: true,
   destructiveHint: false,
 } as const;
 
-/**
- * Shape of one public offer as returned by toPublic(). Mirrors the OpenAPI Bonus schema, which a
- * test asserts lists EXACTLY the fields toPublic returns — so this must stay exact, not approximate.
- */
 const bonusSchema = z.object({
   id: z.string(),
   bank_or_issuer: z.string(),
@@ -93,7 +74,6 @@ const bonusSchema = z.object({
     })
     .nullable(),
   sponsored: z.boolean(),
-  /** OUR tracked /go/:id link. The raw affiliate URL is never published. */
   apply_url: z.string().nullable(),
   disclosure_url: z.string(),
 });
@@ -114,15 +94,51 @@ const examplesOutput = z.object({
   ),
 });
 const docsOutput = z.object({ docs: z.string() });
+const trafficOutput = z.object({
+  generated_at: z.string(),
+  window_days: z.number(),
+  metrics_active: z.boolean(),
+  agent_hits_24h: z.number(),
+  agent_hits_7d: z.number(),
+  agent_hits_all_time: z.number(),
+  unique_agent_sessions_24h: z.number(),
+  mcp_calls_24h: z.number(),
+  mcp_calls_all_time: z.number(),
+  feed_hits_24h: z.number(),
+  agent_outbound_clicks_24h: z.number(),
+  human_visitors_24h: z.number(),
+  human_apply_clicks_24h: z.number(),
+  by_agent_family: z.array(z.object({ family: z.string(), hits: z.number(), share_pct: z.number() })),
+  by_surface: z.array(z.object({ surface: z.string(), hits: z.number() })),
+  top_tools: z.array(z.object({ tool: z.string(), calls: z.number(), avg_latency_ms: z.number() })),
+  daily: z.array(z.object({ day: z.string(), agents: z.number(), humans: z.number() })),
+});
+const optimizePreviewOutput = z.object({
+  generated_at: z.string(),
+  total_estimated_usd: z.number(),
+  total_cash_allocated_usd: z.number(),
+  remaining_cash_usd: z.number(),
+  selected_count: z.number(),
+  offers: z.array(
+    z.object({
+      id: z.string(),
+      bank_or_issuer: z.string(),
+      product_name: z.string(),
+      bonus_type: z.enum(BONUS_TYPES),
+      bonus_amount_usd: z.number(),
+      net_first_year_value_usd: z.number(),
+      required_cash_usd: z.number(),
+      return_on_deposit_pct: z.number().nullable(),
+      expiry_date: z.string().nullable(),
+      apply_url: z.string().nullable(),
+      rationale: z.string(),
+    }),
+  ),
+  pro_api_url: z.string(),
+  methodology: z.string(),
+  disclaimer: z.string(),
+});
 
-/**
- * A tool result that satisfies BOTH audiences.
- *
- * The SDK refuses a tool that declares `outputSchema` but returns no `structuredContent`, so the
- * structured form is mandatory. The text form is kept because it preserves the exact readable
- * payload every existing caller and test already consumes — dropping it would be a gratuitous
- * breaking change for anything that just prints `content[0].text`.
- */
 function structured<T extends Record<string, unknown>>(obj: T) {
   return {
     structuredContent: obj,
@@ -132,11 +148,13 @@ function structured<T extends Record<string, unknown>>(obj: T) {
 
 const API_DOCS = `# Benefits City MCP
 Tools: search_bonuses(bonus_type?, state?, min_bonus_amount_usd?, direct_deposit_required?, query?, limit?),
-get_bonus(id), expiring_soon(days?), compare_bonuses(ids[2..4]), benefits_api_docs(), benefits_examples().
+get_bonus(id), expiring_soon(days?), compare_bonuses(ids[2..4]), optimize_bonus_stack(state?, available_cash_usd?, monthly_spend_usd?, has_direct_deposit?, has_business?),
+get_agent_traffic(days?), benefits_api_docs(), benefits_examples().
 Every offer: id, bank_or_issuer, product_name, bonus_type (bank_account|credit_card|savings|brokerage), bonus_amount_usd
 (cards: estimated USD value of points), expiry_date, requirements[], verification{method,verified_at,sources},
 last_verified_date, sponsored (bool), apply_url (tracked link), disclosure_url.
 Ordering: bonus value descending (cards at estimated USD value from published third-party valuations), id ascending as tie-break; commission is never an input. Expired offers are never returned.
+Pro Agent API (x402 USDC on Base): POST /api/x402/optimize (up to 10-offer stack), GET /api/x402/catalog (yield analytics), GET /api/x402/delta.
 Errors: {"error":{"type","message","code?","param?"}} with isError=true.`;
 
 const EXAMPLES = [
@@ -147,18 +165,8 @@ const EXAMPLES = [
   { title: "Head-to-head", tool: "compare_bonuses", arguments: { ids: ["chase-total-checking-400", "sofi-checking-savings-400"] } },
 ];
 
-// A published example that returns nothing is worse than no example: it teaches an agent
-// the dataset is empty. Every example must return at least one offer against the seed.
 export const exampleArgsForTest = EXAMPLES.map((e) => ({ title: e.title, tool: e.tool, arguments: e.arguments }));
 
-/**
- * Wrap an MCP tool handler so every call is counted, with its latency.
- *
- * PRIVACY: `param_summary` is a whitelist of safe, non-identifying fields — enum values,
- * booleans, a numeric limit, and a count of ids. Free-text arguments (e.g. a search
- * `query`) are NEVER written; only whether one was supplied. A user's search words are
- * exactly the kind of thing that would turn this table into a PII sink.
- */
 function timed<A extends Record<string, unknown>, R>(
   tool: string,
   handler: (args: A) => Promise<R>,
@@ -170,7 +178,7 @@ function timed<A extends Record<string, unknown>, R>(
     } finally {
       const parts: string[] = [];
       const a = (args ?? {}) as Record<string, unknown>;
-      for (const k of ["bonus_type", "state", "direct_deposit_required", "limit", "days"]) {
+      for (const k of ["bonus_type", "state", "direct_deposit_required", "limit", "days", "has_business"]) {
         if (a[k] !== undefined && a[k] !== "") parts.push(`${k}=${String(a[k]).slice(0, 40)}`);
       }
       if (typeof a.query === "string" && a.query) parts.push(`query=supplied(${a.query.length})`);
@@ -299,6 +307,69 @@ export function createMcpServer(): McpServer {
   );
 
   server.registerTool(
+    "optimize_bonus_stack",
+    {
+      title: "Build a personalized top-3 bonus stack",
+      description:
+        "Use when a user asks how to maximize signup bonuses given their state, available cash, monthly card spend, direct-deposit access, or business eligibility. Returns a free conflict-checked top-3 stack (for up to 10 offers + full yield matrix, call POST /api/x402/optimize).",
+      inputSchema: {
+        state: z
+          .string()
+          .refine(isUsStateCode, "state must be a 2-letter US state code, e.g. TX")
+          .optional()
+          .describe("2-letter US state code."),
+        available_cash_usd: z
+          .number()
+          .nonnegative()
+          .default(10000)
+          .describe("Cash available for bank/savings/brokerage deposits (USD)."),
+        monthly_spend_usd: z
+          .number()
+          .nonnegative()
+          .default(2500)
+          .describe("Estimated monthly card spend (USD)."),
+        has_direct_deposit: z.boolean().default(true).describe("Whether the user can route a qualifying direct deposit."),
+        has_business: z.boolean().default(false).describe("Whether the user qualifies for business accounts/cards."),
+        include_credit_cards: z.boolean().default(true).describe("Include credit card welcome bonuses."),
+      },
+      outputSchema: optimizePreviewOutput,
+      annotations: READ_ONLY_OPEN,
+    },
+    timed("optimize_bonus_stack", async (args) => {
+      const plan = optimizeBonusStack({ ...args, max_offers: 3 });
+      return structured({
+        generated_at: plan.generated_at,
+        total_estimated_usd: plan.total_estimated_usd,
+        total_cash_allocated_usd: plan.total_cash_allocated_usd,
+        remaining_cash_usd: plan.remaining_cash_usd,
+        selected_count: plan.selected_count,
+        offers: plan.offers,
+        pro_api_url: `${publicBase()}/api/x402/optimize`,
+        methodology: plan.methodology,
+        disclaimer: plan.disclaimer,
+      });
+    }),
+  );
+
+  server.registerTool(
+    "get_agent_traffic",
+    {
+      title: "Get live public AI agent traffic meter",
+      description:
+        "Returns real-time, privacy-preserving counts of AI agents querying Benefits City over MCP, REST, llms.txt, and discovery manifests (broken down by agent family, surface, and top MCP tools).",
+      inputSchema: {
+        days: z.number().int().min(1).max(90).default(14).describe("Window in days for breakdown tables (1-90, default 14)."),
+      },
+      outputSchema: trafficOutput,
+      annotations: READ_ONLY_OPEN,
+    },
+    timed("get_agent_traffic", async ({ days }) => {
+      const data = publicTrafficMeter(days);
+      return structured(data as unknown as Record<string, unknown>);
+    }),
+  );
+
+  server.registerTool(
     "benefits_api_docs",
     {
       title: "Read this server's documentation",
@@ -346,8 +417,6 @@ export interface McpToolInfo {
 
 let toolsCache: McpToolInfo[] | null = null;
 
-/** The live tool list, read from the real server over an in-memory MCP client. server-card.json and
- *  the OpenAPI/docs are generated from this, so they cannot drift from what the server serves. */
 export async function describeMcpTools(): Promise<McpToolInfo[]> {
   if (toolsCache) return toolsCache;
   const [a, b] = InMemoryTransport.createLinkedPair();

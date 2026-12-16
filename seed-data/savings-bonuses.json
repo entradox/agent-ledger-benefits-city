@@ -73,5 +73,568 @@
       "verified_at": "2026-10-10"
     },
     "status": "expired"
+  },
+  {
+    "id": "barclays-tiered-savings-2027-200",
+    "bank_or_issuer": "Barclays Bank Delaware",
+    "product_name": "Barclays Tiered Savings",
+    "bonus_type": "savings",
+    "bonus_amount_usd": 200,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Barclays Tiered Savings account by 2027-01-31",
+      "Deposit at least $25,000 in new funds within 30 days and maintain $25,000+ for 120 consecutive days"
+    ],
+    "min_deposit_usd": 25000,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-01-31",
+    "states_available": "nationwide",
+    "application_url": "https://banking.us.barclays/tiered-savings.html",
+    "affiliate_url": null,
+    "source_url": "https://banking.us.barclays/tiered-savings.html",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 200,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://banking.us.barclays/tiered-savings.html"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": true,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "New Barclays Savings/CD customers only; no monthly fee"
+      ]
+    }
+  },
+  {
+    "id": "barclays-aarp-select-savings-400",
+    "bank_or_issuer": "Barclays Bank Delaware",
+    "product_name": "Select Savings from Barclays (AARP Digital Banking)",
+    "bonus_type": "savings",
+    "bonus_amount_usd": 400,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Select Savings from Barclays account with a valid AARP membership number by 2027-01-31",
+      "Fund with $40,000+ from external institutions within 30 days and maintain for 120 consecutive days"
+    ],
+    "min_deposit_usd": 40000,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-01-31",
+    "states_available": "nationwide",
+    "application_url": "https://banking.us.barclays/select-home/savings.html",
+    "affiliate_url": null,
+    "source_url": "https://banking.us.barclays/select-home/savings.html",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 400,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://banking.us.barclays/select-home/savings.html"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Active AARP membership required; 4.25% APY as of Dec 2026"
+      ]
+    }
+  },
+  {
+    "id": "raisin-savings-cd-stack-1000",
+    "bank_or_issuer": "Raisin",
+    "product_name": "Raisin High-Yield Savings, Money Market & CDs",
+    "bonus_type": "savings",
+    "bonus_amount_usd": 40,
+    "bonus_max_usd": 1000,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Register a new Raisin account using promo code STACK and initiate first deposit by 2026-12-31",
+      "Deposit $10k ($40), $25k ($100), $50k ($200), $100k ($425), or $200k+ ($900) within 14 days; optional +$10 to +$100 boost for allocating $1,000+ to a second product category",
+      "Maintain qualifying deposits continuously for 90 days"
+    ],
+    "min_deposit_usd": 10000,
+    "direct_deposit_required": false,
+    "expiry_date": "2026-12-31",
+    "states_available": "nationwide",
+    "application_url": "https://www.raisin.com/en-us/",
+    "affiliate_url": null,
+    "source_url": "https://www.raisin.com/en-us/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 40,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.raisin.com/en-us/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": true,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "New Raisin customers only; promo code STACK required at signup"
+      ]
+    }
+  },
+  {
+    "id": "chase-savings-standalone-200",
+    "bank_or_issuer": "Chase",
+    "product_name": "Chase Savings",
+    "bonus_type": "savings",
+    "bonus_amount_usd": 100,
+    "bonus_max_usd": 200,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Chase Savings account using the promotional offer code by 2027-04-14",
+      "Deposit $5,000-$9,999.99 ($100) or $10,000+ ($200) in new money within 30 days and maintain for 90 days"
+    ],
+    "min_deposit_usd": 5000,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-04-14",
+    "states_available": "nationwide",
+    "application_url": "https://www.chase.com/personal/offers/chase-savings-account-offer",
+    "affiliate_url": null,
+    "source_url": "https://www.chase.com/personal/offers/chase-savings-account-offer",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 100,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.chase.com/personal/offers/chase-savings-account-offer"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": 24,
+      "issuer_rules": [
+        "One Chase savings bonus every 24 months"
+      ]
+    }
+  },
+  {
+    "id": "td-bank-signature-savings-200",
+    "bank_or_issuer": "TD Bank",
+    "product_name": "TD Signature Savings",
+    "bonus_type": "savings",
+    "bonus_amount_usd": 200,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new TD Signature Savings account online by 2027-01-30",
+      "Deposit $10,000+ in new money within 20 days and maintain $10,000+ for 90 additional days"
+    ],
+    "min_deposit_usd": 10000,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-01-30",
+    "states_available": [
+      "CT",
+      "DC",
+      "DE",
+      "FL",
+      "MA",
+      "MD",
+      "ME",
+      "NC",
+      "NH",
+      "NJ",
+      "NY",
+      "PA",
+      "RI",
+      "SC",
+      "VA",
+      "VT"
+    ],
+    "application_url": "https://www.td.com/us/en/personal-banking/offers/savings-accounts/signature-200",
+    "affiliate_url": null,
+    "source_url": "https://www.td.com/us/en/personal-banking/offers/savings-accounts/signature-200",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 200,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.td.com/us/en/personal-banking/offers/savings-accounts/signature-200"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": true,
+      "cooldown_months": 12,
+      "issuer_rules": [
+        "Once per lifetime on TD personal savings bonuses"
+      ]
+    }
+  },
+  {
+    "id": "ameriprise-bank-savings-1750",
+    "bank_or_issuer": "Ameriprise Bank",
+    "product_name": "Ameriprise Bank Savings Account",
+    "bonus_type": "savings",
+    "bonus_amount_usd": 350,
+    "bonus_max_usd": 1750,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Ameriprise Bank Savings Account ($100 minimum opening deposit)",
+      "Deposit within 30 days: $25k ($350), $50k ($650), $100k ($1,000), or $200k+ ($1,750) and maintain for 90 days"
+    ],
+    "min_deposit_usd": 25000,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.ameriprise.com/products/ameriprise-bank/savings",
+    "affiliate_url": null,
+    "source_url": "https://www.ameriprise.com/products/ameriprise-bank/savings",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 350,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.ameriprise.com/products/ameriprise-bank/savings"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "No monthly maintenance fee; active from Dec 1, 2026"
+      ]
+    }
+  },
+  {
+    "id": "capital-one-360-performance-savings-1500",
+    "bank_or_issuer": "Capital One",
+    "product_name": "360 Performance Savings",
+    "bonus_type": "savings",
+    "bonus_amount_usd": 300,
+    "bonus_max_usd": 1500,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Capital One 360 Performance Savings account using promo code BONUS1500",
+      "Deposit external funds within 15 days: $20,000+ ($300), $50,000+ ($750), or $100,000+ ($1,500) and maintain for 90 days"
+    ],
+    "min_deposit_usd": 20000,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.capitalone.com/bank/savings-accounts/online-performance-savings-account/",
+    "affiliate_url": null,
+    "source_url": "https://www.cbsnews.com/moneywatch/banking/best-savings-account-bonuses/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 300,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.cbsnews.com/moneywatch/banking/best-savings-account-bonuses/",
+        "https://www.doctorofcredit.com/capital-one-300-1500-savings-bonus-requires-20000-100000-deposit/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Ineligible if held a Capital One 360 savings account on or after Jan 1, 2024"
+      ]
+    }
+  },
+  {
+    "id": "bmo-savings-builder-60",
+    "bank_or_issuer": "BMO Bank",
+    "product_name": "BMO Savings Builder",
+    "bonus_type": "savings",
+    "bonus_amount_usd": 60,
+    "bonus_max_usd": 60,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new BMO Savings Builder account ($25 minimum opening deposit)",
+      "Grow ledger balance by at least $200 each calendar month during the first 12 months ($5/month x 12 = $60)"
+    ],
+    "min_deposit_usd": 25,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.bmo.com/en-us/main/personal/bank-accounts/savings-accounts/savings-builder/",
+    "affiliate_url": null,
+    "source_url": "https://www.bmo.com/en-us/main/personal/bank-accounts/savings-accounts/savings-builder/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 60,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.bmo.com/en-us/main/personal/bank-accounts/savings-accounts/savings-builder/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": true,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "No monthly maintenance fee; one Savings Builder per customer"
+      ]
+    }
+  },
+  {
+    "id": "bask-bank-interest-savings-checking-300",
+    "bank_or_issuer": "Bask Bank",
+    "product_name": "Bask Interest Savings & Interest Checking",
+    "bonus_type": "savings",
+    "bonus_amount_usd": 50,
+    "bonus_max_usd": 300,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open both a new Bask Interest Savings and Bask Interest Checking account by 2026-12-31",
+      "Maintain $10,000+ Average Monthly Balance in Savings and $2,500+/mo automated deposits in Checking ($50/period up to 6 periods = $300)"
+    ],
+    "min_deposit_usd": 10000,
+    "direct_deposit_required": false,
+    "expiry_date": "2026-12-31",
+    "states_available": "nationwide",
+    "application_url": "https://baskbank.com/",
+    "affiliate_url": null,
+    "source_url": "https://baskbank.com/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 50,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://baskbank.com/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": 12,
+      "issuer_rules": [
+        "No monthly account fees; 12-month lookback"
+      ]
+    }
+  },
+  {
+    "id": "bank-of-hawaii-bonus-rate-savings-300",
+    "bank_or_issuer": "Bank of Hawaii",
+    "product_name": "Bonus Rate Savings / Regular Savings",
+    "bonus_type": "savings",
+    "bonus_amount_usd": 75,
+    "bonus_max_usd": 300,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Regular Savings or Bonus Rate Savings account ($100 min deposit)",
+      "Deposit $5,000 ($75), $10,000 ($150), or $20,000 ($300) in new money within 30 days and maintain days 31-90"
+    ],
+    "min_deposit_usd": 5000,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": [
+      "HI"
+    ],
+    "application_url": "https://www.boh.com/personal/bank-accounts/savings/bonus-rate",
+    "affiliate_url": null,
+    "source_url": "https://www.boh.com/personal/bank-accounts/savings/bonus-rate",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 75,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.boh.com/personal/bank-accounts/savings/bonus-rate"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Hawaii residents only"
+      ]
+    }
+  },
+  {
+    "id": "us-bank-smartly-savings-500",
+    "bank_or_issuer": "U.S. Bank",
+    "product_name": "U.S. Bank Smartly Savings (Targeted)",
+    "bonus_type": "savings",
+    "bonus_amount_usd": 100,
+    "bonus_max_usd": 500,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new U.S. Bank Smartly Savings account via targeted offer by 2026-12-30",
+      "Deposit new money by 2026-12-30: $10,000+ ($100), $25,000+ ($300), or $50,000+ ($500) and maintain through 2027-03-31"
+    ],
+    "min_deposit_usd": 10000,
+    "direct_deposit_required": false,
+    "expiry_date": "2026-12-30",
+    "states_available": "nationwide",
+    "application_url": "https://www.usbank.com/bank-accounts/savings-accounts/bank-smartly-savings.html",
+    "affiliate_url": null,
+    "source_url": "https://www.doctorofcredit.com/targeted-u-s-bank-smartly-savings-500-bonus/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 100,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.doctorofcredit.com/targeted-u-s-bank-smartly-savings-500-bonus/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Targeted to existing U.S. Bank checking/card customers"
+      ]
+    }
+  },
+  {
+    "id": "cape-cod-5-savings-250",
+    "bank_or_issuer": "Cape Cod 5",
+    "product_name": "Cape Cod 5 Savings Account",
+    "bonus_type": "savings",
+    "bonus_amount_usd": 250,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Cape Cod 5 savings account using promo code CC5PSTCD600 by 2026-12-31",
+      "Enroll in SaveUp within 60 days and maintain a $1,000 minimum daily balance for 60 days"
+    ],
+    "min_deposit_usd": 1000,
+    "direct_deposit_required": false,
+    "expiry_date": "2026-12-31",
+    "states_available": [
+      "MA"
+    ],
+    "application_url": "https://www.capecodfive.com/CC5PSTCD600",
+    "affiliate_url": null,
+    "source_url": "https://www.doctorofcredit.com/ma-only-cape-cod-5-up-to-250-checking-bonus/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 250,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.doctorofcredit.com/ma-only-cape-cod-5-up-to-250-checking-bonus/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Massachusetts service area only"
+      ]
+    }
   }
 ]

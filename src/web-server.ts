@@ -4,34 +4,31 @@
  *
  * Human site (server-rendered) + machine layer:
  *
- *   GET /                    landing (live stats from the real data)
- *   GET /bonuses             browse: ?type=&state=&min=&dd=&q=&sort=
- *   GET /bonuses/:id         bonus detail
- *   GET /agents              agent docs: MCP endpoint, tools, feeds, CLI
- *   GET /about               about + methodology
- *   GET /disclosure          FTC affiliate disclosure
- *   GET /contact             contact
- *   GET /healthz             health check for uptime monitors / Railway
- *   GET /llms.txt            dynamic agent manifest (host-aware)
- *   GET /api                 service descriptor
- *   GET /api/stats           live counts, total bonus value, expiring list
- *   GET /api/bonuses.json    full bonus feed
- *   GET /api/bonuses/:id     single bonus or typed 404
- *   GET /api/search          search (same filters as the MCP search_bonuses tool)
- *   GET /api/expiring        offers expiring within ?days=
- *   GET /api/compare         ?ids=a,b[,c,d] side-by-side
- *   POST|GET|DELETE /mcp     MCP over Streamable HTTP (stateless, no auth)
- *   GET /assets/*            static assets
- *
- * The whole app can live under a subpath (e.g. aiagentscity.com/benefits via
- * reverse proxy). Set BASE_PATH=/benefits and every internal link, asset path,
- * and form action follows automatically.
- *
- * Run:  npm run web        (PORT env, default 3000)
- * Env:  PORT, BASE_PATH ("" default), PUBLIC_URL (optional canonical URL),
- *       BONUS_DB_PATH (optional override of data/bonuses.json),
- *       TRUSTED_PROXY_HOPS (proxy count for client IP, default 1),
- *       RATE_LIMIT_PER_MIN (per-visitor cap, 0 = off — set with TRUSTED_PROXY_HOPS)
+ *   GET /                        landing (live stats + live agent traffic strip)
+ *   GET /bonuses                 browse: ?type=&state=&min=&dd=&q=&sort=
+ *   GET /bonuses/:id             bonus detail
+ *   GET /agents                  agent docs: MCP endpoint, tools, feeds, x402, CLI
+ *   GET /traffic                 public live AI agent traffic meter
+ *   GET /about                   about + methodology
+ *   GET /disclosure              FTC affiliate disclosure
+ *   GET /contact                 contact
+ *   GET /healthz                 health check for uptime monitors / Railway
+ *   GET /llms.txt                dynamic agent manifest (host-aware)
+ *   GET /llms-full.txt           full verified catalog in Markdown
+ *   GET /api                     service descriptor
+ *   GET /api/stats               live counts, total bonus value, expiring list
+ *   GET /api/traffic             live public AI agent traffic meter JSON
+ *   GET /api/bonuses.json        full bonus feed
+ *   GET /api/bonuses/:id         single bonus or typed 404
+ *   GET /api/search              search (same filters as the MCP search_bonuses tool)
+ *   GET /api/expiring            offers expiring within ?days=
+ *   GET /api/compare             ?ids=a,b[,c,d] side-by-side
+ *   GET /.well-known/x402.json   x402 v2 Base USDC Pro Agent API manifest
+ *   GET /api/x402/catalog        x402 ($0.10 USDC) enriched yield catalog
+ *   POST /api/x402/optimize      x402 ($0.10 USDC) autonomous bonus stack optimizer
+ *   GET /api/x402/delta          x402 ($0.05 USDC) freshness & changelog delta feed
+ *   POST|GET|DELETE /mcp         MCP over Streamable HTTP (stateless, no auth)
+ *   GET /assets/*                static assets
  */
 import { timingSafeEqual } from "node:crypto";
 import fs from "node:fs";
@@ -40,9 +37,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { getBonusById, listAll } from "./db.js";
+import { errorEnvelope } from "./contract.js";
 import { resolveApplyUrl, toPublic } from "./links.js";
 import { changelog, changelogAtom, changelogJson } from "./changelog.js";
-import { badgeSvg } from "./badge.js";
+import { badgeSvg, trafficBadgeSvg } from "./badge.js";
 import { checkRange } from "./checks.js";
 import { INDEXNOW_KEY } from "./indexnow.js";
 import { insights } from "./insights.js";
@@ -58,9 +56,11 @@ import {
   initMetrics,
   browseFilterSummary,
   isBot,
+  publicTrafficMeter,
   recordApplyClick,
   recordFeedHit,
   recordPageView,
+  runWithRequest,
 } from "./metrics.js";
 import { RateLimiter, configuredLimit } from "./rate-limit.js";
 import { internalDashboard } from "./internal-dashboard.js";
@@ -75,6 +75,7 @@ import {
   detailPage,
   disclosurePage,
   landingPage,
+  llmsFullText,
   llmsText,
   notFoundPage,
   okfIndexMd,
@@ -82,28 +83,50 @@ import {
   robotsText,
   sitemapText,
   termsPage,
+  trafficPage,
   type BrowseQuery,
   type SiteContext,
 } from "./site.js";
+import {
+  X402_ROUTES,
+  buildPaymentRequired,
+  catalogDelta,
+  enrichedCatalog,
+  optimizeBonusStack,
+  verifyX402Request,
+  x402Manifest,
+  type OptimizeInput,
+} from "./x402.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const PUBLIC = path.join(ROOT, "public");
 const PORT = Number(process.env.PORT ?? 3000);
-/** Mount point, e.g. "/benefits". Empty string = root. No trailing slash. */
 const BASE_PATH = (process.env.BASE_PATH ?? "").replace(/\/+$/, "");
+
+function discoveryLinkHeader(publicUrl: string): string {
+  const base = publicUrl.replace(/\/+$/, "");
+  return [
+    `<${base}/llms.txt>; rel="describedby"; type="text/plain"`,
+    `<${base}/.well-known/agent.json>; rel="service-desc"; type="application/json"`,
+    `<${base}/openapi.json>; rel="service-meta"; type="application/openapi+json"`,
+    `<${base}/mcp>; rel="mcp"`,
+  ].join(", ");
+}
 
 function send(
   res: http.ServerResponse,
   status: number,
   contentType: string,
   body: string | Buffer,
+  extraHeaders: Record<string, string> = {},
 ): void {
   res.writeHead(status, {
     "content-type": contentType,
     "access-control-allow-origin": "*",
     "x-api-version": API_VERSION,
     "cache-control": status === 200 ? "public, max-age=300" : "no-store",
+    ...extraHeaders,
   });
   res.end(body);
 }
@@ -126,9 +149,34 @@ function ctxFor(req: http.IncomingMessage): SiteContext {
   return { basePath: BASE_PATH, publicUrl: publicUrlFor(req) };
 }
 
-/* Per-visitor rate limit — null unless RATE_LIMIT_PER_MIN > 0. Enable together
- * with TRUSTED_PROXY_HOPS (RAILWAY_DEPLOY.md): keys come from clientIp(), so
- * with the wrong hop count all proxied visitors share one bucket. */
+function readJsonBody(req: http.IncomingMessage, maxBytes = 16_384): Promise<Record<string, unknown>> {
+  return new Promise((resolve, reject) => {
+    const chunks: Buffer[] = [];
+    let total = 0;
+    req.on("data", (c: Buffer) => {
+      total += c.length;
+      if (total > maxBytes) {
+        reject(new Error("body_too_large"));
+        req.destroy();
+        return;
+      }
+      chunks.push(c);
+    });
+    req.on("end", () => {
+      const raw = Buffer.concat(chunks).toString("utf8").trim();
+      if (!raw) return resolve({});
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) resolve(parsed as Record<string, unknown>);
+        else reject(new Error("invalid_json"));
+      } catch {
+        reject(new Error("invalid_json"));
+      }
+    });
+    req.on("error", reject);
+  });
+}
+
 const rateLimiter = configuredLimit() > 0 ? new RateLimiter(configuredLimit()) : null;
 
 const CONTENT_TYPES: Record<string, string> = {
@@ -142,7 +190,6 @@ const CONTENT_TYPES: Record<string, string> = {
 };
 
 function serveAsset(pathname: string, res: http.ServerResponse): boolean {
-  // Only serve files under public/assets (no directory traversal).
   const rel = pathname.slice("/assets/".length);
   if (!rel || rel.includes("..") || rel.includes("\\")) return false;
   const file = path.join(PUBLIC, "assets", rel);
@@ -151,24 +198,20 @@ function serveAsset(pathname: string, res: http.ServerResponse): boolean {
   return send(res, 200, ct, fs.readFileSync(file)), true;
 }
 
-/* Every HTML page hit goes through here. Humans land in the funnel via page_view
- * (which suppresses known bots, DNT, and UA-less requests internally). A bot/agent
- * fetch of an HTML page is recorded as a feed hit instead — machine reads of the
- * docs and SEO pages stay visible rather than being dropped by the bot filter. */
 function recordPageHit(req: http.IncomingMessage, name: string, query?: string): void {
   if (isBot(req)) recordFeedHit(req, `page:${name}`);
   else recordPageView(req, name, query);
 }
 
-/* ---- MCP over Streamable HTTP (stateless) ----
- * The SDK's stateless pattern: one fresh McpServer + transport per request.
- * Tool definitions come from createMcpServer() so the contract matches stdio. */
+/* ---- MCP over Streamable HTTP (stateless) ---- */
 async function handleMcp(req: http.IncomingMessage, res: http.ServerResponse): Promise<void> {
   const server = createMcpServer();
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
   try {
-    await server.connect(transport);
-    await transport.handleRequest(req, res);
+    await runWithRequest(req, async () => {
+      await server.connect(transport);
+      await transport.handleRequest(req, res);
+    });
   } catch (err) {
     console.error("Error handling MCP request:", err);
     if (!res.headersSent) {
@@ -191,7 +234,11 @@ async function handleMcp(req: http.IncomingMessage, res: http.ServerResponse): P
 
 const server = http.createServer((req, res) => {
   if (req.method === "OPTIONS") {
-    res.writeHead(204, { "access-control-allow-origin": "*" });
+    res.writeHead(204, {
+      "access-control-allow-origin": "*",
+      "access-control-allow-methods": "GET, POST, HEAD, OPTIONS",
+      "access-control-allow-headers": "content-type, payment-signature, x-payment, x-x402-bypass, mcp-session-id",
+    });
     res.end();
     return;
   }
@@ -200,7 +247,6 @@ const server = http.createServer((req, res) => {
       const url = new URL(req.url ?? "/", `http://localhost:${PORT}`);
       let pathname = url.pathname;
 
-      // Enforce the mount point: when BASE_PATH is set, only serve under it.
       if (BASE_PATH) {
         if (pathname === BASE_PATH) {
           res.writeHead(302, { location: `${BASE_PATH}/` });
@@ -213,7 +259,6 @@ const server = http.createServer((req, res) => {
         pathname = pathname.slice(BASE_PATH.length) || "/";
       }
 
-      // One canonical URL per page: /bonuses/ -> /bonuses (query preserved).
       if (pathname.length > 1 && pathname.endsWith("/") && (req.method === "GET" || req.method === "HEAD")) {
         res.writeHead(301, { location: `${BASE_PATH}${pathname.replace(/\/+$/, "") || "/"}${url.search}` });
         res.end();
@@ -221,8 +266,9 @@ const server = http.createServer((req, res) => {
       }
 
       const ctx = ctxFor(req);
+      const linkHdr = { link: discoveryLinkHeader(ctx.publicUrl) };
 
-      /* Health check — for Railway / uptime monitors. No data beyond counts. */
+      /* Health check */
       if (pathname === "/healthz")
         return send(
           res,
@@ -231,13 +277,13 @@ const server = http.createServer((req, res) => {
           JSON.stringify({
             status: "ok",
             service: "benefits-city",
+            version: SERVER_VERSION,
             offers: listAll().length,
             time: new Date().toISOString(),
           }),
         );
 
-      /* Per-visitor rate limit. /healthz stays exempt above so uptime monitors
-         and Railway health checks can never be throttled out. */
+      /* Per-visitor rate limit */
       if (rateLimiter) {
         const verdict = rateLimiter.check(clientIp(req) || "unknown");
         if (!verdict.allowed) {
@@ -254,9 +300,6 @@ const server = http.createServer((req, res) => {
 
       /* MCP — Streamable HTTP (stateless; POST only) */
       if (pathname === "/mcp") {
-        /* Raw request count to the endpoint — covers initialize/tools-list probes and
-           405s that never reach a tool call. Tool calls additionally appear as
-           mcp_tool_call events, so treat this feed as "all MCP HTTP requests". */
         recordFeedHit(req, "mcp");
         if (req.method === "POST") {
           await handleMcp(req, res);
@@ -267,11 +310,61 @@ const server = http.createServer((req, res) => {
         return;
       }
 
-      /* Apply-click choke point.
-       * Every human Apply button points here; we count the click, then 302 to the bank's
-       * official offer page. This is also the single future injection point for affiliate
-       * tags — one change here instead of 29 in the data.
-       * Handled before the GET/HEAD guard so HEAD works as well as GET. */
+      /* x402 Pro Agent API (USDC on Base) — handled before GET/HEAD guard so POST /api/x402/optimize works */
+      const x402Route = X402_ROUTES.find((r) => r.path === pathname);
+      if (x402Route) {
+        if (req.method !== x402Route.method) {
+          res.writeHead(405, { allow: x402Route.method, "x-api-version": API_VERSION });
+          res.end();
+          return;
+        }
+        recordFeedHit(req, `x402:${pathname.split("/").pop()}`);
+        const verdict = await verifyX402Request(req, ctx.publicUrl, x402Route);
+        if (!verdict.authorized) {
+          const { payload, header } = buildPaymentRequired(ctx.publicUrl, x402Route);
+          return send(res, 402, "application/json; charset=utf-8", JSON.stringify(payload, null, 2), {
+            "payment-required": header,
+            "cache-control": "no-store",
+          });
+        }
+        if (pathname === "/api/x402/catalog") {
+          return send(res, 200, "application/json; charset=utf-8", JSON.stringify(enrichedCatalog(), null, 2), {
+            "cache-control": "no-store",
+          });
+        }
+        if (pathname === "/api/x402/delta") {
+          const since = url.searchParams.get("since") ?? undefined;
+          if (since && !/^\d{4}-\d{2}-\d{2}$/.test(since)) {
+            return send(
+              res,
+              400,
+              "application/json; charset=utf-8",
+              JSON.stringify(errorEnvelope("invalid_param", "since must be YYYY-MM-DD", "since")),
+            );
+          }
+          return send(res, 200, "application/json; charset=utf-8", JSON.stringify(catalogDelta(since), null, 2), {
+            "cache-control": "no-store",
+          });
+        }
+        if (pathname === "/api/x402/optimize") {
+          let body: OptimizeInput;
+          try {
+            body = (await readJsonBody(req)) as OptimizeInput;
+          } catch {
+            return send(
+              res,
+              400,
+              "application/json; charset=utf-8",
+              JSON.stringify(errorEnvelope("invalid_param", "Request body must be valid JSON object")),
+            );
+          }
+          return send(res, 200, "application/json; charset=utf-8", JSON.stringify(optimizeBonusStack(body), null, 2), {
+            "cache-control": "no-store",
+          });
+        }
+      }
+
+      /* Apply-click choke point */
       const goMatch = pathname.match(/^\/go\/([A-Za-z0-9_-]+)$/);
       if (goMatch && (req.method === "GET" || req.method === "HEAD")) {
         const offer = getBonusById(goMatch[1]);
@@ -284,19 +377,13 @@ const server = http.createServer((req, res) => {
         } catch {
           return send(res, 404, "text/html; charset=utf-8", notFoundPage(ctx));
         }
-        // HEAD is a link checker / unfurler / prefetcher, not a person clicking Apply.
-        // A bot/agent following the tracked apply link out of the feed IS a
-        // conversion signal for the machine channel — record it as a feed hit.
         if (req.method === "GET") {
           if (isBot(req)) recordFeedHit(req, `go:${offer.id}`);
           else recordApplyClick(req, offer.id, destHost);
         }
-        // 302 so the hop is not cached; no-store so a repeat click still counts.
         res.writeHead(302, {
           location: dest,
           "cache-control": "no-store",
-          // Directives travel with the redirect so a crawler treats the destination the
-          // same way it would have treated the direct link.
           "x-robots-tag": "noindex",
           "x-api-version": API_VERSION,
         });
@@ -310,37 +397,41 @@ const server = http.createServer((req, res) => {
       /* Human pages */
       if (pathname === "/") {
         recordPageHit(req, "/");
-        return send(res, 200, "text/html; charset=utf-8", landingPage(ctx));
+        return send(res, 200, "text/html; charset=utf-8", landingPage(ctx), linkHdr);
       }
       if (pathname === "/agents") {
         recordPageHit(req, "/agents");
-        return send(res, 200, "text/html; charset=utf-8", agentsPage(ctx));
+        return send(res, 200, "text/html; charset=utf-8", agentsPage(ctx), linkHdr);
+      }
+      if (pathname === "/traffic") {
+        recordPageHit(req, "/traffic");
+        return send(res, 200, "text/html; charset=utf-8", trafficPage(ctx, publicTrafficMeter(14)), {
+          "cache-control": "public, max-age=30",
+          ...linkHdr,
+        });
       }
       if (pathname === "/about") {
         recordPageHit(req, "/about");
-        return send(res, 200, "text/html; charset=utf-8", aboutPage(ctx));
+        return send(res, 200, "text/html; charset=utf-8", aboutPage(ctx), linkHdr);
       }
       if (pathname === "/privacy") {
         recordPageHit(req, "/privacy");
-        return send(res, 200, "text/html; charset=utf-8", privacyPage(ctx));
+        return send(res, 200, "text/html; charset=utf-8", privacyPage(ctx), linkHdr);
       }
       if (pathname === "/terms") {
         recordPageHit(req, "/terms");
-        return send(res, 200, "text/html; charset=utf-8", termsPage(ctx));
+        return send(res, 200, "text/html; charset=utf-8", termsPage(ctx), linkHdr);
       }
       if (pathname === "/disclosure") {
         recordPageHit(req, "/disclosure");
-        return send(res, 200, "text/html; charset=utf-8", disclosurePage(ctx));
+        return send(res, 200, "text/html; charset=utf-8", disclosurePage(ctx), linkHdr);
       }
       if (pathname === "/contact") {
         recordPageHit(req, "/contact");
-        return send(res, 200, "text/html; charset=utf-8", contactPage(ctx));
+        return send(res, 200, "text/html; charset=utf-8", contactPage(ctx), linkHdr);
       }
 
-      /* Internal metrics dashboard — NOT public.
-       * Not linked from any page, not in sitemap.xml, not in llms.txt, and it carries
-       * noindex. Gated by METRICS_TOKEN. When the token is unset we 404 rather than 401,
-       * so an unconfigured deploy does not advertise that the route exists. */
+      /* Internal metrics dashboard */
       if (pathname === "/internal") {
         const token = process.env.METRICS_TOKEN;
         if (!token) return send(res, 404, "text/html; charset=utf-8", notFoundPage(ctx));
@@ -369,30 +460,28 @@ const server = http.createServer((req, res) => {
           q: url.searchParams.get("q") ?? "",
           sort: url.searchParams.get("sort") === "expiry" ? "expiry" : "value",
         };
-        // A filtered browse is recorded as filter_use (enumerated filters only; the free-text
-        // search box is recorded as present, never verbatim); a plain browse is a page_view.
         const filterStr = browseFilterSummary(url.searchParams);
         recordPageHit(req, "/bonuses", filterStr || undefined);
-        return send(res, 200, "text/html; charset=utf-8", browsePage(ctx, q));
+        return send(res, 200, "text/html; charset=utf-8", browsePage(ctx, q), linkHdr);
       }
       const detailMatch = pathname.match(/^\/bonuses\/([A-Za-z0-9_-]+)$/);
       if (detailMatch) {
         const html = detailPage(ctx, detailMatch[1]);
         if (!html) return send(res, 404, "text/html; charset=utf-8", notFoundPage(ctx));
-        // The path carries the offer id, which is what the funnel's detail stage counts.
         recordPageHit(req, `/bonuses/${detailMatch[1]}`);
-        return send(res, 200, "text/html; charset=utf-8", html);
+        return send(res, 200, "text/html; charset=utf-8", html, linkHdr);
       }
 
-      /* Agent manifest */
+      /* Agent manifests & LLM files */
       if (pathname === "/llms.txt") {
         recordFeedHit(req, "llms.txt");
-        return send(res, 200, "text/plain; charset=utf-8", llmsText(ctx));
+        return send(res, 200, "text/plain; charset=utf-8", llmsText(ctx), linkHdr);
+      }
+      if (pathname === "/llms-full.txt") {
+        recordFeedHit(req, "llms-full.txt");
+        return send(res, 200, "text/plain; charset=utf-8", llmsFullText(ctx), linkHdr);
       }
 
-      /* Crawler surfaces. Both are built from PUBLIC_URL rather than the request host so
-         the Railway origin cannot advertise itself as the canonical host for content that
-         is also served under /benefits. */
       if (pathname === "/robots.txt") {
         recordFeedHit(req, "robots.txt");
         return send(res, 200, "text/plain; charset=utf-8", robotsText(ctx));
@@ -403,7 +492,6 @@ const server = http.createServer((req, res) => {
         return send(res, 200, "application/xml; charset=utf-8", sitemapText(ctx));
       }
 
-      /* Agent discovery: MCP registry manifest (also at the well-known path) and credential doc. */
       if (pathname === "/server.json" || pathname === "/.well-known/mcp.json") {
         recordFeedHit(req, pathname.slice(1));
         return send(res, 200, "application/json; charset=utf-8", JSON.stringify(serverJson(ctx.publicUrl), null, 2));
@@ -416,7 +504,6 @@ const server = http.createServer((req, res) => {
         recordFeedHit(req, "pricing.md");
         return send(res, 200, "text/markdown; charset=utf-8", pricingMd(ctx.publicUrl));
       }
-      /* OKF agent-readable index — a map to the machine surfaces, not a page clone. */
       if (pathname === "/okf" || pathname === "/okf/" || pathname === "/okf/index.md") {
         recordFeedHit(req, pathname.slice(1));
         return send(res, 200, "text/markdown; charset=utf-8", okfIndexMd(ctx));
@@ -427,14 +514,15 @@ const server = http.createServer((req, res) => {
       }
       if (pathname === "/docs") {
         recordPageHit(req, "/docs");
-        return send(res, 200, "text/html; charset=utf-8", agentsPage(ctx));
+        return send(res, 200, "text/html; charset=utf-8", agentsPage(ctx), linkHdr);
       }
-      /* Programmatic SEO pages — each returns null (real 404) unless it has real offers. */
+
+      /* Programmatic SEO pages */
       {
         const seoHtml = (html: string | null) => {
           if (html) recordPageHit(req, pathname);
           return html
-            ? send(res, 200, "text/html; charset=utf-8", html)
+            ? send(res, 200, "text/html; charset=utf-8", html, linkHdr)
             : send(res, 404, "text/html; charset=utf-8", notFoundPage(ctx));
         };
         if (pathname === "/banks") return seoHtml(banksIndexPage(ctx));
@@ -448,7 +536,7 @@ const server = http.createServer((req, res) => {
       }
       if (pathname === "/changelog") {
         recordPageHit(req, "/changelog");
-        return send(res, 200, "text/html; charset=utf-8", changelogPage(ctx, changelog()));
+        return send(res, 200, "text/html; charset=utf-8", changelogPage(ctx, changelog()), linkHdr);
       }
       if (pathname === "/changelog.json") {
         recordFeedHit(req, "changelog.json");
@@ -458,13 +546,15 @@ const server = http.createServer((req, res) => {
         recordFeedHit(req, "feed.xml");
         return send(res, 200, "application/atom+xml; charset=utf-8", changelogAtom(ctx.publicUrl, changelog()));
       }
-      if (pathname === "/.well-known/ai-plugin-manifest.json") {
+      if (pathname === "/.well-known/ai-plugin-manifest.json" || pathname === "/.well-known/ai-plugin.json") {
         recordFeedHit(req, pathname.slice(1));
         return send(res, 200, "application/json; charset=utf-8", JSON.stringify(aiPluginManifest(ctx.publicUrl), null, 2));
       }
+      if (pathname === "/.well-known/x402.json") {
+        recordFeedHit(req, ".well-known/x402.json");
+        return send(res, 200, "application/json; charset=utf-8", JSON.stringify(x402Manifest(ctx.publicUrl), null, 2));
+      }
       if (pathname === `/${INDEXNOW_KEY}.txt`) {
-        /* Verification probes from search engines — the key value itself is served
-           publicly anyway, but record a fixed label rather than the key. */
         recordFeedHit(req, "indexnow-key");
         return send(res, 200, "text/plain; charset=utf-8", INDEXNOW_KEY);
       }
@@ -479,15 +569,53 @@ const server = http.createServer((req, res) => {
         });
         return res.end(badgeSvg(all.length, checkRange(all).newest));
       }
+      if (pathname === "/traffic-badge.svg") {
+        recordFeedHit(req, "traffic-badge.svg");
+        const meter = publicTrafficMeter(14);
+        res.writeHead(200, {
+          "content-type": "image/svg+xml; charset=utf-8",
+          "access-control-allow-origin": "*",
+          "cache-control": "public, max-age=60",
+          "x-api-version": API_VERSION,
+        });
+        return res.end(trafficBadgeSvg(meter.agent_hits_24h, meter.mcp_calls_24h, meter.metrics_active));
+      }
       if (pathname === "/api/insights") {
         recordFeedHit(req, "api/insights");
         return send(res, 200, "application/json; charset=utf-8", JSON.stringify(insights(listAll(), ctx.publicUrl), null, 2));
+      }
+      if (pathname === "/api/traffic") {
+        const rawDays = url.searchParams.get("days");
+        let days = 14;
+        if (rawDays !== null && rawDays !== "") {
+          if (!/^\d+$/.test(rawDays)) {
+            return send(
+              res,
+              400,
+              "application/json; charset=utf-8",
+              JSON.stringify(errorEnvelope("invalid_param", "days must be an integer between 1 and 90", "days")),
+            );
+          }
+          days = Number(rawDays);
+          if (days < 1 || days > 90) {
+            return send(
+              res,
+              400,
+              "application/json; charset=utf-8",
+              JSON.stringify(errorEnvelope("invalid_param", "days must be between 1 and 90", "days")),
+            );
+          }
+        }
+        recordFeedHit(req, "api/traffic");
+        return send(res, 200, "application/json; charset=utf-8", JSON.stringify(publicTrafficMeter(days), null, 2), {
+          "cache-control": "public, max-age=30",
+        });
       }
       if (pathname === "/openapi.json") {
         recordFeedHit(req, "openapi.json");
         return send(res, 200, "application/json; charset=utf-8", JSON.stringify(openapiJson(ctx.publicUrl), null, 2));
       }
-      if (pathname === "/.well-known/agent.json") {
+      if (pathname === "/.well-known/agent.json" || pathname === "/.well-known/agent-card.json") {
         recordFeedHit(req, pathname.slice(1));
         return send(res, 200, "application/json; charset=utf-8", JSON.stringify(agentJson(ctx.publicUrl), null, 2));
       }
@@ -496,14 +624,7 @@ const server = http.createServer((req, res) => {
         return send(res, 200, "application/json; charset=utf-8", JSON.stringify(serverCard(ctx.publicUrl, await describeMcpTools()), null, 2));
       }
 
-      /* OpenAI plugin domain verification.
-       * The submission portal issues a token and requires it served verbatim (and ONLY it — no JSON,
-       * no list) at /.well-known/openai-apps-challenge on the MCP host or a parent origin.
-       * We deliberately serve nothing until the operator sets the env var: a placeholder here would
-       * be a false claim of verified ownership. */
       if (pathname === "/.well-known/openai-apps-challenge") {
-        /* Record the probe even when unconfigured — a 404 here is still the signal
-           that OpenAI's verifier came looking. */
         recordFeedHit(req, pathname.slice(1));
         const token = (process.env.OPENAI_APPS_CHALLENGE_TOKEN ?? "").trim();
         if (!token) return send(res, 404, "text/plain; charset=utf-8", "not configured\n");
@@ -522,30 +643,44 @@ const server = http.createServer((req, res) => {
               name: "benefits-city",
               version: SERVER_VERSION,
               description:
-                "US bank account opening bonuses and credit card signup bonuses — human site + agent-native feed. An AI Agent City project.",
+                "US bank account, savings, brokerage and credit card signup bonuses — human site + agent-native feed + live AI agent traffic meter. An AI Agent City project.",
               site: {
                 landing: bp(ctx, "/"),
                 browse: bp(ctx, "/bonuses"),
                 bonus_detail: bp(ctx, "/bonuses/:id"),
                 agent_docs: bp(ctx, "/agents"),
+                live_traffic: bp(ctx, "/traffic"),
               },
               endpoints: {
                 llms_txt: bp(ctx, "/llms.txt"),
+                llms_full_txt: bp(ctx, "/llms-full.txt"),
                 service_descriptor: bp(ctx, "/api"),
                 server_json: bp(ctx, "/server.json"),
                 auth_md: bp(ctx, "/auth.md"),
+                pricing_md: bp(ctx, "/pricing.md"),
                 stats: bp(ctx, "/api/stats"),
+                traffic: bp(ctx, "/api/traffic"),
                 bonuses_feed: bp(ctx, "/api/bonuses.json"),
                 bonus_by_id: bp(ctx, "/api/bonuses/:id"),
                 search: bp(ctx, "/api/search"),
                 expiring: bp(ctx, "/api/expiring"),
                 compare: bp(ctx, "/api/compare"),
+                x402_manifest: bp(ctx, "/.well-known/x402.json"),
               },
               mcp: {
                 transports: ["streamable-http", "stdio"],
                 http_endpoint: `${ctx.publicUrl}/mcp`,
                 stdio_command: "node dist/mcp-server.js (after npm run build)",
-                tools: ["search_bonuses", "get_bonus", "expiring_soon", "compare_bonuses", "benefits_api_docs", "benefits_examples"],
+                tools: [
+                  "search_bonuses",
+                  "get_bonus",
+                  "expiring_soon",
+                  "compare_bonuses",
+                  "optimize_bonus_stack",
+                  "get_agent_traffic",
+                  "benefits_api_docs",
+                  "benefits_examples",
+                ],
               },
               cli: "npm run cli -- <search|get|expiring|compare> [flags]  (JSON on stdout)",
             },
@@ -562,7 +697,6 @@ const server = http.createServer((req, res) => {
         recordFeedHit(req, "api/bonuses.json");
         return send(res, 200, "application/json; charset=utf-8", JSON.stringify(listAll().map(toPublic), null, 2));
       }
-      /* REST parity with the MCP tools — same data, same public shaping, typed errors. */
       const restRoutes: Record<string, (sp: URLSearchParams) => RestResult> = {
         "/api/search": restSearch,
         "/api/expiring": restExpiring,
@@ -576,8 +710,6 @@ const server = http.createServer((req, res) => {
       const apiMatch = pathname.match(/^\/api\/bonuses\/([A-Za-z0-9_-]+)$/);
       if (apiMatch) {
         const r = restById(apiMatch[1]);
-        /* Per-offer fetches name the offer — the strongest single signal of which
-           offers agents actually surface to their users. */
         if (r.status === 200) recordFeedHit(req, `api/bonus:${apiMatch[1]}`);
         return send(res, r.status, "application/json; charset=utf-8", JSON.stringify(r.body, null, 2));
       }
@@ -599,7 +731,6 @@ const server = http.createServer((req, res) => {
 
 initMetrics();
 
-/* Flush queued events on shutdown so a deploy does not silently drop the tail. */
 for (const sig of ["SIGINT", "SIGTERM"] as const) {
   process.on(sig, () => {
     closeMetrics();
@@ -609,8 +740,10 @@ for (const sig of ["SIGINT", "SIGTERM"] as const) {
 
 server.listen(PORT, () => {
   console.log(`benefits-city listening on http://localhost:${PORT}${BASE_PATH || ""}`);
-  console.log(`  site:  http://localhost:${PORT}${BASE_PATH || ""}/`);
-  console.log(`  mcp:   http://localhost:${PORT}${BASE_PATH || ""}/mcp`);
-  console.log(`  feed:  http://localhost:${PORT}${BASE_PATH || ""}/api/bonuses.json`);
-  console.log(`  llms:  http://localhost:${PORT}${BASE_PATH || ""}/llms.txt`);
+  console.log(`  site:    http://localhost:${PORT}${BASE_PATH || ""}/`);
+  console.log(`  traffic: http://localhost:${PORT}${BASE_PATH || ""}/traffic`);
+  console.log(`  mcp:     http://localhost:${PORT}${BASE_PATH || ""}/mcp`);
+  console.log(`  feed:    http://localhost:${PORT}${BASE_PATH || ""}/api/bonuses.json`);
+  console.log(`  llms:    http://localhost:${PORT}${BASE_PATH || ""}/llms.txt`);
+  console.log(`  x402:    http://localhost:${PORT}${BASE_PATH || ""}/.well-known/x402.json`);
 });

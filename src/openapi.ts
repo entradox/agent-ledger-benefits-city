@@ -23,7 +23,7 @@ export function openapiJson(publicUrl: string): object {
       title: "Benefits City API",
       version: SERVER_VERSION,
       description:
-        "Read-only, no-auth API for US bank-account, savings, credit-card and brokerage signup bonuses. Same data and ordering as the MCP tools (value descending, never influenced by commission). Errors use {error:{type,message,code?,param?}}.",
+        "Read-only, no-auth API for US bank-account, savings, credit-card and brokerage signup bonuses, plus live public AI agent traffic telemetry. Same data and ordering as the MCP tools (value descending, never influenced by commission). Optional x402 Pro Agent endpoints are documented at /.well-known/x402.json. Errors use {error:{type,message,code?,param?}}.",
       contact: { email: "bonuses@aiagentscity.com" },
     },
     servers: [{ url: publicUrl }],
@@ -113,6 +113,19 @@ export function openapiJson(publicUrl: string): object {
           operationId: "getStats",
           summary: "Live counts and totals",
           responses: { "200": { description: "Stats", content: json({ type: "object", additionalProperties: true }) } },
+        },
+      },
+      "/api/traffic": {
+        get: {
+          operationId: "getAgentTraffic",
+          summary: "Live public AI agent traffic meter (24h/7d/all-time hits, agent families, surfaces, top MCP tools)",
+          parameters: [
+            { name: "days", in: "query", schema: { type: "integer", minimum: 1, maximum: 90, default: 14 } },
+          ],
+          responses: {
+            "200": { description: "Public traffic meter JSON", content: json({ type: "object", additionalProperties: true }) },
+            "400": errorResponse("invalid_param — days must be 1..90"),
+          },
         },
       },
       "/go/{id}": {

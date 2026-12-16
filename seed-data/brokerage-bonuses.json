@@ -42,5 +42,999 @@
       ],
       "verified_at": "2026-10-11"
     }
+  },
+  {
+    "id": "etrade-brokerage-offer26",
+    "bank_or_issuer": "E*TRADE from Morgan Stanley",
+    "product_name": "Self-Directed Brokerage Account (Promo Code OFFER26)",
+    "bonus_type": "brokerage",
+    "bonus_amount_usd": 50,
+    "bonus_max_usd": 10000,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new E*TRADE self-directed brokerage account by 2027-02-28 using promo code OFFER26",
+      "Fund with external cash or securities within 60 days: $1k ($50), $5k ($150), $20k ($300), $100k ($600), $200k ($1,000), $500k ($1,500), $1M ($3,000), $1.5M ($5,000), $2M ($6,000), $5M+ ($10,000)",
+      "Maintain qualifying assets for 12 months after the 60-day funding window"
+    ],
+    "min_deposit_usd": 1000,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-02-28",
+    "states_available": "nationwide",
+    "application_url": "https://us.etrade.com/promo/brokerage",
+    "affiliate_url": null,
+    "source_url": "https://us.etrade.com/promo/brokerage",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 50,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://us.etrade.com/promo/brokerage",
+        "https://www.stockbrokers.com/guides/best-brokerage-account-bonuses"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Lifetime max of 3 new account offers per client across E*TRADE"
+      ]
+    }
+  },
+  {
+    "id": "etrade-retirement-retire26",
+    "bank_or_issuer": "E*TRADE from Morgan Stanley",
+    "product_name": "Retirement / IRA Account (Promo Code RETIRE26)",
+    "bonus_type": "brokerage",
+    "bonus_amount_usd": 50,
+    "bonus_max_usd": 10000,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new eligible E*TRADE IRA or Individual 401(k) by 2027-02-28 using promo code RETIRE26",
+      "Fund within 60 days ($1,000 for $50 up to $5M+ for $10,000) and maintain qualifying assets for 12 months"
+    ],
+    "min_deposit_usd": 1000,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-02-28",
+    "states_available": "nationwide",
+    "application_url": "https://us.etrade.com/promo/retirement",
+    "affiliate_url": null,
+    "source_url": "https://us.etrade.com/promo/retirement",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 50,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://us.etrade.com/promo/retirement"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Cannot stack with OFFER26"
+      ]
+    }
+  },
+  {
+    "id": "jp-morgan-self-directed-investing-1000",
+    "bank_or_issuer": "J.P. Morgan Wealth Management (Chase)",
+    "product_name": "J.P. Morgan Self-Directed Investing (Brokerage or IRA)",
+    "bonus_type": "brokerage",
+    "bonus_amount_usd": 50,
+    "bonus_max_usd": 1000,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new J.P. Morgan Self-Directed Investing account by 2027-01-21",
+      "Fund with external new money within 45 days: $5k ($50), $25k ($150), $100k ($325), or $250k+ ($1,000) and maintain through day 90"
+    ],
+    "min_deposit_usd": 5000,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-01-21",
+    "states_available": "nationwide",
+    "application_url": "https://www.chase.com/personal/investments/online-investing/offers",
+    "affiliate_url": null,
+    "source_url": "https://www.chase.com/personal/investments/online-investing/offers",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 50,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.chase.com/personal/investments/online-investing/offers"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": 12,
+      "issuer_rules": [
+        "Limit one bonus per customer per year; funds from Chase accounts excluded"
+      ]
+    }
+  },
+  {
+    "id": "merrill-edge-self-directed-600",
+    "bank_or_issuer": "Merrill Edge (Bank of America)",
+    "product_name": "Merrill Edge Self-Directed CMA or IRA",
+    "bonus_type": "brokerage",
+    "bonus_amount_usd": 100,
+    "bonus_max_usd": 600,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Merrill CMA or IRA with offer code and fund external net new assets within 45 days: $20k ($100), $50k ($150), $100k ($250), or $200k+ ($600)",
+      "Maintain qualifying net new assets for 90 days"
+    ],
+    "min_deposit_usd": 20000,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.merrilledge.com/offers/600",
+    "affiliate_url": null,
+    "source_url": "https://www.merrilledge.com/offers/600",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 100,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.merrilledge.com/offers/600"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Limited to one CMA and one IRA bonus per accountholder"
+      ]
+    }
+  },
+  {
+    "id": "schwab-starter-kit-50",
+    "bank_or_issuer": "Charles Schwab",
+    "product_name": "Schwab Starter Kit (Schwab One Individual Brokerage)",
+    "bonus_type": "brokerage",
+    "bonus_amount_usd": 50,
+    "bonus_max_usd": 50,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Schwab One individual taxable brokerage account via Starter Kit page",
+      "Deposit $50+ in new external funds within 30 days to receive $50 in top-5 S&P 500 stock slices"
+    ],
+    "min_deposit_usd": 50,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.schwab.com/investing-starter-kit",
+    "affiliate_url": null,
+    "source_url": "https://www.schwab.com/investing-starter-kit",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 50,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.schwab.com/investing-starter-kit"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": true,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "New Schwab retail clients only"
+      ]
+    }
+  },
+  {
+    "id": "robinhood-ira-match-3pct",
+    "bank_or_issuer": "Robinhood",
+    "product_name": "Robinhood Retirement Self-Directed IRA (1%-3% Contribution Match & 1% Transfer Match)",
+    "bonus_type": "brokerage",
+    "bonus_amount_usd": 225,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a self-directed Robinhood Traditional or Roth IRA",
+      "Earn 1% match on annual IRA contributions without Gold ($75 on $7,500) or 3% with Robinhood Gold ($225 on $7,500), plus uncapped 1% match on IRA transfers/rollovers",
+      "Keep matched funds in Robinhood IRA for 5 years"
+    ],
+    "min_deposit_usd": 1,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://robinhood.com/us/en/about/retirement/",
+    "affiliate_url": null,
+    "source_url": "https://robinhood.com/us/en/support/articles/ira-match-faq/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 225,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://robinhood.com/us/en/about/retirement/",
+        "https://robinhood.com/us/en/support/articles/ira-match-faq/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "3% match requires Robinhood Gold ($5/mo or $50/yr) held for 1 year"
+      ]
+    }
+  },
+  {
+    "id": "webull-acats-transfer-match-2pct",
+    "bank_or_issuer": "Webull",
+    "product_name": "Webull 2% ACATS Brokerage Transfer Match (Up to $5,000)",
+    "bonus_type": "brokerage",
+    "bonus_amount_usd": 40,
+    "bonus_max_usd": 5000,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Enroll on Webull's 2% Transfer Match page and transfer $2,000+ via ACATS by 2026-12-31",
+      "Earn 2% cash match on up to $250,000 ($40 to $5,000), paid in 36 monthly installments"
+    ],
+    "min_deposit_usd": 2000,
+    "direct_deposit_required": false,
+    "expiry_date": "2026-12-31",
+    "states_available": "nationwide",
+    "application_url": "https://www.webull.com/offers-promotions/match_promotion",
+    "affiliate_url": null,
+    "source_url": "https://www.webull.com/offers-promotions/match_promotion",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 40,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.webull.com/offers-promotions/match_promotion"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Individual cash and margin accounts only"
+      ]
+    }
+  },
+  {
+    "id": "webull-premium-ira-match-35pct",
+    "bank_or_issuer": "Webull",
+    "product_name": "Webull IRA 3.5% Contribution Match & 1% IRA Transfer Match",
+    "bonus_type": "brokerage",
+    "bonus_amount_usd": 262.5,
+    "bonus_max_usd": 2500,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a self-directed Webull IRA with Webull Premium ($40/yr) for 3.5% contribution match ($262.50 on $7,500) + 1% IRA transfer match up to $2,500",
+      "Maintain Webull Premium for 1 year and matched IRA funds for 5 years"
+    ],
+    "min_deposit_usd": 1,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.webull.com/help/faq/11063-Benefits-with-Premium",
+    "affiliate_url": null,
+    "source_url": "https://www.webull.com/help/faq/11063-Benefits-with-Premium",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 262.5,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.webull.com/help/faq/11063-Benefits-with-Premium"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Self-directed IRAs only"
+      ]
+    }
+  },
+  {
+    "id": "moomoo-welcome-nvda-stock-1000",
+    "bank_or_issuer": "Moomoo Financial Inc.",
+    "product_name": "Moomoo Welcome Cash Deposit Bonus (Up to $1,000 in NVDA Stock)",
+    "bonus_type": "brokerage",
+    "bonus_amount_usd": 30,
+    "bonus_max_usd": 1000,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open and fund a Moomoo US brokerage account via ACH/wire settling by 2026-12-31",
+      "Tiered NVDA stock rewards: $500+ ($30), $2,000+ ($100), $10,000+ ($200), $50,000+ ($400), $100,000+ ($1,000) with 60-180 day holds"
+    ],
+    "min_deposit_usd": 500,
+    "direct_deposit_required": false,
+    "expiry_date": "2026-12-31",
+    "states_available": "nationwide",
+    "application_url": "https://www.moomoo.com/us/activity/welcome",
+    "affiliate_url": null,
+    "source_url": "https://www.moomoo.com/us/support/topic4_410.",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 30,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.moomoo.com/us/activity/welcome"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": true,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "New Moomoo US depositors only"
+      ]
+    }
+  },
+  {
+    "id": "moomoo-acats-transfer-match-3pct",
+    "bank_or_issuer": "Moomoo Financial Inc.",
+    "product_name": "Moomoo 3% ACATS / FOP Transfer-In Cash Coupon Match (Up to $600)",
+    "bonus_type": "brokerage",
+    "bonus_amount_usd": 300,
+    "bonus_max_usd": 600,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Complete first eligible ACATS/FOP securities transfer into Moomoo settling by 2026-12-31",
+      "Earn 3% Cash Coupon match on up to $20,000 ($300 on $10,000; $600 max) paid in 4 quarterly installments"
+    ],
+    "min_deposit_usd": 1,
+    "direct_deposit_required": false,
+    "expiry_date": "2026-12-31",
+    "states_available": "nationwide",
+    "application_url": "https://www.moomoo.com/us/support/topic4_603",
+    "affiliate_url": null,
+    "source_url": "https://www.moomoo.com/us/support/topic4_603",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 300,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.moomoo.com/us/support/topic4_603"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": true,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Taxable brokerage accounts only"
+      ]
+    }
+  },
+  {
+    "id": "public-acats-ira-transfer-match-1pct",
+    "bank_or_issuer": "Public.com",
+    "product_name": "Public 1% Uncapped ACATS Transfer & IRA Match",
+    "bonus_type": "brokerage",
+    "bonus_amount_usd": 100,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Transfer an eligible brokerage, IRA, business account, or 401(k) rollover via ACATS ($100 min) for uncapped 1% cash match ($100 per $10k)",
+      "Paid in equal monthly installments over 60 months; up to $100 transfer fee reimbursement on $5,000+"
+    ],
+    "min_deposit_usd": 100,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://public.com/transfer-account",
+    "affiliate_url": null,
+    "source_url": "https://public.com/disclosures/matchprogram",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 100,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://public.com/transfer-account",
+        "https://public.com/disclosures/matchprogram"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Available to new and existing Public customers"
+      ]
+    }
+  },
+  {
+    "id": "interactive-brokers-referral-1000",
+    "bank_or_issuer": "Interactive Brokers",
+    "product_name": "IBKR Refer a Friend Welcome Stock Bonus (Up to $1,000 IBKR Stock)",
+    "bonus_type": "brokerage",
+    "bonus_amount_usd": 33,
+    "bonus_max_usd": 1000,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new taxable Interactive Brokers account via referral link",
+      "Earn $1 in IBKR stock per $300 deposited in year 1 up to $1,000 ($300,000 deposit); maintain balance 1 year"
+    ],
+    "min_deposit_usd": 300,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.interactivebrokers.com/en/trading/referral-member-to-member.php",
+    "affiliate_url": null,
+    "source_url": "https://www.interactivebrokers.com/en/trading/referral-member-to-member.php",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 33,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.interactivebrokers.com/en/trading/referral-member-to-member.php"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": true,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Taxable accounts only; must use member referral link"
+      ]
+    }
+  },
+  {
+    "id": "sofi-invest-ira-match-1pct",
+    "bank_or_issuer": "SoFi Invest",
+    "product_name": "SoFi Invest 1% IRA Deposit Match",
+    "bonus_type": "brokerage",
+    "bonus_amount_usd": 75,
+    "bonus_max_usd": 86,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Make eligible annual IRA contributions via ACH or SoFi Bank transfer up to the 2026 IRS limit ($75 under 50; $86 age 50+)",
+      "Keep deposited funds in SoFi IRA for 5 years"
+    ],
+    "min_deposit_usd": 1,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://support.sofi.com/hc/en-us/articles/38104453270285-Invest-1-IRA-Deposit-Match",
+    "affiliate_url": null,
+    "source_url": "https://support.sofi.com/hc/en-us/articles/38104453270285-Invest-1-IRA-Deposit-Match",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 75,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://support.sofi.com/hc/en-us/articles/38104453270285-Invest-1-IRA-Deposit-Match"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Traditional and Roth IRAs only"
+      ]
+    }
+  },
+  {
+    "id": "sofi-plus-invest-taxable-match-1pct",
+    "bank_or_issuer": "SoFi Invest",
+    "product_name": "SoFi Plus Unlimited 1% Taxable Invest Deposit Match",
+    "bonus_type": "brokerage",
+    "bonus_amount_usd": 100,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": 120,
+    "requirements": [
+      "Subscribe to SoFi Plus ($10/mo) and make eligible ACH/SoFi Bank cash deposits into taxable SoFi Invest for unlimited 1% match",
+      "Maintain each deposit for 5 years"
+    ],
+    "min_deposit_usd": 1,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.sofi.com/sofiplus/invest/",
+    "affiliate_url": null,
+    "source_url": "https://www.sofi.com/sofiplus/invest/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 100,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.sofi.com/sofiplus/invest/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Requires active SoFi Plus membership"
+      ]
+    }
+  },
+  {
+    "id": "tradestation-tiered-cash-5000",
+    "bank_or_issuer": "TradeStation",
+    "product_name": "TradeStation Equities or Futures Tiered Cash Bonus (Up to $5,000)",
+    "bonus_type": "brokerage",
+    "bonus_amount_usd": 50,
+    "bonus_max_usd": 5000,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new TradeStation equities or futures account with promo code BGTRAGOA",
+      "Fund within 45 days: $500 ($50), $25k ($250), $100k ($400), $200k ($800), $1M ($3,000), $2M ($5,000) and hold 270 days"
+    ],
+    "min_deposit_usd": 500,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.tradestation.com/promo/bigtrends/",
+    "affiliate_url": null,
+    "source_url": "https://www.tradestation.com/promo/bigtrends/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 50,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.tradestation.com/promo/bigtrends/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": true,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "New TradeStation clients; IRAs excluded"
+      ]
+    }
+  },
+  {
+    "id": "tradeup-acats-transfer-match-2000",
+    "bank_or_issuer": "TradeUP (Marsco Investment Corp.)",
+    "product_name": "TradeUP 2%-3% ACATS Transfer Cashback Match (Up to $2,000)",
+    "bonus_type": "brokerage",
+    "bonus_amount_usd": 200,
+    "bonus_max_usd": 2000,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a TradeUP account and initiate first ACATS transfer by 2026-12-31",
+      "Earn 2% cashback up to $1,000 (plus 1% extra up to $1,000 on $100k+ held 1 year) + up to $300 ACATS fee rebate"
+    ],
+    "min_deposit_usd": 1,
+    "direct_deposit_required": false,
+    "expiry_date": "2026-12-31",
+    "states_available": "nationwide",
+    "application_url": "https://www.tradeup.com/agreement/USA-Marsco-TransferPromotion",
+    "affiliate_url": null,
+    "source_url": "https://www.tradeup.com/agreement/USA-Marsco-TransferPromotion",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 200,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.tradeup.com/agreement/USA-Marsco-TransferPromotion"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": true,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "First ACATS transfer only"
+      ]
+    }
+  },
+  {
+    "id": "clear-street-brokerage-match-3pct",
+    "bank_or_issuer": "Clear Street",
+    "product_name": "Clear Street 3% Brokerage Deposit & ACATS Match (Up to $10,000)",
+    "bonus_type": "brokerage",
+    "bonus_amount_usd": 150,
+    "bonus_max_usd": 10000,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Clear Street individual brokerage account with first deposit settling by 2026-12-31",
+      "Fund $5,000+ within 14 days for 3% cash match ($150 up to $10,000 max at $333,334); 5-year retention applies"
+    ],
+    "min_deposit_usd": 5000,
+    "direct_deposit_required": false,
+    "expiry_date": "2026-12-31",
+    "states_available": "nationwide",
+    "application_url": "https://www.clearstreet.com/3-percent-match",
+    "affiliate_url": null,
+    "source_url": "https://www.clearstreet.com/3-percent-match",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 150,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.clearstreet.com/3-percent-match"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": true,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Individual cash/margin accounts only; IRAs excluded"
+      ]
+    }
+  },
+  {
+    "id": "firstrade-referral-cash-1000",
+    "bank_or_issuer": "Firstrade",
+    "product_name": "Firstrade Refer-a-Friend Tiered Cash Bonus (Up to $1,000)",
+    "bonus_type": "brokerage",
+    "bonus_amount_usd": 100,
+    "bonus_max_usd": 1000,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Firstrade taxable brokerage account via referral link and fund within 30 days: $10k ($100), $30k ($400), $100k ($700), or $500k+ ($1,000)",
+      "Maintain balance for 1 full year"
+    ],
+    "min_deposit_usd": 10000,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.firstrade.com/accounts/referral",
+    "affiliate_url": null,
+    "source_url": "https://www.firstrade.com/accounts/referral",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 100,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.firstrade.com/accounts/referral"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": true,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Taxable accounts only"
+      ]
+    }
+  },
+  {
+    "id": "tastytrade-referral-100",
+    "bank_or_issuer": "tastytrade",
+    "product_name": "tastytrade Refer-a-Friend Cash Bonus",
+    "bonus_type": "brokerage",
+    "bonus_amount_usd": 100,
+    "bonus_max_usd": 100,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new tastytrade brokerage account via referral link and deposit $1,000+ within 60 days for $100 cash credit"
+    ],
+    "min_deposit_usd": 1000,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://tastytrade.com/promotions/",
+    "affiliate_url": null,
+    "source_url": "https://tastytrade.com/promotions/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 100,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://tastytrade.com/promotions/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": true,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "New tastytrade customers via referral link"
+      ]
+    }
+  },
+  {
+    "id": "wells-fargo-premier-wellstrade-2000",
+    "bank_or_issuer": "Wells Fargo / WellsTrade",
+    "product_name": "Wells Fargo Premier Relationship Bonus (Linked WellsTrade / Advisors Eligible)",
+    "bonus_type": "brokerage",
+    "bonus_amount_usd": 2000,
+    "bonus_max_usd": 2000,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open or upgrade to Wells Fargo Premier Checking in-branch with offer code by 2027-01-13",
+      "Bring $250,000+ in new assets into linked WellsTrade / Wells Fargo Advisors accounts by day 45 and maintain through day 90"
+    ],
+    "min_deposit_usd": 250000,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-01-13",
+    "states_available": "nationwide",
+    "application_url": "https://accountoffers.wellsfargo.com/premierbonus/",
+    "affiliate_url": null,
+    "source_url": "https://accountoffers.wellsfargo.com/premierbonus/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 2000,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://accountoffers.wellsfargo.com/premierbonus/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Must open or upgrade in-branch with offer code"
+      ]
+    }
+  },
+  {
+    "id": "ally-invest-cash-bonus-300",
+    "bank_or_issuer": "Ally Invest",
+    "product_name": "Ally Invest Self-Directed or Robo Portfolio Cash Bonus (Up to $300)",
+    "bonus_type": "brokerage",
+    "bonus_amount_usd": 100,
+    "bonus_max_usd": 300,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new Ally Invest account by 2026-12-31 via invite link",
+      "Transfer external cash/securities within 30 days: $5,000 ($100), $15,000 ($200), or $30,000 ($300) and maintain 180 days"
+    ],
+    "min_deposit_usd": 5000,
+    "direct_deposit_required": false,
+    "expiry_date": "2026-12-31",
+    "states_available": "nationwide",
+    "application_url": "https://www.ally.com/go/invest/300-bonus-offer/",
+    "affiliate_url": null,
+    "source_url": "https://www.ally.com/go/invest/300-bonus-offer/",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 100,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.ally.com/go/invest/300-bonus-offer/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Targeted to existing Ally Bank/Auto customers"
+      ]
+    }
+  },
+  {
+    "id": "cit-bank-self-directed-investing-750",
+    "bank_or_issuer": "CIT Bank (First Citizens Wealth)",
+    "product_name": "CIT Bank Self-Directed Investing Account (SDIA) Bonus (Up to $750)",
+    "bonus_type": "brokerage",
+    "bonus_amount_usd": 25,
+    "bonus_max_usd": 750,
+    "bonus_points": null,
+    "annual_fee_usd": null,
+    "requirements": [
+      "Open a new SDIA as an existing CIT Bank customer and fund: $1k ($25), $5k ($50), $10k ($100), $50k ($200), $100k ($350), or $250k+ ($750)",
+      "Maintain initial deposit for 60 days"
+    ],
+    "min_deposit_usd": 1000,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.cit.com/cit-bank/invest/self-directed-investing",
+    "affiliate_url": null,
+    "source_url": "https://www.cit.com/cit-bank/invest/self-directed-investing",
+    "last_verified_date": "2026-12-14",
+    "offer_history": [
+      {
+        "amount_usd": 25,
+        "valid_from": "2026-12-14",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-14",
+      "sources": [
+        "https://www.cit.com/cit-bank/invest/self-directed-investing"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": true,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Existing CIT Bank savings or eChecking customers only"
+      ]
+    }
   }
 ]

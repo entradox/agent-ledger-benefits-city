@@ -9,7 +9,8 @@ import { expiringSoon, getBonusById, listAll, searchBonuses } from "./db.js";
 import type { ChangelogEntry } from "./changelog.js";
 import { BONUS_TYPES, isUsStateCode } from "./contract.js";
 import { seoPaths } from "./seo.js";
-import { affiliateActive, disclosureShort, isSponsored, resolveApplyUrl } from "./links.js";
+import { affiliateActive, disclosureShort, getSponsor, isSponsored, resolveApplyUrl } from "./links.js";
+import { publicTrafficMeter, type PublicTrafficMeter } from "./metrics.js";
 import { daysUntil, formatBonus, formatDate, formatUsd, getStats } from "./stats.js";
 import type { Bonus, BonusType } from "./types.js";
 
@@ -195,6 +196,19 @@ export function offerSections(ctx: SiteContext, offers: Bonus[]): string {
     .join("\n");
 }
 
+function sponsorBannerHtml(ctx: SiteContext): string {
+  const sp = getSponsor();
+  if (!sp) return "";
+  return `<div class="wrap"><aside class="sponsor-banner" aria-label="Sponsored partner">
+    <div>
+      <span class="badge badge-sponsored">Sponsored Partner</span>
+      <strong style="margin-left:8px">${esc(sp.name)}</strong>
+      <p>${esc(sp.tagline)} <a href="${bp(ctx, "/disclosure")}">Disclosure</a></p>
+    </div>
+    <a class="btn btn-ghost" href="${esc(sp.url)}" rel="sponsored nofollow noopener" target="_blank">${esc(sp.cta)}</a>
+  </aside></div>`;
+}
+
 /* ---------------- shell ---------------- */
 
 function nav(ctx: SiteContext): string {
@@ -203,6 +217,7 @@ function nav(ctx: SiteContext): string {
     <nav class="nav-links">
       <a href="${bp(ctx, "/bonuses")}">Browse bonuses</a>
       <a href="${bp(ctx, "/agents")}">For agents</a>
+      <a href="${bp(ctx, "/traffic")}">Live traffic</a>
       <a href="${bp(ctx, "/about")}">About</a>
     </nav>
     <a class="btn nav-cta" href="${bp(ctx, "/bonuses")}">Find a bonus</a>
@@ -237,12 +252,15 @@ function footer(ctx: SiteContext): string {
         <li><a href="${bp(ctx, "/bonuses?type=credit_card")}">Credit card bonuses</a></li>
         <li><a href="${bp(ctx, "/bonuses?type=brokerage")}">Brokerage bonuses</a></li>
         <li><a href="${bp(ctx, "/agents")}">For agents</a></li>
+        <li><a href="${bp(ctx, "/traffic")}">Live agent traffic</a></li>
         ${seoFooterLinks(ctx)}
       </ul></div>
       <div><h4>Machine access</h4><ul>
         <li><a href="${bp(ctx, "/api/bonuses.json")}">JSON feed</a></li>
-        <li><a href="${bp(ctx, "/api/stats")}">Stats API</a></li>
+        <li><a href="${bp(ctx, "/api/traffic")}">Agent traffic API</a></li>
         <li><a href="${bp(ctx, "/llms.txt")}">llms.txt</a></li>
+        <li><a href="${bp(ctx, "/llms-full.txt")}">llms-full.txt</a></li>
+        <li><a href="${bp(ctx, "/.well-known/x402.json")}">x402 Pro API</a></li>
         <li><a href="${bp(ctx, "/api")}">API descriptor</a></li>
       </ul></div>
       <div><h4>Trust</h4><ul>
@@ -309,6 +327,8 @@ ${footer(ctx)}
 
 export function landingPage(ctx: SiteContext): string {
   const stats = getStats();
+  const meter = publicTrafficMeter(14);
+  const topFamily = meter.by_agent_family[0]?.family ?? "MCP & AI Crawlers";
   const expiring = expiringSoon(30).slice(0, 5);
   // Full served set, grouped by category (Business first). Sorted by bonus desc so the
   // strongest offer leads each section.
@@ -323,18 +343,31 @@ export function landingPage(ctx: SiteContext): string {
   <section class="hero"><div class="wrap">
     <div class="eyebrow">AI Agent City · Benefits</div>
     <h1>US signup bonuses. <span class="hl">Checked at the source.</span></h1>
-    <p class="lede">${stats.total_offers} verified bank account, credit card and brokerage signup bonuses — browsable by humans, queryable by AI agents over MCP. Every offer carries its source and last-verified date. No invented deals, ever.</p>
+    <p class="lede">${stats.total_offers} verified bank account, savings, credit card and brokerage signup bonuses — browsable by humans, queryable by AI agents over MCP. Every offer carries its source and last-verified date. No invented deals, ever.</p>
     <div class="hero-ctas">
       <a class="btn" href="${bp(ctx, "/bonuses")}">Browse bonuses</a>
       <a class="btn btn-dark-outline" href="${bp(ctx, "/agents")}">Connect an agent →</a>
     </div>
     <div class="stat-row">
-      <div class="stat"><div class="v">${stats.total_offers}</div><div class="k">live offers tracked</div><div class="n">${stats.bank_account_offers} bank · ${stats.credit_card_offers} cards · ${stats.brokerage_offers} brokerage</div></div>
+      <div class="stat"><div class="v">${stats.total_offers}</div><div class="k">live offers tracked</div><div class="n">${stats.bank_account_offers} bank · ${stats.savings_offers} savings · ${stats.credit_card_offers} cards · ${stats.brokerage_offers} brokerage</div></div>
       <div class="stat"><div class="v mint">${formatUsd(stats.total_bonus_usd)}</div><div class="k">combined headline value of listed offers</div><div class="n">card points at est. USD value</div></div>
       <div class="stat"><div class="v">${stats.expiring_within_30d.length}</div><div class="k">expiring within 30 days</div><div class="n">act before the deadline</div></div>
       <div class="stat"><div class="v">${esc(stats.last_verified ?? "—")}</div><div class="k">last verification sweep</div><div class="n">most recent source check</div></div>
     </div>
   </div></section>
+
+  <section class="traffic-strip" aria-label="Live AI Agent Traffic Meter"><div class="wrap traffic-strip-inner">
+    <span class="traffic-live-label"><span class="pulse-dot" aria-hidden="true"></span>Live AI Agent Traffic</span>
+    <div class="traffic-kpis">
+      <span><strong>${meter.agent_hits_24h.toLocaleString("en-US")}</strong> agent hits (24h)</span>
+      <span><strong>${meter.mcp_calls_24h.toLocaleString("en-US")}</strong> MCP calls (24h)</span>
+      <span><strong>${meter.agent_hits_all_time.toLocaleString("en-US")}</strong> all-time agent hits</span>
+      <span>Top: <strong>${esc(topFamily)}</strong></span>
+    </div>
+    <a class="traffic-link" href="${bp(ctx, "/traffic")}">Full live traffic meter →</a>
+  </div></section>
+
+  ${sponsorBannerHtml(ctx)}
 
   <section class="section"><div class="wrap">
     <h2>Built for humans. Native for agents.</h2>
@@ -440,7 +473,118 @@ export function landingPage(ctx: SiteContext): string {
     },
   ];
 
-  return shell(ctx, "US Bank & Credit Card Signup Bonuses, Verified", "Every verified US bank account opening bonus and credit card signup bonus — browsable by humans, queryable by AI agents over MCP.", body, "/", schema.map(ldScript).join(""));
+  return shell(ctx, "US Bank & Credit Card Signup Bonuses, Verified", "Every verified US bank account, savings, brokerage and credit card signup bonus — browsable by humans, queryable by AI agents over MCP.", body, "/", schema.map(ldScript).join(""));
+}
+
+/* ---------------- live public traffic meter (/traffic) ---------------- */
+
+export function trafficPage(ctx: SiteContext, meter: PublicTrafficMeter): string {
+  const maxFamily = Math.max(1, ...meter.by_agent_family.map((r) => r.hits));
+  const maxSurface = Math.max(1, ...meter.by_surface.map((r) => r.hits));
+  const maxDay = Math.max(1, ...meter.daily.map((d) => d.agents));
+
+  const familyRows = meter.by_agent_family.length
+    ? meter.by_agent_family
+        .map(
+          (r) => `<div class="meter-row">
+            <span class="meter-name">${esc(r.family)}</span>
+            <div class="meter-track"><div class="meter-fill" style="width:${Math.max(3, Math.round((r.hits / maxFamily) * 100))}%"></div></div>
+            <span class="meter-val">${r.hits.toLocaleString("en-US")} (${r.share_pct}%)</span>
+          </div>`,
+        )
+        .join("")
+    : `<p style="color:var(--muted);font-size:14px">No agent hits recorded in this window yet.</p>`;
+
+  const surfaceRows = meter.by_surface.length
+    ? meter.by_surface
+        .map(
+          (r) => `<div class="meter-row">
+            <span class="meter-name">${esc(r.surface)}</span>
+            <div class="meter-track"><div class="meter-fill mint" style="width:${Math.max(3, Math.round((r.hits / maxSurface) * 100))}%"></div></div>
+            <span class="meter-val">${r.hits.toLocaleString("en-US")}</span>
+          </div>`,
+        )
+        .join("")
+    : `<p style="color:var(--muted);font-size:14px">No surface hits recorded in this window yet.</p>`;
+
+  const toolRows = meter.top_tools.length
+    ? `<div class="tbl-wrap"><table class="offers">
+        <thead><tr><th>MCP tool</th><th>Calls (${meter.window_days}d)</th><th>Avg latency</th></tr></thead>
+        <tbody>${meter.top_tools
+          .map(
+            (t) => `<tr><td class="mono">${esc(t.tool)}</td><td class="amt">${t.calls.toLocaleString("en-US")}</td><td class="mono">${t.avg_latency_ms} ms</td></tr>`,
+          )
+          .join("")}</tbody>
+      </table></div>`
+    : `<p style="color:var(--muted);font-size:14px">No MCP tool calls recorded in this window yet.</p>`;
+
+  const dailyBars = meter.daily.length
+    ? `<div class="bar-chart" role="img" aria-label="Daily AI agent hits over the last ${meter.window_days} days">${meter.daily
+        .map((d) => {
+          const h = Math.max(4, Math.round((d.agents / maxDay) * 108));
+          return `<div class="bar-col" title="${esc(d.day)}: ${d.agents} agent hits, ${d.humans} human views">
+            <div class="bar-stick" style="height:${h}px"></div>
+            <span class="bar-day">${esc(d.day.slice(5))}</span>
+          </div>`;
+        })
+        .join("")}</div>`
+    : `<p style="color:var(--muted);font-size:14px">Daily history will populate as requests arrive.</p>`;
+
+  const statusNote = meter.metrics_active
+    ? `Live telemetry active · updated ${esc(meter.generated_at.slice(0, 19).replace("T", " "))} UTC`
+    : `Telemetry store is currently off in this environment (set METRICS_ENABLED=1 to persist live counts).`;
+
+  const body = `
+  <section class="agent-hero"><div class="wrap">
+    <div class="eyebrow">Public Telemetry · Live Meter</div>
+    <h1>AI Agent Traffic Meter</h1>
+    <p>Real-time, privacy-preserving counts of AI agents, MCP clients, and LLM crawlers querying ${SITE_NAME}. No raw IPs, no user-agent strings stored, daily rotating hashes only.</p>
+    <div class="stat-row" style="margin-top:28px">
+      <div class="stat"><div class="v mint">${meter.agent_hits_24h.toLocaleString("en-US")}</div><div class="k">AI agent hits (24h)</div><div class="n">${meter.unique_agent_sessions_24h.toLocaleString("en-US")} unique agent sessions</div></div>
+      <div class="stat"><div class="v">${meter.mcp_calls_24h.toLocaleString("en-US")}</div><div class="k">MCP tool calls (24h)</div><div class="n">${meter.mcp_calls_all_time.toLocaleString("en-US")} all-time MCP calls</div></div>
+      <div class="stat"><div class="v">${meter.agent_hits_7d.toLocaleString("en-US")}</div><div class="k">AI agent hits (7d)</div><div class="n">${meter.agent_hits_all_time.toLocaleString("en-US")} all-time agent hits</div></div>
+      <div class="stat"><div class="v">${meter.agent_outbound_clicks_24h.toLocaleString("en-US")}</div><div class="k">agent apply redirects (24h)</div><div class="n">${meter.human_visitors_24h.toLocaleString("en-US")} human visitors (24h)</div></div>
+    </div>
+    <p class="mono" style="font-size:12px;margin-top:16px;opacity:0.8">${statusNote}</p>
+  </div></section>
+
+  <section class="section"><div class="wrap">
+    <div class="split">
+      <div class="panel">
+        <h3>By AI Agent Family (${meter.window_days}d)</h3>
+        <p>Coarse classification at request time — raw headers are discarded immediately.</p>
+        <div class="meter-list">${familyRows}</div>
+      </div>
+      <div class="panel">
+        <h3>By Machine Surface (${meter.window_days}d)</h3>
+        <p>How agents discover and consume the bonus database.</p>
+        <div class="meter-list">${surfaceRows}</div>
+      </div>
+    </div>
+
+    <div class="split" style="margin-top:22px">
+      <div class="panel">
+        <h3>Daily Agent Volume (${meter.window_days}d)</h3>
+        <p>Combined MCP tool calls, JSON feed reads, llms.txt &amp; discovery probes.</p>
+        ${dailyBars}
+      </div>
+      <div class="panel">
+        <h3>Top MCP Tools (${meter.window_days}d)</h3>
+        <p>Live tool demand and average server-side latency.</p>
+        ${toolRows}
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:22px">
+      <h3>Query or embed this traffic meter</h3>
+      <p>JSON API: <a href="${bp(ctx, "/api/traffic")}"><code>${esc(ctx.publicUrl)}/api/traffic</code></a> · MCP tool: <code>get_agent_traffic</code> · Live SVG badge:</p>
+      <p style="margin:12px 0"><img src="${bp(ctx, "/traffic-badge.svg")}" alt="AI Agent Traffic live badge" height="22"></p>
+      <pre class="code">${esc(`<a href="${ctx.publicUrl}/traffic"><img src="${ctx.publicUrl}/traffic-badge.svg" alt="Benefits City AI Agent Traffic" height="22"></a>`)}</pre>
+      <p style="margin-top:14px">Want to reach AI agents and high-intent depositors? See our <a href="${bp(ctx, "/agents#monetization")}">x402 Pro Agent API &amp; Weekly Sponsor placement</a> or <a href="${bp(ctx, "/contact")}">contact us</a>.</p>
+    </div>
+  </div></section>`;
+
+  return shell(ctx, "Live AI Agent Traffic Meter", `Live, privacy-preserving traffic meter showing AI agents, MCP clients, and LLM crawlers querying ${SITE_NAME}.`, body, "/traffic");
 }
 
 /* ---------------- browse ---------------- */
@@ -624,7 +768,7 @@ export function agentsPage(ctx: SiteContext): string {
   <section class="agent-hero"><div class="wrap">
     <div class="eyebrow">For agents</div>
     <h1>Query the bonus feed like a database.</h1>
-    <p>${SITE_NAME} is MCP-native. Connect over Streamable HTTP — no API key, no signup — and call six tools against the same verified dataset humans browse above.</p>
+    <p>${SITE_NAME} is MCP-native. Connect over Streamable HTTP — no API key, no signup — and call eight tools against the same verified dataset humans browse above.</p>
   </div></section>
   <section class="section"><div class="wrap prose" style="max-width:860px">
     <h2 id="connect">Connect</h2>
@@ -698,9 +842,28 @@ export function agentsPage(ctx: SiteContext): string {
       <p>Self-serve documentation: tools, record fields, ordering guarantees (value descending, never commission), error format.</p>
     </div>
     <div class="tool-doc">
+      <h3>optimize_bonus_stack</h3>
+      <p>Conflict-checked top-3 bonus stack given state, available cash, monthly spend, direct-deposit and business eligibility (free preview; full 10-offer plan via x402).</p>
+      <dl class="kv"><dt>state?, available_cash_usd?, monthly_spend_usd?, has_direct_deposit?, has_business?</dt><dd>all optional</dd></dl>
+    </div>
+    <div class="tool-doc">
+      <h3>get_agent_traffic</h3>
+      <p>Live public AI agent traffic meter: 24h/7d/all-time hits, agent families, surfaces, and top MCP tools.</p>
+      <dl class="kv"><dt>days?</dt><dd>1–90, default 14</dd></dl>
+    </div>
+    <div class="tool-doc">
       <h3>benefits_examples</h3>
       <p>Runnable example calls (title, tool, arguments) to copy.</p>
     </div>
+
+    <h2 id="monetization">Pro Agent API (x402 USDC on Base) &amp; Sponsorships</h2>
+    <p>Core browsing, MCP tools, and standard REST feeds are always free. For autonomous agents that need computed yield analytics or full multi-offer optimization without creating an account, ${SITE_NAME} supports <strong>x402 v2 pay-per-call micropayments (USDC on Base)</strong> — see <a href="${bp(ctx, "/.well-known/x402.json")}"><code>/.well-known/x402.json</code></a> and <a href="${bp(ctx, "/pricing.md")}"><code>/pricing.md</code></a>.</p>
+    <div class="x402-grid">
+      <div class="x402-card"><div class="x402-price">$0.10 USDC</div><div class="mono" style="font-size:12.5px">GET /api/x402/catalog</div><p style="font-size:13.5px;margin:0">Full enriched catalog with return-on-deposit %, net first-year value, and capital-efficiency ratings.</p></div>
+      <div class="x402-card"><div class="x402-price">$0.10 USDC</div><div class="mono" style="font-size:12.5px">POST /api/x402/optimize</div><p style="font-size:13.5px;margin:0">Full conflict-checked, capital- and spend-allocated bonus stack (up to 10 offers) maximizing USD return.</p></div>
+      <div class="x402-card"><div class="x402-price">$0.05 USDC</div><div class="mono" style="font-size:12.5px">GET /api/x402/delta</div><p style="font-size:13.5px;margin:0">Structured freshness &amp; change delta feed (<code>?since=YYYY-MM-DD</code>) for agent caches.</p></div>
+    </div>
+    <p><strong>Weekly Sponsor placement:</strong> Reach verified AI agent traffic (<a href="${bp(ctx, "/traffic")}">live meter</a>) with one clearly labeled <code>Sponsored Partner</code> slot — strictly separated from organic offer rankings. See <a href="${bp(ctx, "/contact")}">contact page</a> for inquiries.</p>
 
     <h2 id="feeds">JSON feeds</h2>
     ${code("Endpoints", esc(`GET ${ctx.publicUrl}/api/bonuses.json   # full feed
@@ -919,9 +1082,39 @@ export function notFoundPage(ctx: SiteContext): string {
  */
 export function robotsText(ctx: SiteContext): string {
   const base = ctx.publicUrl.replace(/\/+$/, "");
+  const aiAgents = [
+    "GPTBot",
+    "OAI-SearchBot",
+    "ChatGPT-User",
+    "ClaudeBot",
+    "Claude-Web",
+    "Claude-User",
+    "anthropic-ai",
+    "PerplexityBot",
+    "Perplexity-User",
+    "Google-Extended",
+    "Googlebot",
+    "Applebot-Extended",
+    "Meta-ExternalAgent",
+    "cohere-ai",
+    "YouBot",
+    "DuckAssistBot",
+    "CCBot",
+  ];
+  const agentRules = aiAgents.map((ua) => `User-agent: ${ua}\nAllow: /`).join("\n\n");
   return `# ${SITE_NAME} — an AI Agent City project
+# AI agents, MCP clients, and search crawlers are explicitly welcome.
+# Machine entrypoints:
+#   llms.txt:      ${base}/llms.txt
+#   llms-full.txt: ${base}/llms-full.txt
+#   MCP:           ${base}/mcp
+#   OpenAPI:       ${base}/openapi.json
+#   x402:          ${base}/.well-known/x402.json
+
 User-agent: *
 Allow: /
+
+${agentRules}
 
 Sitemap: ${base}/sitemap.xml
 `;
@@ -931,7 +1124,7 @@ Sitemap: ${base}/sitemap.xml
 
 export function sitemapText(ctx: SiteContext): string {
   const base = ctx.publicUrl.replace(/\/+$/, "");
-  const urls = ["/", "/bonuses", "/agents", "/changelog", "/about", "/disclosure", "/privacy", "/terms", "/contact", "/pricing.md"]
+  const urls = ["/", "/bonuses", "/agents", "/traffic", "/changelog", "/about", "/disclosure", "/privacy", "/terms", "/contact", "/pricing.md", "/llms.txt", "/llms-full.txt"]
     .map((p) => `  <url><loc>${base}${p}</loc></url>`);
   for (const p of seoPaths()) urls.push(`  <url><loc>${base}${p}</loc></url>`);
   for (const b of listAll()) {
@@ -951,7 +1144,7 @@ export function llmsText(ctx: SiteContext): string {
   return `# ${SITE_NAME} — an AI Agent City project
 
 US bank account, savings, credit card and brokerage signup bonuses, each checked against a named source (issuer page or tracker consensus).
-${stats.total_offers} live offers (${stats.bank_account_offers} bank accounts, ${stats.credit_card_offers} credit cards, ${stats.brokerage_offers} brokerage).
+${stats.total_offers} live offers (${stats.bank_account_offers} bank accounts, ${stats.savings_offers} savings, ${stats.credit_card_offers} credit cards, ${stats.brokerage_offers} brokerage).
 Total bonus value available: ${formatUsd(stats.total_bonus_usd)}. Last verification sweep: ${stats.last_verified ?? "unknown"}.
 Every record carries source_url and last_verified_date. Card point values are estimated USD.
 
@@ -960,16 +1153,21 @@ Every record carries source_url and last_verified_date. Card point values are es
 - MCP (Streamable HTTP): POST ${ctx.publicUrl}/mcp
   Tools: search_bonuses (filters: bonus_type, state, min_bonus_amount_usd,
   direct_deposit_required, query, limit), get_bonus (id), expiring_soon (days),
-  compare_bonuses (ids[2..4]), benefits_api_docs, benefits_examples
+  compare_bonuses (ids[2..4]), optimize_bonus_stack, get_agent_traffic,
+  benefits_api_docs, benefits_examples
 - MCP (local stdio): node dist/mcp-server.js  (see repo README)
+- Full LLM catalog (Markdown): ${ctx.publicUrl}/llms-full.txt
 - JSON feed: ${ctx.publicUrl}/api/bonuses.json
 - One offer: ${ctx.publicUrl}/api/bonuses/:id
 - Live stats: ${ctx.publicUrl}/api/stats
+- Live AI agent traffic meter: ${ctx.publicUrl}/api/traffic  (human page: /traffic, SVG: /traffic-badge.svg)
 - Service descriptor: ${ctx.publicUrl}/api
 - MCP registry manifest: ${ctx.publicUrl}/server.json
 - OpenAPI: ${ctx.publicUrl}/openapi.json
-- Agent manifest: ${ctx.publicUrl}/.well-known/agent.json
+- Agent manifest (A2A): ${ctx.publicUrl}/.well-known/agent.json  (alias: /.well-known/agent-card.json)
 - MCP server card: ${ctx.publicUrl}/.well-known/mcp/server-card.json
+- Pro Agent API (x402 USDC on Base): ${ctx.publicUrl}/.well-known/x402.json
+  Endpoints: GET /api/x402/catalog ($0.10), POST /api/x402/optimize ($0.10), GET /api/x402/delta ($0.05)
 - Skill (markdown): ${ctx.publicUrl}/skill.md
 - Changelog: ${ctx.publicUrl}/changelog  (JSON: /changelog.json, Atom: /feed.xml)
 - Citable statistics: ${ctx.publicUrl}/api/insights
@@ -978,7 +1176,7 @@ Every record carries source_url and last_verified_date. Card point values are es
 - Pages: ${ctx.publicUrl}/banks , /states , /best/bank-account , /best/credit-card , /best/savings , /best/brokerage , /expiring-soon
 - REST: ${ctx.publicUrl}/api/search , /api/expiring , /api/compare?ids=a,b
 - Credentials (none required): ${ctx.publicUrl}/auth.md
-- Pricing (free): ${ctx.publicUrl}/pricing.md
+- Pricing: ${ctx.publicUrl}/pricing.md
 - OKF index: ${ctx.publicUrl}/okf/index.md
 
 ## Human site
@@ -986,6 +1184,7 @@ Every record carries source_url and last_verified_date. Card point values are es
 - Landing: ${ctx.publicUrl}/
 - Browse + filters: ${ctx.publicUrl}/bonuses
 - Offer detail: ${ctx.publicUrl}/bonuses/:id
+- Live agent traffic meter: ${ctx.publicUrl}/traffic
 - Agent docs: ${ctx.publicUrl}/agents
 
 ## Data schema (per offer)
@@ -1004,6 +1203,48 @@ status, offer_history[], eligibility, sponsored (bool), apply_url (tracked link)
 - expiring_soon excludes offers with no stated end date.
 - ${disclosureShort(affiliateActive(listAll()))}
 - Human-readable disclosure: ${ctx.publicUrl}/disclosure
+`;
+}
+
+/** Full machine-readable Markdown catalog of every active verified offer for LLM ingestion. */
+export function llmsFullText(ctx: SiteContext): string {
+  const stats = getStats();
+  const base = ctx.publicUrl.replace(/\/+$/, "");
+  const all = listAll()
+    .filter((b) => b.status !== "expired")
+    .slice()
+    .sort((a, b) => b.bonus_amount_usd - a.bonus_amount_usd || a.id.localeCompare(b.id));
+
+  const sections = CATEGORY_META.map((cat) => {
+    const rows = all.filter((b) => categoryOf(b) === cat.key);
+    if (!rows.length) return "";
+    const items = rows
+      .map((b) => {
+        const amt = b.bonus_type === "credit_card" ? `${formatBonus(b.bonus_amount_usd)} est.` : formatBonus(b.bonus_amount_usd);
+        const maxPart = b.bonus_max_usd && b.bonus_max_usd > b.bonus_amount_usd ? ` (up to ${formatBonus(b.bonus_max_usd)})` : "";
+        const dep = b.min_deposit_usd != null ? `$${b.min_deposit_usd.toLocaleString("en-US")}` : "none";
+        const dd = b.direct_deposit_required ? "DD required" : "no DD";
+        const exp = b.expiry_date ?? "no stated end";
+        const st = b.states_available === "nationwide" ? "nationwide" : Array.isArray(b.states_available) ? b.states_available.join(",") : "nationwide";
+        const reqSummary = (b.requirements ?? []).slice(0, 2).join("; ");
+        return `- **${b.bank_or_issuer} — ${b.product_name}** (\`${b.id}\`): **${amt}${maxPart}** | deposit: ${dep} | ${dd} | expires: ${exp} | states: ${st} | verified: ${b.last_verified_date ?? "n/a"} | apply: ${base}/go/${b.id}${b.source_url ? ` | source: ${b.source_url}` : ""}${reqSummary ? `\n  - Requirements: ${reqSummary}` : ""}`;
+      })
+      .join("\n");
+    return `## ${cat.title} (${rows.length})\n\n${items}`;
+  })
+    .filter(Boolean)
+    .join("\n\n");
+
+  return `# ${SITE_NAME} — Full Verified Offer Catalog (llms-full.txt)
+
+Canonical URL: ${base}/
+MCP Endpoint: POST ${base}/mcp
+JSON Feed: ${base}/api/bonuses.json
+Pro Agent API (x402): ${base}/.well-known/x402.json
+Live Offers: ${stats.total_offers} | Combined Headline Value: ${formatUsd(stats.total_bonus_usd)} | Last Verified: ${stats.last_verified ?? "unknown"}
+Disclaimer: Information only, not financial advice. Confirm current terms with each issuer before applying.
+
+${sections}
 `;
 }
 
