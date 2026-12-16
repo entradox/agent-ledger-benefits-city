@@ -26,7 +26,8 @@
     "start": "node dist/web-server.js",
     "prestart": "node dist/seed.js",
     "test": "tsc && node --test dist/tests/*.test.js",
-    "freshness": "node dist/freshness-cli.js"
+    "freshness": "node dist/freshness-cli.js",
+    "benchmark": "node dist/benchmark.js"
   },
   "type": "module",
   "version": "0.4.0",

@@ -11,6 +11,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { BONUS_TYPES } from "./contract.js";
 import { allRecords, getDb, removeBonus, upsertBonus } from "./db.js";
+import { recordTermsSnapshot } from "./history.js";
 import type { Bonus, BonusStatus, BonusType, SeedBonus } from "./types.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -134,7 +135,10 @@ export function syncSeed(
     removed.push(b.id);
   }
   if (removed.length) console.log(`pruned ${removed.length} stale id(s): ${removed.join(", ")}`);
-  console.log(`done: ${upserted} bonus(es) in database`);
+  const snap = recordTermsSnapshot(allRecords());
+  console.log(
+    `done: ${upserted} bonus(es) in database (history: +${snap.appended} new, ${snap.unchanged} unchanged, ${snap.total_snapshots} total)`,
+  );
   return { upserted, removed };
 }
 

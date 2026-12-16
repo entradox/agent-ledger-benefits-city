@@ -31,6 +31,7 @@ import {
 import type { PaymentPayload, PaymentRequired, PaymentRequirements, SettleResponse, VerifyResponse } from "@x402/core/types";
 import { changelog } from "./changelog.js";
 import { listAll } from "./db.js";
+import { getMaterialChangesSince } from "./history.js";
 import {
   ELIGIBILITY_CONTRACT_VERSION,
   evaluateEligibility,
@@ -733,7 +734,7 @@ export function optimizeBonusStack(raw: OptimizeInput, options: EligibilityOptio
 
 /* ----------------------------------------------------- delta feed */
 
-export function catalogDelta(since?: string) {
+export function catalogDelta(since?: string, afterSnapshotId?: number) {
   const cutoff = since && /^\d{4}-\d{2}-\d{2}$/.test(since) ? since : null;
   const all = listAll().filter((b) => b.status !== "expired");
   const updated = cutoff
@@ -742,9 +743,17 @@ export function catalogDelta(since?: string) {
   const changes = cutoff
     ? changelog().filter((c) => c.date >= cutoff)
     : changelog().slice(0, 20);
+  const material = getMaterialChangesSince({
+    sinceDate: cutoff ?? undefined,
+    afterSnapshotId,
+  });
   return {
     generated_at: new Date().toISOString(),
     since: cutoff,
+    version_cursor: material.cursor,
+    has_material_changes: material.has_material_changes,
+    material_changes_count: material.change_count,
+    material_changes: material.changes,
     updated_offers_count: updated.length,
     updated_offers: updated.map(toPublic),
     changelog_entries: changes,

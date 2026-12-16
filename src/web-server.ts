@@ -49,6 +49,14 @@ import { banksIndexPage, bestPage, expiringPage, issuerPage, statePage, statesIn
 import { restById, restCompare, restExpiring, restSearch, type RestResult } from "./rest.js";
 import { API_VERSION, SERVER_VERSION, agentJson, aiPluginManifest, ardJson, authMd, pricingMd, serverCard, serverJson } from "./meta.js";
 import { coverageScore } from "./coverage-engine.js";
+import {
+  closeHistoryStore,
+  getMaterialChangesSince,
+  getOfferAsOf,
+  getOfferHistory,
+  recordTermsSnapshot,
+} from "./history.js";
+import { serviceQualityJson } from "./service-quality.js";
 import { createMcpServer, describeMcpTools } from "./mcp-tools.js";
 import {
   clientIp,
@@ -633,6 +641,94 @@ export function createAppServer(): http.Server {
         recordFeedHit(req, "api/coverage");
         return send(res, 200, "application/json; charset=utf-8", JSON.stringify(coverageScore(), null, 2));
       }
+      if (pathname === "/api/service-quality") {
+        recordFeedHit(req, "api/service-quality");
+        return send(res, 200, "application/json; charset=utf-8", JSON.stringify(serviceQualityJson(ctx.publicUrl), null, 2));
+      }
+      if (pathname === "/api/changes") {
+        const since = url.searchParams.get("since") ?? undefined;
+        if (since && !/^\d{4}-\d{2}-\d{2}$/.test(since)) {
+          return send(
+            res,
+            400,
+            "application/json; charset=utf-8",
+            JSON.stringify(errorEnvelope("invalid_param", "since must be YYYY-MM-DD", "since")),
+          );
+        }
+        const rawCursor = url.searchParams.get("cursor");
+        let afterSnapshotId: number | undefined;
+        if (rawCursor !== null && rawCursor !== "") {
+          if (!/^\d+$/.test(rawCursor)) {
+            return send(
+              res,
+              400,
+              "application/json; charset=utf-8",
+              JSON.stringify(errorEnvelope("invalid_param", "cursor must be a non-negative integer", "cursor")),
+            );
+          }
+          afterSnapshotId = Number(rawCursor);
+        }
+        recordFeedHit(req, "api/changes");
+        return send(
+          res,
+          200,
+          "application/json; charset=utf-8",
+          JSON.stringify(getMaterialChangesSince({ sinceDate: since, afterSnapshotId }), null, 2),
+        );
+      }
+      const histMatch = pathname.match(/^\/api\/history\/([A-Za-z0-9_-]+)$/);
+      if (histMatch) {
+        const offerId = histMatch[1];
+        const asOf = url.searchParams.get("as_of") ?? undefined;
+        if (asOf && !/^\d{4}-\d{2}-\d{2}$/.test(asOf)) {
+          return send(
+            res,
+            400,
+            "application/json; charset=utf-8",
+            JSON.stringify(errorEnvelope("invalid_param", "as_of must be YYYY-MM-DD", "as_of")),
+          );
+        }
+        recordFeedHit(req, `api/history:${offerId}`);
+        if (asOf) {
+          const snap = getOfferAsOf(offerId, asOf);
+          if (!snap) {
+            return send(
+              res,
+              404,
+              "application/json; charset=utf-8",
+              JSON.stringify(errorEnvelope("not_found", `No historical terms snapshot for '${offerId}' on or before ${asOf}`)),
+            );
+          }
+          return send(
+            res,
+            200,
+            "application/json; charset=utf-8",
+            JSON.stringify({ offer_id: offerId, as_of: asOf, snapshot: snap }, null, 2),
+          );
+        }
+        let history = getOfferHistory(offerId);
+        if (history.length === 0) {
+          const live = getBonusById(offerId);
+          if (live) {
+            recordTermsSnapshot([live]);
+            history = getOfferHistory(offerId);
+          }
+        }
+        if (history.length === 0) {
+          return send(
+            res,
+            404,
+            "application/json; charset=utf-8",
+            JSON.stringify(errorEnvelope("not_found", `No historical terms snapshots found for '${offerId}'`)),
+          );
+        }
+        return send(
+          res,
+          200,
+          "application/json; charset=utf-8",
+          JSON.stringify({ offer_id: offerId, count: history.length, snapshots: history }, null, 2),
+        );
+      }
       if (pathname === `/${INDEXNOW_KEY}.txt`) {
         recordFeedHit(req, "indexnow-key");
         return send(res, 200, "text/plain; charset=utf-8", INDEXNOW_KEY);
@@ -744,6 +840,9 @@ export function createAppServer(): http.Server {
                 search: bp(ctx, "/api/search"),
                 expiring: bp(ctx, "/api/expiring"),
                 compare: bp(ctx, "/api/compare"),
+                service_quality: bp(ctx, "/api/service-quality"),
+                changes: bp(ctx, "/api/changes"),
+                terms_history: bp(ctx, "/api/history/:id"),
                 x402_manifest: bp(ctx, "/.well-known/x402.json"),
               },
               mcp: {
@@ -817,6 +916,7 @@ if (isMain) {
     process.on(sig, () => {
       closeMetrics();
       closeX402Store();
+      closeHistoryStore();
       process.exit(0);
     });
   }

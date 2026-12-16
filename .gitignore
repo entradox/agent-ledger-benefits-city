@@ -5,3 +5,5 @@ data/bonuses.json
 data/review-queue.json
 data/freshness-state.json
 .superpowers/
+data/*.sqlite*
+

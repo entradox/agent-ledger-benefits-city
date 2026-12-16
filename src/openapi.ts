@@ -149,6 +149,45 @@ export function openapiJson(publicUrl: string): object {
           },
         },
       },
+      "/api/service-quality": {
+        get: {
+          operationId: "getServiceQuality",
+          summary: "Machine-readable service quality, measured freshness, latency, guarantees, and benchmark results for autonomous agent supplier selection",
+          responses: {
+            "200": { description: "Measured service quality JSON", content: json({ type: "object", additionalProperties: true }) },
+            "400": errorResponse("invalid_param"),
+          },
+        },
+      },
+      "/api/changes": {
+        get: {
+          operationId: "monitorMaterialChanges",
+          summary: "Material offer changes since a date or snapshot cursor (Layer 4 Monitor)",
+          parameters: [
+            { name: "since", in: "query", schema: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$" } },
+            { name: "cursor", in: "query", schema: { type: "integer", minimum: 0 } },
+          ],
+          responses: {
+            "200": { description: "Material changes and version cursor", content: json({ type: "object", additionalProperties: true }) },
+            "400": errorResponse("invalid_param"),
+          },
+        },
+      },
+      "/api/history/{id}": {
+        get: {
+          operationId: "getOfferTermsHistory",
+          summary: "Immutable historical term snapshots for one offer (supports ?as_of=YYYY-MM-DD)",
+          parameters: [
+            { name: "id", in: "path", required: true, schema: { type: "string" } },
+            { name: "as_of", in: "query", schema: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$" } },
+          ],
+          responses: {
+            "200": { description: "Historical term snapshot(s)", content: json({ type: "object", additionalProperties: true }) },
+            "400": errorResponse("invalid_param"),
+            "404": errorResponse("not_found"),
+          },
+        },
+      },
       "/go/{id}": {
         get: {
           operationId: "applyRedirect",

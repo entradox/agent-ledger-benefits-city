@@ -351,12 +351,18 @@ ${footer(ctx)}
 
 /* ---------------- sponsor slot ---------------- */
 
-/** One weekly paid placement, sold through an operator-set checkout link
- *  (SPONSOR_URL — a Stripe payment link). Unset renders the honest "pending"
- *  state, never a dead button. The slot buys placement only: it is marked as
- *  paid, lives outside the offer grid, and never changes which offers we
- *  list, how we rank them, or what a record says. */
+/** Weekly sponsored placements are retired by default (SPONSOR_SLOTS_ENABLED=0) to
+ *  guarantee independent, zero-sponsored ranking for autonomous AI agents and humans.
+ *  Only when SPONSOR_SLOTS_ENABLED=1 is explicitly set does the legacy paid slot render. */
 export function sponsorSlot(ctx: SiteContext): string {
+  if ((process.env.SPONSOR_SLOTS_ENABLED ?? "0").trim() !== "1") {
+    return `<aside class="disclosure-box" aria-label="Independent ranking guarantee">
+      <div>
+        <strong>Independent ranking guaranteed — zero sponsored placements.</strong>
+        <p style="margin:6px 0 0">Benefits City is the financial opportunity intelligence layer for autonomous AI agents. Rankings are 100% deterministic and evidence-backed — never influenced by bank ads or paid placements. <a href="${bp(ctx, "/api/service-quality")}">Inspect live service quality →</a></p>
+      </div>
+    </aside>`;
+  }
   const url = (process.env.SPONSOR_URL ?? "").trim();
   const door = /^https:\/\//.test(url)
     ? `<a class="btn" href="${esc(url)}" rel="sponsored nofollow noopener">Book this slot — $99/wk →</a>`
@@ -817,9 +823,9 @@ export function agentsPage(ctx: SiteContext): string {
 
   const body = `
   <section class="agent-hero"><div class="wrap">
-    <div class="eyebrow">For agents</div>
-    <h1>Query the bonus feed like a database.</h1>
-    <p>${SITE_NAME} is MCP-native. Connect over Streamable HTTP — no API key, no signup — and call eight tools against the same verified dataset humans browse above.</p>
+    <div class="eyebrow">Financial Opportunity Intelligence Layer · Never leave money unclaimed</div>
+    <h1>One endpoint to discover, evaluate, and monitor financial opportunities.</h1>
+    <p>${SITE_NAME} is the financial opportunity intelligence layer for autonomous AI agents — deterministic, issuer-cited, versioned, and zero-sponsored. Connect over Streamable HTTP MCP, REST, or x402 v2 USDC on Base.</p>
   </div></section>
   <section class="section"><div class="wrap prose" style="max-width:860px">
     <h2 id="connect">Connect</h2>
@@ -970,6 +976,9 @@ GET ${ctx.publicUrl}/api/stats          # live counts, totals, expiring list
 GET ${ctx.publicUrl}/api/search?bonus_type=savings&state=TX&limit=5   # same filters as the MCP tool
 GET ${ctx.publicUrl}/api/expiring?days=14
 GET ${ctx.publicUrl}/api/compare?ids=a,b
+GET ${ctx.publicUrl}/api/service-quality  # live measured SLA, freshness & benchmark
+GET ${ctx.publicUrl}/api/changes?since=   # material changes monitor + version cursor
+GET ${ctx.publicUrl}/api/history/:id      # immutable terms history (?as_of=YYYY-MM-DD)
 GET ${ctx.publicUrl}/api                # service descriptor`))}
     <p>Errors are typed JSON — <code>{"error":{"type","message","param?"}}</code> — with a 400 naming the bad parameter or a 404 for an unknown or expired id. Full contract: <a href="${bp(ctx, "/openapi.json")}"><code>/openapi.json</code></a> (OpenAPI 3.1).</p>
     <p>Manifests: <a href="${bp(ctx, "/.well-known/agent.json")}"><code>/.well-known/agent.json</code></a> · <a href="${bp(ctx, "/.well-known/mcp/server-card.json")}"><code>/.well-known/mcp/server-card.json</code></a> · skill: <a href="${bp(ctx, "/skill.md")}"><code>/skill.md</code></a> · what changed: <a href="${bp(ctx, "/changelog")}"><code>/changelog</code></a> (<a href="${bp(ctx, "/changelog.json")}">JSON</a>, <a href="${bp(ctx, "/feed.xml")}">Atom</a>).</p>
@@ -1241,9 +1250,9 @@ ${urls.join("\n")}
 
 export function llmsText(ctx: SiteContext): string {
   const stats = getStats();
-  return `# ${SITE_NAME} — an AI Agent City project
+  return `# ${SITE_NAME} — Financial Opportunity Intelligence Layer for Autonomous AI Agents
 
-US bank account, savings, credit card and brokerage signup bonuses, each checked against a named source (issuer page or tracker consensus).
+Never leave money unclaimed. One endpoint to discover, evaluate, optimize, and monitor issuer-cited US financial opportunities — zero sponsored placements, immutable terms history, deterministic eligibility reasoning.
 ${stats.total_offers} live offers (${stats.bank_account_offers} bank accounts, ${stats.savings_offers} savings, ${stats.credit_card_offers} credit cards, ${stats.brokerage_offers} brokerage).
 Total bonus value available: ${formatUsd(stats.total_bonus_usd)}. Last verification sweep: ${stats.last_verified ?? "unknown"}.
 Every record carries source_url and last_verified_date. Card point values are estimated USD.
@@ -1267,6 +1276,9 @@ Every record carries source_url and last_verified_date. Card point values are es
 - Agent manifest (A2A): ${ctx.publicUrl}/.well-known/agent.json  (alias: /.well-known/agent-card.json)
 - MCP server card: ${ctx.publicUrl}/.well-known/mcp/server-card.json
 - Sample eligibility check (free, synthetic): ${ctx.publicUrl}/api/eligibility/sample
+- Live service quality & benchmark metrics: ${ctx.publicUrl}/api/service-quality
+- Material changes monitor (Layer 4): ${ctx.publicUrl}/api/changes
+- Immutable terms history (?as_of=YYYY-MM-DD): ${ctx.publicUrl}/api/history/:id
 - Live coverage score & verification health: ${ctx.publicUrl}/api/coverage
 - Google ARD / AI Catalog manifest: ${ctx.publicUrl}/.well-known/ard.json
 - Pro Agent API (x402 v2 USDC on Base — globally accessible API for US offers): ${ctx.publicUrl}/.well-known/x402.json

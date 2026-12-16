@@ -1,0 +1,19 @@
+{
+  "benchmark_version": "2026-12-benchmark-v1",
+  "generated_at": "2026-12-16T15:00:00.000Z",
+  "catalog_offers_evaluated": 150,
+  "total_cases": 100,
+  "benefits_city_engine": {
+    "cases_passed": 100,
+    "pass_rate_pct": 100,
+    "material_false_positives": 0,
+    "total_actionable_recommendations": 431,
+    "issuer_evidence_backed_pct": 100,
+    "p50_latency_ms": 0.82,
+    "p95_latency_ms": 1.13
+  },
+  "legacy_naive_baseline": {
+    "material_false_positives_on_zero_spend": 125,
+    "unverified_or_secondary_recommendations": 300
+  }
+}
