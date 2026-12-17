@@ -3,9 +3,10 @@ main = "src/worker.ts"
 compatibility_date = "2025-10-01"
 compatibility_flags = ["nodejs_compat"]
 
-routes = [
-  { pattern = "aiagentscity.com/benefits*", zone_name = "aiagentscity.com" }
-]
+# Uncomment once aiagentscity.com DNS is proxied through Cloudflare:
+# routes = [
+#   { pattern = "aiagentscity.com/benefits*", zone_name = "aiagentscity.com" }
+# ]
 
 [assets]
 directory = "./public"
