@@ -22,7 +22,7 @@
  */
 import { isUsStateCode } from "./contract.js";
 import { listAll } from "./db.js";
-import { recordDecision } from "./history.js";
+import { recordDecisionHook } from "./decision-sink.js";
 import { toPublic } from "./links.js";
 import type { Bonus, BonusType } from "./types.js";
 
@@ -97,6 +97,8 @@ export interface EligibilityOptions {
   offers?: Bonus[];
   /** Default scope when caller omits `scope`. */
   defaultScope?: EligibilityScope;
+  /** When false (e.g. Cloudflare Workers using D1), skip synchronous SQLite decision persistence. */
+  persistDecision?: boolean;
 }
 
 export interface PayoutTier {
@@ -1059,12 +1061,15 @@ export function evaluateEligibility(
       ? Math.round((totalBonusMinusFees / peakCash) * (365 / inputs.horizon_days) * 10000) / 100
       : null;
 
-  const savedDecision = recordDecision({
-    offer_ids: selectedPlan.map((o) => o.id),
-    horizon_days: inputs.horizon_days,
-    opportunity_cost_apy_pct: inputs.opportunity_cost_apy_pct,
-    now,
-  });
+  const savedDecision =
+    options.persistDecision === false
+      ? { decision_id: `dec_${now.getTime().toString(36)}${Math.random().toString(16).slice(2, 10)}`, terms_cursor: 0 }
+      : recordDecisionHook({
+          offer_ids: selectedPlan.map((o) => o.id),
+          horizon_days: inputs.horizon_days,
+          opportunity_cost_apy_pct: inputs.opportunity_cost_apy_pct,
+          now,
+        });
 
   // Legacy offers[] summary for backward-compatible callers
   const legacyOffers: LegacyOfferSummary[] = selectedPlan.map((o) => {

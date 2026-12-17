@@ -16,6 +16,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import Database from "better-sqlite3";
+import { registerDecisionRecorder } from "./decision-sink.js";
 import { resolveStorePath } from "./storage.js";
 import type { Bonus } from "./types.js";
 
@@ -187,6 +188,8 @@ export function recordDecision(params: {
     offer_ids: uniqueIds,
   };
 }
+
+registerDecisionRecorder(recordDecision);
 
 export function getDecision(decisionId: string): SavedDecisionRecord | null {
   const db = getHistoryDb();

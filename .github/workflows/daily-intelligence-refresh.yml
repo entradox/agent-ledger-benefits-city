@@ -31,18 +31,25 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build & auto-expire past-due seed offers (deterministic, zero unverified auto-publish)
-        run: npm run build && npm run expire:auto && npm run seed
+      - name: Build, auto-expire past-due offers & refresh Cloudflare bundled catalog
+        run: npm run build && npm run expire:auto && npm run seed && npm run bundle:catalog
 
-      - name: Commit deterministic expiry updates automatically if changed
+      - name: Commit deterministic expiry & catalog bundle updates if changed
         run: |
-          if ! git diff --quiet seed-data/; then
+          if ! git diff --quiet seed-data/ src/bundled-catalog.ts; then
             git config user.name "benefits-city-bot"
             git config user.email "bot@aiagentscity.com"
-            git add seed-data/
-            git commit -m "chore(seed): auto-expire past-due offers"
+            git add seed-data/ src/bundled-catalog.ts
+            git commit -m "chore(seed): auto-expire past-due offers & refresh worker catalog"
             git push
           fi
+
+      - name: Auto-deploy Cloudflare Workers Free (when CLOUDFLARE_API_TOKEN secret is set)
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler deploy
 
       - name: Run freshness canary check
         run: npm run freshness -- --canary

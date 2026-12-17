@@ -46,8 +46,15 @@ function normalize(raw: Bonus): Bonus {
   };
 }
 
+/** Inject a pre-bundled bonus array directly (used by Cloudflare Workers where fs is unavailable). */
+export function setInMemoryBonuses(bonuses: Bonus[]): void {
+  store = { bonuses: bonuses.map(normalize) };
+  storePath = ":bundled:";
+}
+
 /** Load (or create) the JSON store. Returned object is the live in-memory store. */
 export function getDb(dbPath?: string): Store {
+  if (store && storePath === ":bundled:" && !dbPath) return store;
   const resolved = dbPath ?? defaultDbPath();
   if (store && storePath === resolved) return store;
   fs.mkdirSync(path.dirname(resolved), { recursive: true });

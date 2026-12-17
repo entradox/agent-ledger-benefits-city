@@ -1,0 +1,28 @@
+name = "benefits-city"
+main = "src/worker.ts"
+compatibility_date = "2025-10-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[vars]
+BASE_PATH = "/benefits"
+PUBLIC_URL = "https://aiagentscity.com/benefits"
+COVERAGE_STATE_CU_TAIL = "1"
+SPONSOR_SLOTS_ENABLED = "0"
+X402_NETWORK = "eip155:8453"
+
+# Optional custom domain route (uncomment once zone is attached in Cloudflare):
+# routes = [
+#   { pattern = "aiagentscity.com/benefits*", zone_name = "aiagentscity.com" }
+# ]
+
+# Persistent Cloudflare D1 Free tier database (5 GB, 5M reads/day, 100k writes/day):
+# 1. Create once: npx wrangler d1 create benefits-city-db
+# 2. Paste the returned database_id below and uncomment:
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "benefits-city-db"
+# database_id = "<REPLACE_WITH_D1_DATABASE_ID>"
