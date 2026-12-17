@@ -124,7 +124,7 @@ function renderAgentNativeHtml(title: string, publicUrl: string, basePath: strin
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>${escapeHtml(title)} — Benefits City</title>
-  <link rel="stylesheet" href="${bp("/assets/styles.css")}" />
+  <link rel="stylesheet" href="${bp("/assets/site.css")}" />
   <link rel="alternate" type="application/json" href="${publicUrl}/api/bonuses.json" />
   <link rel="describedby" type="text/plain" href="${publicUrl}/llms.txt" />
 </head>

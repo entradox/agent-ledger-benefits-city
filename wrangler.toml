@@ -3,6 +3,10 @@ main = "src/worker.ts"
 compatibility_date = "2025-10-01"
 compatibility_flags = ["nodejs_compat"]
 
+routes = [
+  { pattern = "aiagentscity.com/benefits*", zone_name = "aiagentscity.com" }
+]
+
 [assets]
 directory = "./public"
 binding = "ASSETS"
@@ -13,10 +17,6 @@ PUBLIC_URL = "https://aiagentscity.com/benefits"
 COVERAGE_STATE_CU_TAIL = "1"
 SPONSOR_SLOTS_ENABLED = "0"
 X402_NETWORK = "eip155:8453"
-
-routes = [
-  { pattern = "aiagentscity.com/benefits*", zone_name = "aiagentscity.com" }
-]
 
 [[d1_databases]]
 binding = "DB"

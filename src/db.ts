@@ -4,8 +4,11 @@ import { fileURLToPath } from "node:url";
 import { LIMITS } from "./contract.js";
 import type { Bonus, BonusType } from "./types.js";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PROJECT_ROOT = path.resolve(__dirname, "..");
+const __dirname =
+  typeof import.meta.url === "string" && import.meta.url
+    ? path.dirname(fileURLToPath(import.meta.url))
+    : "";
+const PROJECT_ROOT = __dirname ? path.resolve(__dirname, "..") : ".";
 
 export function defaultDbPath(): string {
   return process.env.BONUS_DB_PATH ?? path.join(PROJECT_ROOT, "data", "bonuses.json");
