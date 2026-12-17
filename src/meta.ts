@@ -40,7 +40,7 @@ export function pricingMd(publicUrl: string): string {
 
 - Human site: ${publicUrl}/ and ${publicUrl}/bonuses — browse, filter and compare free.
 - Sample eligibility check: GET ${publicUrl}/api/eligibility/sample — synthetic demo, no wallet, no login, no payment.
-- MCP (Streamable HTTP): POST ${publicUrl}/mcp — 8 tools, anonymous, no token.
+- MCP (Streamable HTTP): POST ${publicUrl}/mcp — 12 tools, anonymous, no token.
 - JSON feeds: ${publicUrl}/api/bonuses.json , /api/stats , /api/search , /api/expiring , /api/compare , /api/insights , /api/coverage , /api/traffic
 - Full LLM catalog: ${publicUrl}/llms.txt and ${publicUrl}/llms-full.txt
 

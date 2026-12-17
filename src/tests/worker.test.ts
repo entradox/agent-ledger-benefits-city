@@ -234,7 +234,96 @@ test("Cloudflare Worker x402: verify -> settle succeeds, invalid verify blocks s
     assert.equal(wkj.payTo, validPayTo);
     assert.equal(wkj.facilitator_mode, "cdp");
     assert.deepEqual(wkj.verified_routes, ["/api/x402/optimize", "/api/x402/delta"]);
+
+    // 7. Extensionless /.well-known/x402 alias matches /.well-known/x402.json
+    const wkAlias = await worker.fetch(req("/.well-known/x402"), {
+      X402_PAY_TO: validPayTo,
+      CDP_API_KEY_ID: "kid",
+      CDP_API_KEY_SECRET: "ksec",
+      X402_VERIFIED_ROUTES: "/api/x402/optimize,/api/x402/delta",
+    });
+    assert.equal(wkAlias.status, 200);
+    const wkAliasJson = (await wkAlias.json()) as { status: string };
+    assert.equal(wkAliasJson.status, "live");
   } finally {
     setWorkerFacilitatorForTest(null);
   }
+});
+
+test("Cloudflare Worker Layer 4 & Directory Readiness: D1 term snapshots, decision_id invalidation, /api/history/:id, server-card, llms-full.txt", async () => {
+  const { d1RecordTermSnapshot } = await import("../worker-d1.js");
+  resetWorkerMemoryForTest();
+
+  // Directory-crawler endpoints
+  const sc = await worker.fetch(req("/.well-known/mcp/server-card.json"));
+  assert.equal(sc.status, 200);
+  const scJson = (await sc.json()) as { tools: unknown[]; authentication: { required: boolean } };
+  assert.equal(scJson.tools.length, 12);
+  assert.equal(scJson.authentication.required, false);
+
+  const llmsFull = await worker.fetch(req("/llms-full.txt"));
+  assert.equal(llmsFull.status, 200);
+  assert.match(await llmsFull.text(), /Active Verified Offers/);
+
+  const cl = await worker.fetch(req("/changelog.json"));
+  assert.equal(cl.status, 200);
+
+  // Layer 4: record baseline snapshot -> run optimize_bonus_stack -> record changed snapshot -> verify decision invalidation
+  const optRes = await worker.fetch(
+    req("/mcp", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 10,
+        method: "tools/call",
+        params: {
+          name: "optimize_bonus_stack",
+          arguments: { state: "GA", available_cash_usd: 15000, monthly_direct_deposit_usd: 4000 },
+        },
+      }),
+    }),
+  );
+  assert.equal(optRes.status, 200);
+  const optParsed = JSON.parse(
+    ((await optRes.json()) as { result: { content: { text: string }[] } }).result.content[0].text,
+  ) as { decision_id: string; selected_plan: { id: string; bonus_amount_usd: number }[] };
+  assert.ok(optParsed.decision_id.startsWith("dec_"));
+  assert.ok(optParsed.selected_plan.length >= 1);
+
+  const targetOffer = optParsed.selected_plan[0];
+  await d1RecordTermSnapshot(undefined, {
+    offer_id: targetOffer.id,
+    terms_hash: "hash_v1",
+    bonus_amount_usd: targetOffer.bonus_amount_usd,
+    status: "active",
+    captured_date: "2026-12-15",
+  });
+  await d1RecordTermSnapshot(undefined, {
+    offer_id: targetOffer.id,
+    terms_hash: "hash_v2",
+    bonus_amount_usd: targetOffer.bonus_amount_usd + 100,
+    status: "active",
+    captured_date: "2026-12-16",
+  });
+
+  // /api/history/:id shows both snapshots
+  const histRes = await worker.fetch(req(`/api/history/${targetOffer.id}`));
+  assert.equal(histRes.status, 200);
+  const histJson = (await histRes.json()) as { snapshot_count: number };
+  assert.equal(histJson.snapshot_count, 2);
+
+  // /api/changes flags decision_invalidated = true and includes decision_id
+  const chRes = await worker.fetch(req(`/api/changes?decision_id=${encodeURIComponent(optParsed.decision_id)}`));
+  assert.equal(chRes.status, 200);
+  const chJson = (await chRes.json()) as {
+    has_material_changes: boolean;
+    decision_invalidated: boolean;
+    affected_decision_ids: string[];
+    changes: { offer_id: string; change_type: string }[];
+  };
+  assert.equal(chJson.has_material_changes, true);
+  assert.equal(chJson.decision_invalidated, true);
+  assert.ok(chJson.affected_decision_ids.includes(optParsed.decision_id));
+  assert.equal(chJson.changes[0].change_type, "bonus_amount_changed");
 });

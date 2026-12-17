@@ -44,12 +44,15 @@ jobs:
             git push
           fi
 
-      - name: Auto-deploy Cloudflare Workers Free (when CLOUDFLARE_API_TOKEN secret is set)
+      - name: Auto-deploy Cloudflare Workers Free & sync D1 term snapshots (when CLOUDFLARE_API_TOKEN secret is set)
         if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx wrangler deploy
+        run: |
+          npm run cf:sync-snapshots
+          npx wrangler d1 execute benefits-city-db --remote --file=cloudflare/seed-snapshots.sql
+          npx wrangler deploy
 
       - name: Run freshness canary check
         run: npm run freshness -- --canary

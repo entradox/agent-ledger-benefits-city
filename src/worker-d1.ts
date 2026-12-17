@@ -110,6 +110,19 @@ const memCandidates = new Map<string, Record<string, unknown>>();
 const memOutcomes = new Map<string, Record<string, unknown>>();
 const memCredits = new Map<string, { earned: number; redeemed: number; updated_at: string }>();
 const memDecisions = new Map<string, { decision_id: string; created_at: string; terms_cursor: number; horizon_days: number; opportunity_cost_apy_pct: number; offer_ids: string[] }>();
+const memSnapshots: {
+  snapshot_id: number;
+  offer_id: string;
+  captured_at: string;
+  captured_date: string;
+  terms_hash: string;
+  bonus_amount_usd: number;
+  status: string;
+  expiry_date: string | null;
+  last_verified_date: string | null;
+  source_url: string | null;
+  snapshot_json: string;
+}[] = [];
 const memTraffic: { ts: string; kind: string; surface: string; agent_family: string }[] = [];
 
 export function resetWorkerMemoryForTest(): void {
@@ -117,7 +130,215 @@ export function resetWorkerMemoryForTest(): void {
   memOutcomes.clear();
   memCredits.clear();
   memDecisions.clear();
+  memSnapshots.length = 0;
   memTraffic.length = 0;
+}
+
+/* ---- Layer 4: Historical Term Snapshots & Decision Invalidation ---- */
+export async function d1RecordTermSnapshot(
+  db: D1DatabaseLike | undefined,
+  params: {
+    offer_id: string;
+    terms_hash: string;
+    bonus_amount_usd: number;
+    status: string;
+    expiry_date?: string | null;
+    last_verified_date?: string | null;
+    source_url?: string | null;
+    snapshot_json?: string;
+    captured_date?: string;
+  },
+): Promise<{ inserted: boolean; snapshot_id: number }> {
+  const now = new Date().toISOString();
+  const capturedDate = params.captured_date ?? now.slice(0, 10);
+  const snapJson = params.snapshot_json ?? JSON.stringify({ offer_id: params.offer_id, bonus_amount_usd: params.bonus_amount_usd, status: params.status, expiry_date: params.expiry_date ?? null });
+
+  if (!db) {
+    const prev = [...memSnapshots].reverse().find((s) => s.offer_id === params.offer_id);
+    if (prev && prev.terms_hash === params.terms_hash) {
+      return { inserted: false, snapshot_id: prev.snapshot_id };
+    }
+    const nextId = memSnapshots.length + 1;
+    memSnapshots.push({
+      snapshot_id: nextId,
+      offer_id: params.offer_id,
+      captured_at: now,
+      captured_date: capturedDate,
+      terms_hash: params.terms_hash,
+      bonus_amount_usd: params.bonus_amount_usd,
+      status: params.status,
+      expiry_date: params.expiry_date ?? null,
+      last_verified_date: params.last_verified_date ?? null,
+      source_url: params.source_url ?? null,
+      snapshot_json: snapJson,
+    });
+    return { inserted: true, snapshot_id: nextId };
+  }
+
+  const prev = await db
+    .prepare(`SELECT snapshot_id, terms_hash FROM term_snapshots WHERE offer_id = ? ORDER BY snapshot_id DESC LIMIT 1`)
+    .bind(params.offer_id)
+    .first<{ snapshot_id: number; terms_hash: string }>();
+  if (prev && prev.terms_hash === params.terms_hash) {
+    return { inserted: false, snapshot_id: Number(prev.snapshot_id) };
+  }
+  const res = await db
+    .prepare(
+      `INSERT INTO term_snapshots (
+        offer_id, captured_at, captured_date, terms_hash, bonus_amount_usd,
+        status, expiry_date, last_verified_date, source_url, snapshot_json
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .bind(
+      params.offer_id,
+      now,
+      capturedDate,
+      params.terms_hash,
+      params.bonus_amount_usd,
+      params.status,
+      params.expiry_date ?? null,
+      params.last_verified_date ?? null,
+      params.source_url ?? null,
+      snapJson,
+    )
+    .run();
+  return { inserted: true, snapshot_id: Number(res.meta?.last_row_id ?? 0) };
+}
+
+export async function d1GetOfferHistory(db: D1DatabaseLike | undefined, offerId: string) {
+  if (!db) {
+    const rows = memSnapshots.filter((s) => s.offer_id === offerId);
+    return { offer_id: offerId, snapshot_count: rows.length, snapshots: rows };
+  }
+  const res = await db
+    .prepare(
+      `SELECT snapshot_id, offer_id, captured_at, captured_date, terms_hash,
+              bonus_amount_usd, status, expiry_date, last_verified_date, source_url
+       FROM term_snapshots WHERE offer_id = ? ORDER BY snapshot_id DESC LIMIT 50`,
+    )
+    .bind(offerId)
+    .all();
+  return { offer_id: offerId, snapshot_count: res.results.length, snapshots: res.results };
+}
+
+export async function d1GetMaterialChanges(
+  db: D1DatabaseLike | undefined,
+  opts: { sinceDate?: string; afterSnapshotId?: number; decisionId?: string } = {},
+) {
+  type SnapRow = {
+    snapshot_id: number;
+    offer_id: string;
+    captured_at: string;
+    captured_date: string;
+    terms_hash: string;
+    bonus_amount_usd: number;
+    status: string;
+    expiry_date: string | null;
+  };
+  let allSnaps: SnapRow[];
+  let decisions: { decision_id: string; terms_cursor: number; offer_ids: string[] }[];
+
+  if (!db) {
+    allSnaps = memSnapshots.map((s) => ({
+      snapshot_id: s.snapshot_id,
+      offer_id: s.offer_id,
+      captured_at: s.captured_at,
+      captured_date: s.captured_date,
+      terms_hash: s.terms_hash,
+      bonus_amount_usd: s.bonus_amount_usd,
+      status: s.status,
+      expiry_date: s.expiry_date,
+    }));
+    decisions = [...memDecisions.values()].map((d) => ({
+      decision_id: d.decision_id,
+      terms_cursor: d.terms_cursor,
+      offer_ids: d.offer_ids,
+    }));
+  } else {
+    const sRes = await db
+      .prepare(
+        `SELECT snapshot_id, offer_id, captured_at, captured_date, terms_hash,
+                bonus_amount_usd, status, expiry_date
+         FROM term_snapshots ORDER BY snapshot_id ASC`,
+      )
+      .all<SnapRow>();
+    allSnaps = sRes.results.map((r) => ({ ...r, snapshot_id: Number(r.snapshot_id), bonus_amount_usd: Number(r.bonus_amount_usd) }));
+    const dRes = await db
+      .prepare(`SELECT decision_id, terms_cursor, offer_ids_json FROM saved_decisions ORDER BY created_at DESC LIMIT 200`)
+      .all<{ decision_id: string; terms_cursor: number; offer_ids_json: string }>();
+    decisions = dRes.results.map((d) => ({
+      decision_id: d.decision_id,
+      terms_cursor: Number(d.terms_cursor),
+      offer_ids: JSON.parse(String(d.offer_ids_json || "[]")),
+    }));
+  }
+
+  const cursor = allSnaps.length > 0 ? allSnaps[allSnaps.length - 1].snapshot_id : 0;
+  const latestByOffer = new Map<string, SnapRow>();
+  const changes: {
+    snapshot_id: number;
+    offer_id: string;
+    captured_date: string;
+    change_type: string;
+    previous_bonus_usd: number;
+    current_bonus_usd: number;
+    previous_status: string;
+    current_status: string;
+    previous_expiry: string | null;
+    current_expiry: string | null;
+  }[] = [];
+
+  for (const snap of allSnaps) {
+    const prev = latestByOffer.get(snap.offer_id);
+    if (prev && prev.terms_hash !== snap.terms_hash) {
+      const afterSnapOk = opts.afterSnapshotId === undefined || snap.snapshot_id > opts.afterSnapshotId;
+      const sinceOk = !opts.sinceDate || snap.captured_date >= opts.sinceDate;
+      if (afterSnapOk && sinceOk) {
+        let changeType = "terms_updated";
+        if (prev.status !== snap.status && snap.status === "expired") changeType = "offer_expired";
+        else if (prev.bonus_amount_usd !== snap.bonus_amount_usd) changeType = "bonus_amount_changed";
+        else if (prev.expiry_date !== snap.expiry_date) changeType = "expiry_changed";
+        changes.push({
+          snapshot_id: snap.snapshot_id,
+          offer_id: snap.offer_id,
+          captured_date: snap.captured_date,
+          change_type: changeType,
+          previous_bonus_usd: prev.bonus_amount_usd,
+          current_bonus_usd: snap.bonus_amount_usd,
+          previous_status: prev.status,
+          current_status: snap.status,
+          previous_expiry: prev.expiry_date,
+          current_expiry: snap.expiry_date,
+        });
+      }
+    }
+    latestByOffer.set(snap.offer_id, snap);
+  }
+
+  const changedOfferIds = new Set(changes.map((c) => c.offer_id));
+  const affectedDecisionIds = decisions
+    .filter((d) => {
+      const relevant = changes.some((c) => c.snapshot_id > d.terms_cursor && d.offer_ids.includes(c.offer_id));
+      return relevant || (opts.sinceDate !== undefined && d.offer_ids.some((id) => changedOfferIds.has(id)));
+    })
+    .map((d) => d.decision_id);
+
+  let decisionInvalidated: boolean | undefined;
+  if (opts.decisionId) {
+    const target = decisions.find((d) => d.decision_id === opts.decisionId);
+    decisionInvalidated = target
+      ? changes.some((c) => c.snapshot_id > target.terms_cursor && target.offer_ids.includes(c.offer_id))
+      : false;
+  }
+
+  return {
+    cursor,
+    has_material_changes: changes.length > 0,
+    change_count: changes.length,
+    affected_decision_ids: affectedDecisionIds,
+    ...(opts.decisionId ? { decision_id: opts.decisionId, decision_invalidated: decisionInvalidated } : {}),
+    changes,
+  };
 }
 
 /* ---- Decisions ---- */

@@ -31,6 +31,7 @@
     "bundle:catalog": "node dist/bundle-catalog.js",
     "refresh:daily": "node dist/daily-refresh.js",
     "verify:x402": "node dist/verify-x402-mainnet.js",
+    "cf:sync-snapshots": "npm run build && node dist/sync-d1-snapshots.js",
     "cf:dev": "npm run build && npm run bundle:catalog && npx wrangler dev",
     "cf:deploy": "npm run build && npm run bundle:catalog && npx wrangler deploy",
     "benchmark": "node dist/benchmark.js"

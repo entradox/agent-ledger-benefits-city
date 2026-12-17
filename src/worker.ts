@@ -27,6 +27,7 @@ import {
   ardJson,
   authMd,
   pricingMd,
+  serverCard,
   serverJson,
 } from "./meta.js";
 import { openapiJson } from "./openapi.js";
@@ -36,6 +37,8 @@ import {
   WORKER_CREDIT_PRICING_UNITS,
   WorkerValidationError,
   d1GetAgentCreditBalance,
+  d1GetMaterialChanges,
+  d1GetOfferHistory,
   d1GetOpportunityGraphSummary,
   d1GetTrafficMeter,
   d1ListCandidates,
@@ -201,9 +204,24 @@ function workerLlmsText(publicUrl: string): string {
 - Universal Candidate Submission: POST ${publicUrl}/api/candidates
 - Opportunity Graph & Issuer Rules: GET ${publicUrl}/api/graph/summary
 - Earned API Credits Balance: GET ${publicUrl}/api/credits/balance
+- Offer Terms History: GET ${publicUrl}/api/history/{id}
 - Paid x402 v2 Routes (USDC on Base or X-Benefits-Agent-Credit): GET ${publicUrl}/.well-known/x402.json
+- MCP Server Card: GET ${publicUrl}/.well-known/mcp/server-card.json
+- Full Catalog Markdown: GET ${publicUrl}/llms-full.txt
 - OpenAPI 3.1 Spec: GET ${publicUrl}/openapi.json
 `;
+}
+
+function workerLlmsFullText(publicUrl: string): string {
+  const offers = listAll();
+  const header = workerLlmsText(publicUrl);
+  const rows = offers
+    .map(
+      (o) =>
+        `- **${o.bank_or_issuer} — ${o.product_name}** (\`${o.id}\`): $${o.bonus_amount_usd.toLocaleString("en-US")} | ${o.bonus_type} | States: ${Array.isArray(o.states_available) ? o.states_available.join(",") : o.states_available}${o.expiry_date ? ` | Expires: ${o.expiry_date}` : ""} | Verified: ${o.last_verified_date ?? "n/a"}`,
+    )
+    .join("\n");
+  return `${header}\n## Active Verified Offers (${offers.length})\n${rows}\n`;
 }
 
 const WORKER_MCP_TOOLS = [
@@ -285,9 +303,11 @@ async function handleWorkerMcp(req: Request, env: WorkerEnv, publicUrl: string):
           defaultScope: "personal_bank_savings",
           persistDecision: false,
         });
+        const liveCursor = (await d1GetMaterialChanges(env.DB)).cursor;
+        res.terms_cursor = liveCursor;
         await d1SaveDecision(env.DB, {
           decision_id: res.decision_id,
-          terms_cursor: res.terms_cursor,
+          terms_cursor: liveCursor,
           horizon_days: res.summary.horizon_days,
           opportunity_cost_apy_pct: res.summary.opportunity_cost_apy_pct,
           offer_ids: res.selected_plan.map((o) => o.id),
@@ -304,9 +324,13 @@ async function handleWorkerMcp(req: Request, env: WorkerEnv, publicUrl: string):
       } else if (name === "get_agent_traffic") {
         data = await d1GetTrafficMeter(env.DB);
       } else if (name === "benefits_api_docs") {
-        data = { public_url: publicUrl, mcp: `${publicUrl}/mcp`, openapi: `${publicUrl}/openapi.json`, llms_txt: `${publicUrl}/llms.txt` };
+        data = { public_url: publicUrl, mcp: `${publicUrl}/mcp`, openapi: `${publicUrl}/openapi.json`, llms_txt: `${publicUrl}/llms.txt`, x402: `${publicUrl}/.well-known/x402.json` };
       } else if (name === "monitor_changes") {
-        data = { cursor: BUNDLED_BONUSES.length, generated_at: BUNDLED_GENERATED_AT, active_offers: listAll().length, changes: [] };
+        const sinceDate = typeof args.since === "string" ? args.since : undefined;
+        const afterSnapshotId = typeof args.after_snapshot_id === "number" ? args.after_snapshot_id : undefined;
+        const decisionId = typeof args.decision_id === "string" ? args.decision_id : undefined;
+        const delta = await d1GetMaterialChanges(env.DB, { sinceDate, afterSnapshotId, decisionId });
+        data = { ...delta, generated_at: new Date().toISOString(), catalog_built_at: BUNDLED_GENERATED_AT, active_offers: listAll().length };
       } else {
         return respondJson(200, { jsonrpc: "2.0", id, error: { code: -32601, message: `Unknown tool: ${name}` } });
       }
@@ -441,9 +465,11 @@ export default {
         }
         compute = async () => {
           const res = evaluateEligibility(body, { defaultScope: "personal_bank_savings", persistDecision: false });
+          const liveCursor = (await d1GetMaterialChanges(env.DB)).cursor;
+          res.terms_cursor = liveCursor;
           await d1SaveDecision(env.DB, {
             decision_id: res.decision_id,
-            terms_cursor: res.terms_cursor,
+            terms_cursor: liveCursor,
             horizon_days: res.summary.horizon_days,
             opportunity_cost_apy_pct: res.summary.opportunity_cost_apy_pct,
             offer_ids: res.selected_plan.map((o) => o.id),
@@ -461,13 +487,19 @@ export default {
         if (since && !/^\d{4}-\d{2}-\d{2}$/.test(since)) {
           return respondJson(400, errorEnvelope("invalid_param", "since must be YYYY-MM-DD", "since"), { "cache-control": "no-store" });
         }
-        compute = async () => ({
-          generated_at: new Date().toISOString(),
-          since_date: since ?? null,
-          cursor: BUNDLED_BONUSES.length,
-          active_offers: listAll().length,
-          catalog_built_at: BUNDLED_GENERATED_AT,
-        });
+        const afterRaw = url.searchParams.get("after_snapshot_id");
+        const afterSnapshotId = afterRaw && /^\d+$/.test(afterRaw) ? Number(afterRaw) : undefined;
+        const decisionId = url.searchParams.get("decision_id") ?? undefined;
+        compute = async () => {
+          const delta = await d1GetMaterialChanges(env.DB, { sinceDate: since, afterSnapshotId, decisionId });
+          return {
+            generated_at: new Date().toISOString(),
+            since_date: since ?? null,
+            active_offers: listAll().length,
+            catalog_built_at: BUNDLED_GENERATED_AT,
+            ...delta,
+          };
+        };
       }
 
       // Path A: Atomic credit redemption via X-Benefits-Agent-Credit
@@ -573,25 +605,50 @@ export default {
     }
     if (pathname === "/api/graph/summary") return respondJson(200, await d1GetOpportunityGraphSummary(env.DB));
     if (pathname === "/api/traffic") return respondJson(200, await d1GetTrafficMeter(env.DB), { "cache-control": "public, max-age=30" });
-    if (pathname === "/api/changes") {
+    if (pathname === "/api/changes" || pathname === "/changelog.json") {
+      const since = url.searchParams.get("since") ?? undefined;
+      if (since && !/^\d{4}-\d{2}-\d{2}$/.test(since)) {
+        return respondJson(400, errorEnvelope("invalid_param", "since must be YYYY-MM-DD", "since"));
+      }
+      const afterRaw = url.searchParams.get("after_snapshot_id");
+      const afterSnapshotId = afterRaw && /^\d+$/.test(afterRaw) ? Number(afterRaw) : undefined;
+      const decisionId = url.searchParams.get("decision_id") ?? undefined;
+      const delta = await d1GetMaterialChanges(env.DB, { sinceDate: since, afterSnapshotId, decisionId });
       return respondJson(200, {
-        cursor: BUNDLED_BONUSES.length,
+        generated_at: new Date().toISOString(),
         catalog_built_at: BUNDLED_GENERATED_AT,
         active_offers: listAll().length,
-        has_material_changes: false,
-        affected_decision_ids: [],
-        changes: [],
-      });
+        ...delta,
+      }, { "cache-control": "no-store" });
+    }
+    const historyMatch = pathname.match(/^\/api\/history\/([A-Za-z0-9_-]+)$/);
+    if (historyMatch) {
+      const offerId = historyMatch[1];
+      const hist = await d1GetOfferHistory(env.DB, offerId);
+      if (!getBonusById(offerId) && hist.snapshot_count === 0) {
+        return respondJson(404, errorEnvelope("not_found", `Unknown offer_id: ${offerId}`, "id"));
+      }
+      return respondJson(200, hist, { "cache-control": "no-store" });
     }
 
     /* Discovery manifests & markdown */
     if (pathname === "/llms.txt") return respond(200, "text/plain; charset=utf-8", workerLlmsText(publicUrl));
+    if (pathname === "/llms-full.txt") return respond(200, "text/plain; charset=utf-8", workerLlmsFullText(publicUrl));
     if (pathname === "/openapi.json") return respondJson(200, openapiJson(publicUrl));
     if (pathname === "/server.json" || pathname === "/.well-known/mcp.json") return respondJson(200, serverJson(publicUrl));
+    if (pathname === "/.well-known/mcp/server-card.json") {
+      return respondJson(
+        200,
+        serverCard(
+          publicUrl,
+          WORKER_MCP_TOOLS.map((t) => ({ ...t, inputSchema: { type: "object", properties: {} } })),
+        ),
+      );
+    }
     if (pathname === "/.well-known/agent.json" || pathname === "/.well-known/agent-card.json") return respondJson(200, agentJson(publicUrl));
     if (pathname === "/.well-known/ard.json" || pathname === "/ai-catalog.json") return respondJson(200, ardJson(publicUrl));
     if (pathname === "/.well-known/ai-plugin-manifest.json") return respondJson(200, aiPluginManifest(publicUrl));
-    if (pathname === "/.well-known/x402.json") {
+    if (pathname === "/.well-known/x402.json" || pathname === "/.well-known/x402") {
       const cfg = resolveWorkerX402Config(env);
       return respondJson(200, {
         x402Version: 2,
