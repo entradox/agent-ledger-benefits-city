@@ -726,24 +726,24 @@
   {
     "id": "tradeup-acats-transfer-match-2000",
     "bank_or_issuer": "TradeUP (Marsco Investment Corp.)",
-    "product_name": "TradeUP 2%-3% ACATS Transfer Cashback Match (Up to $2,000)",
+    "product_name": "TradeUP ACATS Transfer Bonus (Up to $8,000)",
     "bonus_type": "brokerage",
-    "bonus_amount_usd": 200,
-    "bonus_max_usd": 2000,
+    "bonus_amount_usd": 150,
+    "bonus_max_usd": 8000,
     "bonus_points": null,
     "annual_fee_usd": null,
     "requirements": [
-      "Open a TradeUP account and initiate first ACATS transfer by 2026-12-31",
-      "Earn 2% cashback up to $1,000 (plus 1% extra up to $1,000 on $100k+ held 1 year) + up to $300 ACATS fee rebate"
+      "Open a TradeUP account and initiate a qualifying ACATS transfer between 2026-12-17 and 2027-02-28",
+      "Earn tiered cash bonuses from $150 up to $8,000 based on net transferred asset tier, plus ACATS fee reimbursement; hold transferred assets for the required maintenance period"
     ],
     "min_deposit_usd": 1,
     "direct_deposit_required": false,
-    "expiry_date": "2026-12-31",
+    "expiry_date": "2027-02-28",
     "states_available": "nationwide",
     "application_url": "https://www.tradeup.com/agreement/USA-Marsco-TransferPromotion",
     "affiliate_url": null,
     "source_url": "https://www.tradeup.com/agreement/USA-Marsco-TransferPromotion",
-    "last_verified_date": "2026-12-14",
+    "last_verified_date": "2026-12-17",
     "offer_history": [
       {
         "amount_usd": 200,
@@ -907,22 +907,22 @@
     "bank_or_issuer": "Wells Fargo / WellsTrade",
     "product_name": "Wells Fargo Premier Relationship Bonus (Linked WellsTrade / Advisors Eligible)",
     "bonus_type": "brokerage",
-    "bonus_amount_usd": 2000,
-    "bonus_max_usd": 2000,
+    "bonus_amount_usd": 2500,
+    "bonus_max_usd": 3500,
     "bonus_points": null,
     "annual_fee_usd": null,
     "requirements": [
-      "Open or upgrade to Wells Fargo Premier Checking in-branch with offer code by 2027-01-13",
-      "Bring $250,000+ in new assets into linked WellsTrade / Wells Fargo Advisors accounts by day 45 and maintain through day 90"
+      "Open or upgrade to Wells Fargo Premier Checking in-branch with offer code by 2027-01-12",
+      "Bring $250,000+ in new assets into linked WellsTrade / Wells Fargo Advisors accounts for $2,500 ($2,000 public) or $500,000+ for $3,500 by day 45 and maintain through day 90"
     ],
     "min_deposit_usd": 250000,
     "direct_deposit_required": false,
-    "expiry_date": "2027-01-13",
+    "expiry_date": "2027-01-12",
     "states_available": "nationwide",
     "application_url": "https://accountoffers.wellsfargo.com/premierbonus/",
     "affiliate_url": null,
     "source_url": "https://accountoffers.wellsfargo.com/premierbonus/",
-    "last_verified_date": "2026-12-14",
+    "last_verified_date": "2026-12-17",
     "offer_history": [
       {
         "amount_usd": 2000,
@@ -1034,6 +1034,325 @@
       "cooldown_months": null,
       "issuer_rules": [
         "Existing CIT Bank savings or eChecking customers only"
+      ]
+    }
+  },
+  {
+    "id": "coinbase-brokerage-transfer-match-5000",
+    "bank_or_issuer": "Coinbase",
+    "product_name": "Coinbase Brokerage 3%-5% Transfer Match",
+    "bonus_type": "brokerage",
+    "bonus_amount_usd": 3000,
+    "bonus_max_usd": 5000,
+    "bonus_points": null,
+    "annual_fee_usd": 49.99,
+    "requirements": [
+      "Opt in and transfer up to $100,000 in cash or crypto settling by 2027-01-04 for a 3% match (up to $3,000) with Coinbase One Basic ($49.99/yr) or 5% (up to $5,000) with Preferred/Premium ($359.88+/yr)",
+      "Paid upfront in USDC with a 3-year hold (unlocks 1/36 monthly while maintaining Coinbase One membership; ACATS stock transfers require Coinbase One card as of 2026-12-08)"
+    ],
+    "min_deposit_usd": 0,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-01-04",
+    "states_available": "nationwide",
+    "application_url": "https://www.doctorofcredit.com/coinbase-brokerage-3-transfer-match-on-up-to-100000-5-with-preferred-membership/",
+    "affiliate_url": null,
+    "source_url": "https://www.doctorofcredit.com/coinbase-brokerage-3-transfer-match-on-up-to-100000-5-with-preferred-membership/",
+    "last_verified_date": "2026-12-17",
+    "offer_history": [
+      {
+        "amount_usd": 3000,
+        "valid_from": "2026-12-17",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-17",
+      "sources": [
+        "https://www.doctorofcredit.com/coinbase-brokerage-3-transfer-match-on-up-to-100000-5-with-preferred-membership/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Requires active Coinbase One subscription for 3-year vesting period"
+      ]
+    }
+  },
+  {
+    "id": "citi-personal-wealth-management-5000",
+    "bank_or_issuer": "Citibank",
+    "product_name": "Citi Personal Wealth Management Brokerage Bonus",
+    "bonus_type": "brokerage",
+    "bonus_amount_usd": 500,
+    "bonus_max_usd": 5000,
+    "bonus_points": null,
+    "annual_fee_usd": 0,
+    "requirements": [
+      "Enroll a new or existing Citi Personal Wealth Management account via a Financial Advisor by 2026-12-31 (no-fee self-directed CPWM option qualifies)",
+      "Fund with New-to-Citi assets: $50k ($500), $200k ($1,000), $500k ($2,000), $1M ($3,000), or $2M+ ($5,000) and maintain through required holding period"
+    ],
+    "min_deposit_usd": 50000,
+    "direct_deposit_required": false,
+    "expiry_date": "2026-12-31",
+    "states_available": "nationwide",
+    "application_url": "https://www.doctorofcredit.com/citi-wealth-management-up-to-3500-bonus/",
+    "affiliate_url": null,
+    "source_url": "https://www.doctorofcredit.com/citi-wealth-management-up-to-3500-bonus/",
+    "last_verified_date": "2026-12-17",
+    "offer_history": [
+      {
+        "amount_usd": 500,
+        "valid_from": "2026-12-17",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-17",
+      "sources": [
+        "https://www.doctorofcredit.com/citi-wealth-management-up-to-3500-bonus/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "New-to-Citi assets required; advisor enrollment required"
+      ]
+    }
+  },
+  {
+    "id": "ally-invest-ira-match-5000",
+    "bank_or_issuer": "Ally Invest",
+    "product_name": "Ally Invest IRA Transfer & Contribution Match",
+    "bonus_type": "brokerage",
+    "bonus_amount_usd": 5000,
+    "bonus_max_usd": 5000,
+    "bonus_points": null,
+    "annual_fee_usd": 0,
+    "requirements": [
+      "Existing Ally customers (as of 2026-12-09) with no prior Ally Invest IRA open a new Traditional or Roth IRA by 2027-01-15 and fund within 60 days",
+      "Earn 2% match on cash-only IRA transfers/401(k) rollovers plus 3.5% match on 2026 and 2027 contributions (up to $5,000 combined cap; 5-year hold, no subscription fee)"
+    ],
+    "min_deposit_usd": 0,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-01-15",
+    "states_available": "nationwide",
+    "application_url": "https://www.ally.com/go/invest/promotion/ira-match-bonus",
+    "affiliate_url": null,
+    "source_url": "https://www.doctorofcredit.com/ally-invest-2-ira-transfer-match-5k-bonus-limit/",
+    "last_verified_date": "2026-12-17",
+    "offer_history": [
+      {
+        "amount_usd": 5000,
+        "valid_from": "2026-12-17",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-17",
+      "sources": [
+        "https://www.ally.com/go/invest/promotion/ira-match-bonus",
+        "https://www.doctorofcredit.com/ally-invest-2-ira-transfer-match-5k-bonus-limit/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Existing Ally customers as of 2026-12-09 with no prior Ally Invest IRA; 5-year hold"
+      ]
+    }
+  },
+  {
+    "id": "betterment-investing-bonus-1500",
+    "bank_or_issuer": "Betterment",
+    "product_name": "Betterment Automated Investing Bonus",
+    "bonus_type": "brokerage",
+    "bonus_amount_usd": 100,
+    "bonus_max_usd": 1500,
+    "bonus_points": null,
+    "annual_fee_usd": 0,
+    "requirements": [
+      "New customers earn $100 with a $500 deposit, or enroll in the tiered offer to earn up to $1,500 on net qualified deposits made within 45 days ($2,500+ for $100 up to $200,000+ for $1,500)",
+      "Subject to a 3-year holding period and Betterment's standard advisory fee ($5/mo or 0.25%/yr with $200/mo recurring deposits or $20k+ balance)"
+    ],
+    "min_deposit_usd": 500,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.betterment.com/investing",
+    "affiliate_url": null,
+    "source_url": "https://www.doctorofcredit.com/betterment-up-to-1000-investment-bonus-3-year-hold-period/",
+    "last_verified_date": "2026-12-17",
+    "offer_history": [
+      {
+        "amount_usd": 100,
+        "valid_from": "2026-12-17",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-17",
+      "sources": [
+        "https://www.betterment.com/investing",
+        "https://www.doctorofcredit.com/betterment-up-to-1000-investment-bonus-3-year-hold-period/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "3-year holding period"
+      ]
+    }
+  },
+  {
+    "id": "citi-self-invest-1000",
+    "bank_or_issuer": "Citibank",
+    "product_name": "Citi Self Invest Brokerage Bonus",
+    "bonus_type": "brokerage",
+    "bonus_amount_usd": 100,
+    "bonus_max_usd": 1000,
+    "bonus_points": null,
+    "annual_fee_usd": 0,
+    "requirements": [
+      "Fund a new or existing Citi Self Invest account with New-to-Citi funds: $10k ($100), $50k ($200), $200k ($500), or $500k+ ($1,000)",
+      "Maintain the qualifying balance through the 90-day maintenance period and enroll in eDelivery (limit 1 per individual)"
+    ],
+    "min_deposit_usd": 10000,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://online.citi.com/US/nga/citi-self-invest",
+    "affiliate_url": null,
+    "source_url": "https://www.doctorofcredit.com/targeted-citi-self-invest-up-to-500-brokerage-bonus/",
+    "last_verified_date": "2026-12-17",
+    "offer_history": [
+      {
+        "amount_usd": 100,
+        "valid_from": "2026-12-17",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-17",
+      "sources": [
+        "https://online.citi.com/US/nga/citi-self-invest",
+        "https://www.doctorofcredit.com/targeted-citi-self-invest-up-to-500-brokerage-bonus/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "90-day maintenance period; limit 1 per customer"
+      ]
+    }
+  },
+  {
+    "id": "plynk-dividend-match-500",
+    "bank_or_issuer": "Plynk",
+    "product_name": "Plynk Brokerage Dividend Match",
+    "bonus_type": "brokerage",
+    "bonus_amount_usd": 250,
+    "bonus_max_usd": 500,
+    "bonus_points": null,
+    "annual_fee_usd": 0,
+    "requirements": [
+      "Earn a 25% match on dividends earned in your Plynk brokerage account up to $250/year (free tier), or 50% up to $500/year with Plynk Premium ($3.99/mo)",
+      "Stocks and non-daily-accrual ETFs must be held 30+ days before ex-dividend date (daily-accrual funds like SGOV qualify without 30-day hold); paid monthly"
+    ],
+    "min_deposit_usd": 0,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.doctorofcredit.com/plynk-brokerage-25-bonus-on-earned-dividends-250-annual-max/",
+    "affiliate_url": null,
+    "source_url": "https://www.doctorofcredit.com/plynk-brokerage-25-bonus-on-earned-dividends-250-annual-max/",
+    "last_verified_date": "2026-12-17",
+    "offer_history": [
+      {
+        "amount_usd": 250,
+        "valid_from": "2026-12-17",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-17",
+      "sources": [
+        "https://www.doctorofcredit.com/plynk-brokerage-25-bonus-on-earned-dividends-250-annual-max/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Fidelity-owned platform; annual dividend match cap"
+      ]
+    }
+  },
+  {
+    "id": "webull-finder-bonus-160",
+    "bank_or_issuer": "Webull",
+    "product_name": "Webull Brokerage Bonus (via Finder)",
+    "bonus_type": "brokerage",
+    "bonus_amount_usd": 20,
+    "bonus_max_usd": 160,
+    "bonus_points": null,
+    "annual_fee_usd": 0,
+    "requirements": [
+      "Open a new Webull account via Finder and make a single first deposit of $100-$999.99 ($20 digital Visa) or $1,000+ ($160 reward) settling by 2027-01-08",
+      "Hold deposit until 2027-03-10; stacks with Webull's 10 free fractional shares ($3-$300 each) and 1 month of Webull Premium"
+    ],
+    "min_deposit_usd": 100,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-01-08",
+    "states_available": "nationwide",
+    "application_url": "https://www.finder.com/investments/finder-x-webull-reward-08-26-26",
+    "affiliate_url": null,
+    "source_url": "https://www.finder.com/investments/finder-webull-promotion-terms-and-conditions",
+    "last_verified_date": "2026-12-17",
+    "offer_history": [
+      {
+        "amount_usd": 20,
+        "valid_from": "2026-12-17",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-17",
+      "sources": [
+        "https://www.finder.com/investments/finder-x-webull-reward-08-26-26",
+        "https://www.finder.com/investments/finder-webull-promotion-terms-and-conditions"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Must open via Finder link; hold through 2027-03-10"
       ]
     }
   }

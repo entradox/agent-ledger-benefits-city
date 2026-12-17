@@ -357,21 +357,20 @@
     "annual_fee_usd": 0,
     "application_url": "https://creditcards.chase.com/cash-back-credit-cards/freedom/flex",
     "bank_or_issuer": "Chase",
-    "bonus_amount_usd": 250,
+    "bonus_amount_usd": 200,
     "bonus_points": null,
     "bonus_type": "credit_card",
     "direct_deposit_required": false,
     "eligibility": null,
     "expiry_date": null,
     "id": "chase-freedom-flex-250",
-    "last_verified_date": "2026-12-14",
+    "last_verified_date": "2026-12-17",
     "min_deposit_usd": null,
     "offer_history": [],
     "product_name": "Freedom Flex",
     "requirements": [
-      "Earn a $250 bonus after you spend $500 on purchases in the first 3 months from account opening",
-      "Limited-time promotion; Chase's page states no end date, so re-check before applying",
-      "No annual fee"
+      "Earn a $200 bonus (20,000 Ultimate Rewards points) after you spend $500 on purchases in the first 3 months from account opening",
+      "No annual fee; Chase 5/24 applies"
     ],
     "source_url": "https://creditcards.chase.com/cash-back-credit-cards/freedom/flex",
     "states_available": "nationwide",
@@ -593,23 +592,21 @@
     "annual_fee_usd": 150,
     "application_url": "https://www.theexplorercard.com",
     "bank_or_issuer": "Chase",
-    "bonus_amount_usd": 1305,
-    "bonus_points": 90000,
+    "bonus_amount_usd": 1160,
+    "bonus_points": 80000,
     "bonus_type": "credit_card",
     "direct_deposit_required": false,
     "eligibility": null,
     "expiry_date": null,
     "id": "chase-united-explorer-90000",
-    "last_verified_date": "2026-10-06",
+    "last_verified_date": "2026-12-17",
     "min_deposit_usd": null,
     "offer_history": [],
     "product_name": "United Explorer Card",
     "requirements": [
-      "Earn 75,000 bonus miles after you spend $3,000 on purchases in the first 3 months of account opening",
-      "Plus 10,000 bonus miles after adding an authorized user in the first 3 months",
-      "Plus 5,000 bonus miles when you use a United agent's promotional code (targeted; most applicants will not see this)",
-      "90,000 miles valued ~$1,305 at 1.45 cents per mile (TPG September 2026 valuation)",
-      "No card and no new Cardmember bonus for this card in the past 24 months; Chase 5/24 applies"
+      "Earn 70,000 bonus miles after you spend $3,000 on purchases in the first 3 months of account opening",
+      "Plus 10,000 bonus miles after adding an authorized user and making a purchase in the first 3 months (80,000 miles total)",
+      "80,000 miles valued ~$1,160 at 1.45 cents per mile; Chase 5/24 applies"
     ],
     "source_url": "https://www.doctorofcredit.com/chase-united-explorer-70000-85000-miles-signup-bonus/",
     "states_available": "nationwide",
@@ -774,12 +771,12 @@
     ],
     "min_deposit_usd": null,
     "direct_deposit_required": false,
-    "expiry_date": null,
+    "expiry_date": "2026-12-17",
     "states_available": "nationwide",
     "application_url": "https://creditcards.chase.com/travel-credit-cards/world-of-hyatt-credit-card",
     "affiliate_url": null,
     "source_url": "https://creditcards.chase.com/travel-credit-cards/world-of-hyatt-credit-card",
-    "last_verified_date": "2026-12-14",
+    "last_verified_date": "2026-12-17",
     "offer_history": [
       {
         "amount_usd": 800,
@@ -794,7 +791,7 @@
         "https://creditcards.chase.com/travel-credit-cards/world-of-hyatt-credit-card"
       ]
     },
-    "status": "active",
+    "status": "expired",
     "eligibility": {
       "new_to_bank": false,
       "once_per_lifetime": false,
@@ -2236,6 +2233,778 @@
         "https://creditcards.wellsfargo.com/reflect-visa-credit-card/"
       ],
       "verified_at": "2026-10-15"
+    }
+  },
+  {
+    "id": "chase-world-of-hyatt-45k",
+    "bank_or_issuer": "Chase",
+    "product_name": "The World of Hyatt Credit Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 450,
+    "bonus_max_usd": 675,
+    "bonus_points": 45000,
+    "annual_fee_usd": 95,
+    "requirements": [
+      "Earn 30,000 bonus points after spending $3,000 on purchases in the first 3 months from account opening",
+      "Plus earn up to 15,000 additional bonus points (2x total on 1x purchases up to $15,000) in the first 6 months (45,000 points total)",
+      "Replaced the 4 Free Nights offer on 2026-12-17; includes annual Category 1-4 free night; Chase 5/24 applies"
+    ],
+    "min_deposit_usd": 3000,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://creditcards.chase.com/travel-credit-cards/world-of-hyatt-credit-card",
+    "affiliate_url": null,
+    "source_url": "https://frequentmiler.com/world-of-hyatt-card-welcome-offer-up-to-45k-bonus-points/",
+    "last_verified_date": "2026-12-17",
+    "offer_history": [
+      {
+        "amount_usd": 450,
+        "valid_from": "2026-12-17",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-17",
+      "sources": [
+        "https://creditcards.chase.com/travel-credit-cards/world-of-hyatt-credit-card",
+        "https://frequentmiler.com/world-of-hyatt-card-welcome-offer-up-to-45k-bonus-points/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": 24,
+      "issuer_rules": [
+        "Chase 5/24 applies",
+        "24-month bonus cooldown on this card"
+      ]
+    }
+  },
+  {
+    "id": "chase-sapphire-reserve-for-business-200k",
+    "bank_or_issuer": "Chase",
+    "product_name": "Chase Sapphire Reserve for Business",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 4000,
+    "bonus_max_usd": null,
+    "bonus_points": 200000,
+    "annual_fee_usd": 795,
+    "requirements": [
+      "Earn 200,000 Ultimate Rewards points after spending $30,000 on purchases within the first 6 months from account opening",
+      "Includes $300 annual travel credit, $500 annual The Edit hotel credit (increasing to $1,000 Jan 1, 2027), $200 Google Workspace credit, and Sapphire Lounge access"
+    ],
+    "min_deposit_usd": 30000,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.doctorofcredit.com/chase-sapphire-reserve-business-200k-point-sign-up-bonus-795-annual-fee/",
+    "affiliate_url": null,
+    "source_url": "https://www.doctorofcredit.com/chase-sapphire-reserve-business-200k-point-sign-up-bonus-795-annual-fee/",
+    "last_verified_date": "2026-12-17",
+    "offer_history": [
+      {
+        "amount_usd": 4000,
+        "valid_from": "2026-12-17",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-17",
+      "sources": [
+        "https://www.doctorofcredit.com/chase-sapphire-reserve-business-200k-point-sign-up-bonus-795-annual-fee/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Chase 5/24 applies for approval (does not add to 5/24 count)"
+      ]
+    }
+  },
+  {
+    "id": "bilt-palladium-50k",
+    "bank_or_issuer": "Bilt",
+    "product_name": "Bilt Palladium Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 1300,
+    "bonus_max_usd": null,
+    "bonus_points": 50000,
+    "annual_fee_usd": 495,
+    "requirements": [
+      "Earn 50,000 Bilt Points, Gold Status, and $300 in Bilt Cash after spending $4,000 on everyday (non-housing) purchases in the first 90 days",
+      "Includes $400 annual Bilt Travel hotel credit, $200 annual Bilt Cash, and Priority Pass; accounts opened by 2026-12-31 retain 4% Bilt Cash earning option"
+    ],
+    "min_deposit_usd": 4000,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://thepointsguy.com/credit-cards/bilt-palladium-card",
+    "affiliate_url": null,
+    "source_url": "https://thepointsguy.com/credit-cards/bilt-palladium-card",
+    "last_verified_date": "2026-12-17",
+    "offer_history": [
+      {
+        "amount_usd": 1300,
+        "valid_from": "2026-12-17",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-17",
+      "sources": [
+        "https://thepointsguy.com/credit-cards/bilt-palladium-card"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Everyday non-housing spend required for welcome bonus"
+      ]
+    }
+  },
+  {
+    "id": "bofa-atmos-rewards-summit-80k",
+    "bank_or_issuer": "Bank of America",
+    "product_name": "Atmos Rewards Summit Visa Infinite Credit Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 1680,
+    "bonus_max_usd": null,
+    "bonus_points": 80000,
+    "annual_fee_usd": 395,
+    "requirements": [
+      "Earn 80,000 Atmos Rewards bonus points plus a 25,000-point Global Companion Award after spending $4,000 on purchases within the first 90 days",
+      "Includes 8 Alaska Lounge passes/year (2/quarter), 10,000 annual status points, and 3x points on Alaska/Hawaiian Airlines, dining, and foreign purchases"
+    ],
+    "min_deposit_usd": 4000,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.bankofamerica.com/credit-cards/products/alaska-airlines-infinite-credit-card/",
+    "affiliate_url": null,
+    "source_url": "https://thepointsguy.com/credit-cards/atmos-rewards-best-welcome-offers",
+    "last_verified_date": "2026-12-17",
+    "offer_history": [
+      {
+        "amount_usd": 1680,
+        "valid_from": "2026-12-17",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-17",
+      "sources": [
+        "https://www.bankofamerica.com/credit-cards/products/alaska-airlines-infinite-credit-card/",
+        "https://thepointsguy.com/credit-cards/atmos-rewards-best-welcome-offers"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Bank of America 2/3/4 rule applies"
+      ]
+    }
+  },
+  {
+    "id": "bofa-atmos-rewards-business-90k",
+    "bank_or_issuer": "Bank of America",
+    "product_name": "Atmos Rewards Visa Signature Business Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 1440,
+    "bonus_max_usd": null,
+    "bonus_points": 90000,
+    "annual_fee_usd": 195,
+    "requirements": [
+      "Earn 90,000 Atmos Rewards bonus points after spending $6,000 on purchases within the first 90 days of account opening",
+      "Flat $195 company annual fee ($0 employee cards), 4 annual Alaska Lounge passes, free checked bag for up to 6 guests, and 10x on Atmos for Business flights"
+    ],
+    "min_deposit_usd": 6000,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.alaskaair.com/atmosrewards/content/credit-cards/visa-small-business",
+    "affiliate_url": null,
+    "source_url": "https://thepointsguy.com/credit-cards/atmos-rewards-best-welcome-offers",
+    "last_verified_date": "2026-12-17",
+    "offer_history": [
+      {
+        "amount_usd": 1440,
+        "valid_from": "2026-12-17",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-17",
+      "sources": [
+        "https://www.alaskaair.com/atmosrewards/content/credit-cards/visa-small-business",
+        "https://thepointsguy.com/credit-cards/atmos-rewards-best-welcome-offers"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Bank of America business card underwriting"
+      ]
+    }
+  },
+  {
+    "id": "amex-delta-skymiles-platinum-90k",
+    "bank_or_issuer": "American Express",
+    "product_name": "Delta SkyMiles Platinum American Express Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 1080,
+    "bonus_max_usd": null,
+    "bonus_points": 90000,
+    "annual_fee_usd": 350,
+    "requirements": [
+      "Eligible applicants can earn as high as 90,000 bonus Delta SkyMiles after spending $3,000 on purchases in the first 6 months (exact offer shown prior to credit pull)",
+      "Includes annual companion certificate, first checked bag free, and $2,500 MQD Headstart"
+    ],
+    "min_deposit_usd": 3000,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://thepointsguy.com/credit-cards/delta-amex-current-offers",
+    "affiliate_url": null,
+    "source_url": "https://thepointsguy.com/credit-cards/delta-amex-current-offers",
+    "last_verified_date": "2026-12-17",
+    "offer_history": [
+      {
+        "amount_usd": 1080,
+        "valid_from": "2026-12-17",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-17",
+      "sources": [
+        "https://thepointsguy.com/credit-cards/delta-amex-current-offers"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": true,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Amex once-per-lifetime & Delta family rule applies"
+      ]
+    }
+  },
+  {
+    "id": "amex-delta-skymiles-platinum-business-100k",
+    "bank_or_issuer": "American Express",
+    "product_name": "Delta SkyMiles Platinum Business American Express Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 1200,
+    "bonus_max_usd": null,
+    "bonus_points": 100000,
+    "annual_fee_usd": 350,
+    "requirements": [
+      "Eligible business applicants can earn as high as 100,000 bonus Delta SkyMiles after spending $10,000 on purchases in the first 6 months (exact offer shown prior to credit pull)",
+      "Includes $200 Delta Stays credit, $120 Resy credit, $120 rideshare credit, and annual companion certificate"
+    ],
+    "min_deposit_usd": 10000,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://thepointsguy.com/credit-cards/delta-amex-current-offers",
+    "affiliate_url": null,
+    "source_url": "https://thepointsguy.com/credit-cards/delta-amex-current-offers",
+    "last_verified_date": "2026-12-17",
+    "offer_history": [
+      {
+        "amount_usd": 1200,
+        "valid_from": "2026-12-17",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-17",
+      "sources": [
+        "https://thepointsguy.com/credit-cards/delta-amex-current-offers"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": true,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Amex once-per-lifetime rule applies"
+      ]
+    }
+  },
+  {
+    "id": "chase-ihg-one-rewards-premier-select-150k",
+    "bank_or_issuer": "Chase",
+    "product_name": "IHG One Rewards Premier Select Credit Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 900,
+    "bonus_max_usd": null,
+    "bonus_points": 150000,
+    "annual_fee_usd": 350,
+    "requirements": [
+      "Earn 150,000 bonus points after spending $4,000 on purchases in the first 3 months from account opening",
+      "Includes Platinum Elite status, 60,000-point anniversary free night, up to $300/yr IHG F&B credits ($75/quarter), $200 annual airline credit, and 4th reward night free"
+    ],
+    "min_deposit_usd": 4000,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://thepointsguy.com/credit-cards/ihg-rewards-credit-card-offers",
+    "affiliate_url": null,
+    "source_url": "https://thepointsguy.com/credit-cards/ihg-rewards-credit-card-offers",
+    "last_verified_date": "2026-12-17",
+    "offer_history": [
+      {
+        "amount_usd": 900,
+        "valid_from": "2026-12-17",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-17",
+      "sources": [
+        "https://thepointsguy.com/credit-cards/ihg-rewards-credit-card-offers"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": 24,
+      "issuer_rules": [
+        "Chase 5/24 applies; 24-month IHG bonus cooldown"
+      ]
+    }
+  },
+  {
+    "id": "chase-ihg-one-rewards-business-150k",
+    "bank_or_issuer": "Chase",
+    "product_name": "IHG One Rewards Business Credit Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 900,
+    "bonus_max_usd": null,
+    "bonus_points": 150000,
+    "annual_fee_usd": 200,
+    "requirements": [
+      "Earn 150,000 bonus points after spending $4,000 on purchases in the first 3 months from account opening (formerly IHG One Rewards Premier Business)",
+      "Includes Platinum Elite status, 15 annual Elite Night Credits, and 4th reward night free"
+    ],
+    "min_deposit_usd": 4000,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://thepointsguy.com/credit-cards/ihg-rewards-credit-card-offers",
+    "affiliate_url": null,
+    "source_url": "https://thepointsguy.com/credit-cards/ihg-rewards-credit-card-offers",
+    "last_verified_date": "2026-12-17",
+    "offer_history": [
+      {
+        "amount_usd": 900,
+        "valid_from": "2026-12-17",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-17",
+      "sources": [
+        "https://thepointsguy.com/credit-cards/ihg-rewards-credit-card-offers"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": 24,
+      "issuer_rules": [
+        "Chase 5/24 applies for approval; 24-month cooldown"
+      ]
+    }
+  },
+  {
+    "id": "barclays-wyndham-rewards-earner-premier-120k",
+    "bank_or_issuer": "Barclays",
+    "product_name": "Wyndham Rewards Earner Premier Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 990,
+    "bonus_max_usd": 1320,
+    "bonus_points": 120000,
+    "annual_fee_usd": 395,
+    "requirements": [
+      "Earn 90,000 bonus points after spending $6,000 on purchases and paying the $395 annual fee within the first 120 days",
+      "Plus 30,000 bonus points after spending $750 at Hotels by Wyndham within 180 days (120,000 pts total); includes Diamond status, 30,000 anniversary pts, and $385 in annual credits"
+    ],
+    "min_deposit_usd": 6000,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://cards.barclaycardus.com/banking/cards/wyndham-rewards-earner-premier-card/",
+    "affiliate_url": null,
+    "source_url": "https://www.doctorofcredit.com/barclays-launches-new-wyndham-rewards-earner-premier-card-395-fee-120000-points-bonus-and-some-credits/",
+    "last_verified_date": "2026-12-17",
+    "offer_history": [
+      {
+        "amount_usd": 990,
+        "valid_from": "2026-12-17",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-17",
+      "sources": [
+        "https://cards.barclaycardus.com/banking/cards/wyndham-rewards-earner-premier-card/",
+        "https://www.doctorofcredit.com/barclays-launches-new-wyndham-rewards-earner-premier-card-395-fee-120000-points-bonus-and-some-credits/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Barclays 6/24 soft rule"
+      ]
+    }
+  },
+  {
+    "id": "barclays-jetblue-plus-60k",
+    "bank_or_issuer": "Barclays",
+    "product_name": "JetBlue Plus Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 840,
+    "bonus_max_usd": null,
+    "bonus_points": 60000,
+    "annual_fee_usd": 99,
+    "requirements": [
+      "Earn 60,000 bonus TrueBlue points after spending $1,000 on purchases and paying the $99 annual fee in full within the first 90 days",
+      "Includes first checked bag free for you and up to 3 companions, 5,000 anniversary points, 10% award rebate, and $100 annual JetBlue Vacations credit"
+    ],
+    "min_deposit_usd": 1000,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://cards.barclaycardus.com/banking/cards/jetblue-plus-card/",
+    "affiliate_url": null,
+    "source_url": "https://www.nerdwallet.com/credit-cards/learn/which-new-jetblue-card-right-for-you",
+    "last_verified_date": "2026-12-17",
+    "offer_history": [
+      {
+        "amount_usd": 840,
+        "valid_from": "2026-12-17",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-17",
+      "sources": [
+        "https://cards.barclaycardus.com/banking/cards/jetblue-plus-card/",
+        "https://www.nerdwallet.com/credit-cards/learn/which-new-jetblue-card-right-for-you"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Barclays 6/24 soft rule"
+      ]
+    }
+  },
+  {
+    "id": "us-bank-business-altitude-connect-75k",
+    "bank_or_issuer": "U.S. Bank",
+    "product_name": "U.S. Bank Business Altitude Connect Visa Signature Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 750,
+    "bonus_max_usd": null,
+    "bonus_points": 75000,
+    "annual_fee_usd": 0,
+    "requirements": [
+      "Earn 75,000 bonus points ($750 value) after spending $6,000 on the Account Owner's card in the first 180 days (employee card spend excluded)",
+      "$0 intro annual fee for the first year, then $95/yr; includes 4 Priority Pass visits/year and 4x on travel, gas, and EV charging"
+    ],
+    "min_deposit_usd": 6000,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.nerdwallet.com/business/credit-cards/reviews/us-bank-business-altitude-connect",
+    "affiliate_url": null,
+    "source_url": "https://www.nerdwallet.com/business/credit-cards/reviews/us-bank-business-altitude-connect",
+    "last_verified_date": "2026-12-17",
+    "offer_history": [
+      {
+        "amount_usd": 750,
+        "valid_from": "2026-12-17",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-17",
+      "sources": [
+        "https://www.nerdwallet.com/business/credit-cards/reviews/us-bank-business-altitude-connect"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Account Owner spend only counts toward bonus"
+      ]
+    }
+  },
+  {
+    "id": "chase-southwest-rapid-rewards-priority-60k",
+    "bank_or_issuer": "Chase",
+    "product_name": "Southwest Rapid Rewards Priority Credit Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 750,
+    "bonus_max_usd": null,
+    "bonus_points": 60000,
+    "annual_fee_usd": 229,
+    "requirements": [
+      "Earn 60,000 bonus points after spending $2,000 on purchases in the first 3 months from account opening",
+      "Includes 7,500 anniversary points, Group 5 priority boarding, preferred seat selection at booking, and unlimited extra-legroom upgrades within 48 hours of departure"
+    ],
+    "min_deposit_usd": 2000,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://thepointsguy.com/credit-cards/southwest-cards-current-offers",
+    "affiliate_url": null,
+    "source_url": "https://thepointsguy.com/credit-cards/southwest-cards-current-offers",
+    "last_verified_date": "2026-12-17",
+    "offer_history": [
+      {
+        "amount_usd": 750,
+        "valid_from": "2026-12-17",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-17",
+      "sources": [
+        "https://thepointsguy.com/credit-cards/southwest-cards-current-offers"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": 24,
+      "issuer_rules": [
+        "Chase 5/24 applies; 24-month Southwest personal card cooldown"
+      ]
+    }
+  },
+  {
+    "id": "capital-one-spark-cash-1000",
+    "bank_or_issuer": "Capital One",
+    "product_name": "Capital One Spark Cash",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 1000,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": 0,
+    "requirements": [
+      "Earn a $1,000 cash bonus after spending $10,000 on purchases within 3 months of account opening",
+      "$0 intro annual fee for the first year, then $95/yr; unlimited 2% cash back on every purchase with no foreign transaction fees"
+    ],
+    "min_deposit_usd": 10000,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.nerdwallet.com/business/credit-cards/best/capital-one",
+    "affiliate_url": null,
+    "source_url": "https://www.nerdwallet.com/business/credit-cards/best/capital-one",
+    "last_verified_date": "2026-12-17",
+    "offer_history": [
+      {
+        "amount_usd": 1000,
+        "valid_from": "2026-12-17",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-17",
+      "sources": [
+        "https://www.nerdwallet.com/business/credit-cards/best/capital-one"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Capital One pulls all 3 credit bureaus; reports to personal credit"
+      ]
+    }
+  },
+  {
+    "id": "capital-one-spark-cash-select-750",
+    "bank_or_issuer": "Capital One",
+    "product_name": "Capital One Spark Cash Select",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 750,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": 0,
+    "requirements": [
+      "Earn a $750 cash bonus after spending $6,000 on purchases in the first 3 months of account opening",
+      "$0 annual fee, 0% intro APR for 9 months, and unlimited 1.5% cash back on all purchases (5% on Capital One Business Travel)"
+    ],
+    "min_deposit_usd": 6000,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.nerdwallet.com/business/credit-cards/best/capital-one",
+    "affiliate_url": null,
+    "source_url": "https://www.nerdwallet.com/business/credit-cards/best/capital-one",
+    "last_verified_date": "2026-12-17",
+    "offer_history": [
+      {
+        "amount_usd": 750,
+        "valid_from": "2026-12-17",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-17",
+      "sources": [
+        "https://www.nerdwallet.com/business/credit-cards/best/capital-one"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Capital One business underwriting"
+      ]
+    }
+  },
+  {
+    "id": "chase-world-of-hyatt-business-70k",
+    "bank_or_issuer": "Chase",
+    "product_name": "World of Hyatt Business Credit Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 1120,
+    "bonus_max_usd": null,
+    "bonus_points": 70000,
+    "annual_fee_usd": 199,
+    "requirements": [
+      "Earn 70,000 bonus points after spending $7,000 on purchases within the first 3 months from account opening",
+      "Includes Discoverist status for you and up to 5 employees, up to $100 in Hyatt statement credits, and 10% points rebate after $50,000 calendar-year spend"
+    ],
+    "min_deposit_usd": 7000,
+    "direct_deposit_required": false,
+    "expiry_date": null,
+    "states_available": "nationwide",
+    "application_url": "https://www.doctorofcredit.com/chase-world-of-hyatt-business-card-70000-points-with-7000-spend/",
+    "affiliate_url": null,
+    "source_url": "https://www.doctorofcredit.com/chase-world-of-hyatt-business-card-70000-points-with-7000-spend/",
+    "last_verified_date": "2026-12-17",
+    "offer_history": [
+      {
+        "amount_usd": 1120,
+        "valid_from": "2026-12-17",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-17",
+      "sources": [
+        "https://www.doctorofcredit.com/chase-world-of-hyatt-business-card-70000-points-with-7000-spend/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Chase 5/24 applies for approval (does not add to 5/24)"
+      ]
+    }
+  },
+  {
+    "id": "amex-marriott-bonvoy-bevy-150k",
+    "bank_or_issuer": "American Express",
+    "product_name": "Marriott Bonvoy Bevy American Express Card",
+    "bonus_type": "credit_card",
+    "bonus_amount_usd": 1350,
+    "bonus_max_usd": null,
+    "bonus_points": 150000,
+    "annual_fee_usd": 250,
+    "requirements": [
+      "Earn 150,000 bonus points plus a $250 statement credit after spending $5,000 on purchases within the first 6 months (expires 2027-01-13)",
+      "Includes Marriott Gold Elite status, 15 annual Elite Night Credits, and 1,000 bonus points per stay"
+    ],
+    "min_deposit_usd": 5000,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-01-13",
+    "states_available": "nationwide",
+    "application_url": "https://www.doctorofcredit.com/american-express-marriott-bonvoy-bevy-card-150000-point-bonus-250-credit/",
+    "affiliate_url": null,
+    "source_url": "https://www.doctorofcredit.com/american-express-marriott-bonvoy-bevy-card-150000-point-bonus-250-credit/",
+    "last_verified_date": "2026-12-17",
+    "offer_history": [
+      {
+        "amount_usd": 1350,
+        "valid_from": "2026-12-17",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-17",
+      "sources": [
+        "https://www.doctorofcredit.com/american-express-marriott-bonvoy-bevy-card-150000-point-bonus-250-credit/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": false,
+      "once_per_lifetime": true,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Amex once-per-lifetime & Marriott family eligibility rules apply"
+      ]
     }
   }
 ]

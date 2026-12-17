@@ -636,5 +636,186 @@
         "Massachusetts service area only"
       ]
     }
+  },
+  {
+    "id": "citi-deposit-tier-checking-savings-4000",
+    "bank_or_issuer": "Citibank",
+    "product_name": "Citi Regular Checking & Citi Savings Deposit-Tier Bonus",
+    "bonus_type": "savings",
+    "bonus_amount_usd": 500,
+    "bonus_max_usd": 4000,
+    "bonus_points": null,
+    "annual_fee_usd": 0,
+    "requirements": [
+      "Open a new Citi Regular Checking account (and optional new Citi Savings within 45 days) by 2027-01-11 and deposit Qualifying New Funds within 45 days",
+      "Maintain minimum balance across days 46-90: $30,000 ($500), $200,000 ($2,000), or $1,000,000 ($4,000); monthly fee waived with $30k+ balance"
+    ],
+    "min_deposit_usd": 30000,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-01-11",
+    "states_available": "nationwide",
+    "application_url": "https://www.hustlermoneyblog.com/citibank-checking-bonus/",
+    "affiliate_url": null,
+    "source_url": "https://www.hustlermoneyblog.com/citibank-checking-bonus/",
+    "last_verified_date": "2026-12-17",
+    "offer_history": [
+      {
+        "amount_usd": 500,
+        "valid_from": "2026-12-17",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-17",
+      "sources": [
+        "https://www.hustlermoneyblog.com/citibank-checking-bonus/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Qualifying New Funds maintained days 46-90"
+      ]
+    }
+  },
+  {
+    "id": "wells-fargo-premier-relationship-3500",
+    "bank_or_issuer": "Wells Fargo",
+    "product_name": "Wells Fargo Premier Checking & Linked Savings/Investments",
+    "bonus_type": "savings",
+    "bonus_amount_usd": 2000,
+    "bonus_max_usd": 3500,
+    "bonus_points": null,
+    "annual_fee_usd": 0,
+    "requirements": [
+      "Open or upgrade to Wells Fargo Premier Checking in-branch by 2027-01-12 and bring new deposits/investments to qualifying linked savings or investment accounts by day 45",
+      "Maintain through day 90: $250,000+ earns $2,000 public ($2,500 targeted) or $500,000+ earns $3,500 ($35/mo fee waived with $250k+ linked balance)"
+    ],
+    "min_deposit_usd": 250000,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-01-12",
+    "states_available": "nationwide",
+    "application_url": "https://www.doctorofcredit.com/wells-fargo-premier-2500-bank-or-investing-bonus-requires-250000-in-cash-assets/",
+    "affiliate_url": null,
+    "source_url": "https://www.doctorofcredit.com/wells-fargo-premier-2500-bank-or-investing-bonus-requires-250000-in-cash-assets/",
+    "last_verified_date": "2026-12-17",
+    "offer_history": [
+      {
+        "amount_usd": 2000,
+        "valid_from": "2026-12-17",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-17",
+      "sources": [
+        "https://www.doctorofcredit.com/wells-fargo-premier-2500-bank-or-investing-bonus-requires-250000-in-cash-assets/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "In-branch enrollment required; linked savings eligible"
+      ]
+    }
+  },
+  {
+    "id": "cit-bank-platinum-savings-boost85",
+    "bank_or_issuer": "CIT Bank",
+    "product_name": "Platinum Savings (BOOST85 +0.85% APY Boost)",
+    "bonus_type": "savings",
+    "bonus_amount_usd": 0,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": 0,
+    "requirements": [
+      "Open or enroll a CIT Bank Platinum Savings account with promo code BOOST85 ($100 min opening deposit) between 2026-12-16 and 2027-03-31",
+      "Earn a +0.85% APY boost for 6 months (4.60% APY on balances $400-$9,999,999); no monthly fee or hold period (BOOST60 +0.60% APY on $5k+ also live)"
+    ],
+    "min_deposit_usd": 400,
+    "direct_deposit_required": false,
+    "expiry_date": "2027-03-31",
+    "states_available": "nationwide",
+    "application_url": "https://www.cit.com/cit-bank/platinum-savings/boost85",
+    "affiliate_url": null,
+    "source_url": "https://www.hustlermoneyblog.com/cit-bank-promotions/",
+    "last_verified_date": "2026-12-17",
+    "offer_history": [
+      {
+        "amount_usd": 0,
+        "valid_from": "2026-12-17",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "issuer_page",
+      "verified_at": "2026-12-17",
+      "sources": [
+        "https://www.cit.com/cit-bank/platinum-savings/boost85",
+        "https://www.hustlermoneyblog.com/cit-bank-promotions/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "6-month APY boost rather than flat cash bonus; $400+ balance for 4.60% APY"
+      ]
+    }
+  },
+  {
+    "id": "ally-bank-online-savings-100",
+    "bank_or_issuer": "Ally Bank",
+    "product_name": "Ally Bank Online Savings Account",
+    "bonus_type": "savings",
+    "bonus_amount_usd": 100,
+    "bonus_max_usd": null,
+    "bonus_points": null,
+    "annual_fee_usd": 0,
+    "requirements": [
+      "Enroll and open a new Ally Bank Savings account by 2026-12-31 (within 30 days of enrollment) and set up a monthly automated recurring transfer within 30 days",
+      "Complete at least 3 consecutive monthly automated recurring transfers (or qualifying direct deposits) to earn $100 within 30 days of the 3rd transfer ($0 monthly fee)"
+    ],
+    "min_deposit_usd": 0,
+    "direct_deposit_required": false,
+    "expiry_date": "2026-12-31",
+    "states_available": "nationwide",
+    "application_url": "https://www.hustlermoneyblog.com/ally-bank-promotions/",
+    "affiliate_url": null,
+    "source_url": "https://www.hustlermoneyblog.com/ally-bank-promotions/",
+    "last_verified_date": "2026-12-17",
+    "offer_history": [
+      {
+        "amount_usd": 100,
+        "valid_from": "2026-12-17",
+        "valid_to": null
+      }
+    ],
+    "verification": {
+      "method": "aggregator_consensus",
+      "verified_at": "2026-12-17",
+      "sources": [
+        "https://www.hustlermoneyblog.com/ally-bank-promotions/"
+      ]
+    },
+    "status": "active",
+    "eligibility": {
+      "new_to_bank": true,
+      "once_per_lifetime": false,
+      "cooldown_months": null,
+      "issuer_rules": [
+        "Must enroll via promo page before opening"
+      ]
+    }
   }
 ]
