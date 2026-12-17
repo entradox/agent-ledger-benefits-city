@@ -46,20 +46,21 @@ import {
   d1SubmitCandidate,
   type D1DatabaseLike,
 } from "./worker-d1.js";
+import {
+  executeWorkerX402,
+  resolveWorkerX402Config,
+  type WorkerX402Env,
+} from "./worker-x402.js";
 
 // Hydrate the verified in-memory catalog once per Worker isolate.
 setInMemoryBonuses(BUNDLED_BONUSES);
 
-export interface WorkerEnv {
+export interface WorkerEnv extends WorkerX402Env {
   DB?: D1DatabaseLike;
   ASSETS?: { fetch(request: Request): Promise<Response> };
   BASE_PATH?: string;
   PUBLIC_URL?: string;
   COVERAGE_STATE_CU_TAIL?: string;
-  X402_NETWORK?: string;
-  X402_PAY_TO?: string;
-  X402_VERIFIED_ROUTES?: string;
-  X402_ENABLED?: string;
 }
 
 export interface ExecutionContextLike {
@@ -326,30 +327,11 @@ async function handleWorkerMcp(req: Request, env: WorkerEnv, publicUrl: string):
   return respondJson(200, { jsonrpc: "2.0", id, error: { code: -32601, message: `Method not found: ${method}` } });
 }
 
-function buildX402Challenge(publicUrl: string, routePath: string, priceUsd: string, network: string, payTo: string) {
-  const atomic = Math.round(Number(priceUsd) * 1_000_000).toString();
-  const payload = {
-    x402Version: 2,
-    accepts: [
-      {
-        scheme: "exact",
-        network,
-        amount: atomic,
-        asset: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-        payTo: payTo || "0x0000000000000000000000000000000000000000",
-        maxTimeoutSeconds: 60,
-        resource: `${publicUrl}${routePath}`,
-      },
-    ],
-    alternative_payment: {
-      header: "X-Benefits-Agent-Credit",
-      units_required: priceUsd === "0.05" ? WORKER_CREDIT_PRICING_UNITS["0.05"] : WORKER_CREDIT_PRICING_UNITS["0.10"],
-      earn_via: `POST ${publicUrl}/api/outcomes`,
-    },
-  };
-  const encoded = btoa(JSON.stringify(payload));
-  return { payload, encoded };
-}
+const WORKER_X402_DESCRIPTIONS: Record<string, string> = {
+  "/api/x402/optimize": "Deterministic, issuer-cited 180-day net-APY eligibility optimizer for US personal bank and savings signup bonuses.",
+  "/api/x402/catalog": "Full enriched US signup bonus catalog with issuer citations and requirements.",
+  "/api/x402/delta": "Structured freshness and change delta feed (?since=YYYY-MM-DD) for agent caches.",
+};
 
 export default {
   async fetch(request: Request, env: WorkerEnv = {}, ctx?: ExecutionContextLike): Promise<Response> {
@@ -505,18 +487,33 @@ export default {
         }
       }
 
-      // Path B: Return x402 v2 402 Payment Required challenge
-      const challenge = buildX402Challenge(
+      // Path B: Full x402 v2 verify -> compute -> settle via facilitator
+      const x402Res = await executeWorkerX402({
+        request,
+        env,
         publicUrl,
-        pathname,
-        price,
-        env.X402_NETWORK ?? "eip155:8453",
-        env.X402_PAY_TO ?? "",
-      );
-      return respondJson(402, challenge.payload, {
-        "cache-control": "no-store",
-        "payment-required": challenge.encoded,
+        routePath: pathname,
+        description: WORKER_X402_DESCRIPTIONS[pathname] ?? "Benefits City Pro Agent API",
+        priceUsd: price,
+        creditUnits: neededUnits,
+        compute,
       });
+      if (x402Res.kind === "ok") {
+        track("x402", `x402:${pathname}`);
+        return respondJson(200, x402Res.data, {
+          "cache-control": "no-store",
+          "payment-response": x402Res.paymentResponseHeader,
+          "x-benefits-payment-method": "x402",
+        });
+      }
+      if (x402Res.kind === "challenge") {
+        return respondJson(402, x402Res.body, {
+          "cache-control": "no-store",
+          "payment-required": x402Res.paymentRequiredHeader,
+          ...(x402Res.paymentResponseHeader ? { "payment-response": x402Res.paymentResponseHeader } : {}),
+        });
+      }
+      return respondJson(x402Res.status, x402Res.body, { "cache-control": "no-store" });
     }
 
     if (request.method !== "GET" && request.method !== "HEAD") {
@@ -595,12 +592,20 @@ export default {
     if (pathname === "/.well-known/ard.json" || pathname === "/ai-catalog.json") return respondJson(200, ardJson(publicUrl));
     if (pathname === "/.well-known/ai-plugin-manifest.json") return respondJson(200, aiPluginManifest(publicUrl));
     if (pathname === "/.well-known/x402.json") {
+      const cfg = resolveWorkerX402Config(env);
       return respondJson(200, {
         x402Version: 2,
-        network: env.X402_NETWORK ?? "eip155:8453",
-        asset: "USDC",
+        status: cfg.status,
+        enabled: cfg.enabled,
+        configured: cfg.configured,
+        network: cfg.network,
+        asset: cfg.asset,
+        asset_symbol: "USDC",
+        payTo: cfg.configured ? cfg.payTo : null,
+        facilitator: cfg.facilitator,
+        facilitator_mode: cfg.facilitatorMode,
         runtime: "cloudflare-workers-free",
-        verified_routes: (env.X402_VERIFIED_ROUTES ?? "").split(",").map((s) => s.trim()).filter(Boolean),
+        verified_routes: cfg.verifiedRoutes,
         routes: [
           { path: "/api/x402/optimize", method: "POST", price_usd: "0.10", credit_units: WORKER_CREDIT_PRICING_UNITS["0.10"] },
           { path: "/api/x402/catalog", method: "GET", price_usd: "0.10", credit_units: WORKER_CREDIT_PRICING_UNITS["0.10"] },

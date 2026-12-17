@@ -127,3 +127,114 @@ test("Cloudflare Worker: universal candidate queue + Layer 6 outcome credit rede
   assert.equal(paid.headers.get("x-benefits-credit-spent"), "10");
   assert.equal(paid.headers.get("x-benefits-credit-remaining"), "0");
 });
+
+test("Cloudflare Worker x402: verify -> settle succeeds, invalid verify blocks settle, missing X402_PAY_TO fails closed", async () => {
+  const { setWorkerFacilitatorForTest } = await import("../worker-x402.js");
+  const { encodePaymentSignatureHeader } = await import("@x402/core/http");
+  const validPayTo = "0x1111111111111111111111111111111111111111";
+  const sigHeader = encodePaymentSignatureHeader({
+    x402Version: 2,
+    resource: { url: `${ORIGIN}/api/x402/delta`, description: "delta", mimeType: "application/json" },
+    accepted: {
+      scheme: "exact",
+      network: "eip155:8453",
+      amount: "50000",
+      asset: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      payTo: validPayTo,
+      maxTimeoutSeconds: 60,
+      extra: { name: "USD Coin", version: "2" },
+    },
+    payload: { authorization: { from: "0x2222222222222222222222222222222222222222", nonce: "0xabc" } },
+  });
+
+  try {
+    // 1. Missing X402_PAY_TO fails closed with 503 when payment header is sent
+    const noWallet = await worker.fetch(req("/api/x402/delta", { headers: { "payment-signature": sigHeader } }), {});
+    assert.equal(noWallet.status, 503);
+    const noWalletJson = (await noWallet.json()) as { error: { type: string } };
+    assert.equal(noWalletJson.error.type, "x402_not_configured");
+
+    // 2. Malformed payment header returns 402 without calling facilitator
+    let calls = 0;
+    setWorkerFacilitatorForTest({
+      async verify() {
+        calls++;
+        return { isValid: true };
+      },
+      async settle() {
+        calls++;
+        return { success: true, transaction: "0xtx1", network: "eip155:8453" };
+      },
+    });
+    const badHdr = await worker.fetch(
+      req("/api/x402/delta", { headers: { "payment-signature": "not-valid-base64-json!!!" } }),
+      { X402_PAY_TO: validPayTo },
+    );
+    assert.equal(badHdr.status, 402);
+    assert.equal(calls, 0);
+
+    // 3. Invalid request body on /api/x402/optimize returns 400 BEFORE calling facilitator
+    const badBody = await worker.fetch(
+      req("/api/x402/optimize", {
+        method: "POST",
+        headers: { "content-type": "application/json", "payment-signature": sigHeader },
+        body: JSON.stringify({ state: "INVALID_STATE" }),
+      }),
+      { X402_PAY_TO: validPayTo },
+    );
+    assert.equal(badBody.status, 400);
+    assert.equal(calls, 0);
+
+    // 4. Facilitator verify rejection returns 402 and never calls settle
+    let settleCalled = false;
+    setWorkerFacilitatorForTest({
+      async verify() {
+        return { isValid: false, invalidReason: "insufficient_funds" };
+      },
+      async settle() {
+        settleCalled = true;
+        return { success: true, transaction: "0xshouldnotrun", network: "eip155:8453" };
+      },
+    });
+    const rejected = await worker.fetch(
+      req("/api/x402/delta", { headers: { "payment-signature": sigHeader } }),
+      { X402_PAY_TO: validPayTo },
+    );
+    assert.equal(rejected.status, 402);
+    assert.equal(settleCalled, false);
+    assert.ok(rejected.headers.get("payment-response"));
+
+    // 5. Valid verify -> settle returns 200 with payment-response + x-benefits-payment-method: x402
+    setWorkerFacilitatorForTest({
+      async verify() {
+        return { isValid: true, payer: "0x2222222222222222222222222222222222222222" };
+      },
+      async settle() {
+        return { success: true, transaction: "0xdeadbeef", network: "eip155:8453" };
+      },
+    });
+    const okRes = await worker.fetch(
+      req("/api/x402/delta", { headers: { "payment-signature": sigHeader } }),
+      { X402_PAY_TO: validPayTo },
+    );
+    assert.equal(okRes.status, 200);
+    assert.equal(okRes.headers.get("x-benefits-payment-method"), "x402");
+    assert.ok(okRes.headers.get("payment-response"));
+
+    // 6. /.well-known/x402.json reflects configured wallet & status
+    const wk = await worker.fetch(req("/.well-known/x402.json"), {
+      X402_PAY_TO: validPayTo,
+      CDP_API_KEY_ID: "kid",
+      CDP_API_KEY_SECRET: "ksec",
+      X402_VERIFIED_ROUTES: "/api/x402/optimize,/api/x402/delta",
+    });
+    assert.equal(wk.status, 200);
+    const wkj = (await wk.json()) as { status: string; payTo: string; facilitator_mode: string; verified_routes: string[] };
+    assert.equal(wkj.status, "live");
+    assert.equal(wkj.payTo, validPayTo);
+    assert.equal(wkj.facilitator_mode, "cdp");
+    assert.deepEqual(wkj.verified_routes, ["/api/x402/optimize", "/api/x402/delta"]);
+  } finally {
+    setWorkerFacilitatorForTest(null);
+  }
+});
