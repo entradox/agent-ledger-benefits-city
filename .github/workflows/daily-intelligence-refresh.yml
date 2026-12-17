@@ -55,8 +55,11 @@ jobs:
         run: npm run freshness -- --canary
 
       - name: Run daily intelligence refresh (terms snapshot, coverage diff, freshness)
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          FETCH_LIVE: ${{ inputs.fetch_live }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.fetch_live }}" = "false" ]; then
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$FETCH_LIVE" = "false" ]; then
             npm run refresh:daily
           else
             npm run refresh:daily -- --fetch
