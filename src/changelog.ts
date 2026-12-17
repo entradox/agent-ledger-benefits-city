@@ -19,7 +19,11 @@ export interface ChangelogEntry {
 }
 
 const TYPES: ChangeType[] = ["added", "changed", "renewed", "removed", "feature"];
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const __dirname =
+  typeof import.meta.url === "string" && import.meta.url
+    ? path.dirname(fileURLToPath(import.meta.url))
+    : "";
+const ROOT = __dirname ? path.resolve(__dirname, "..") : ".";
 const DEFAULT_FILE = path.join(ROOT, "changelog", "changelog.json");
 
 export function loadChangelog(file: string = DEFAULT_FILE): ChangelogEntry[] {
