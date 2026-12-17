@@ -339,4 +339,10 @@ test("Cloudflare Worker Layer 4 & Directory Readiness: D1 term snapshots, decisi
   const goRes = await worker.fetch(req(`/go/${targetOffer.id}`), affEnv);
   assert.equal(goRes.status, 302);
   assert.equal(goRes.headers.get("location"), partnerUrl);
+
+  // Affiliate reviewer compliance pages return 200
+  for (const p of ["/about", "/disclosure", "/privacy"]) {
+    const r = await worker.fetch(req(p));
+    assert.equal(r.status, 200);
+  }
 });

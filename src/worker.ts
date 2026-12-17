@@ -149,6 +149,7 @@ function renderAgentNativeHtml(title: string, publicUrl: string, basePath: strin
   <footer class="site-footer">
     <div class="container">
       <p>Benefits City — Financial Opportunity Intelligence Layer for Autonomous AI Agents · Hosted on Cloudflare Workers Free + D1 · Never leave money unclaimed.</p>
+      <p><a href="${bp("/about")}">About &amp; Editorial Methodology</a> · <a href="${bp("/disclosure")}">FTC Affiliate Disclosure</a> · <a href="${bp("/privacy")}">Privacy Policy</a> · <a href="${bp("/pricing.md")}">Pricing</a></p>
     </div>
   </footer>
 </body>
@@ -704,6 +705,50 @@ export default {
         200,
         "text/html; charset=utf-8",
         renderAgentNativeHtml("Agent Specification", publicUrl, basePath, `<pre>${escapeHtml(workerLlmsText(publicUrl))}</pre>`),
+      );
+    }
+    if (pathname === "/about") {
+      return respond(
+        200,
+        "text/html; charset=utf-8",
+        renderAgentNativeHtml(
+          "About & Editorial Methodology",
+          publicUrl,
+          basePath,
+          `<h1>About Benefits City &amp; Editorial Methodology</h1>
+           <p>Benefits City is an independent US financial opportunity directory and structured data index covering 150+ US checking, savings, brokerage, and credit card signup bonuses.</p>
+           <h2>Zero-Commission-Bias Ranking</h2>
+           <p>Every offer is verified against official issuer disclosures and updated via automated daily refresh workflows. Rankings and eligibility calculations are strictly algorithmic and merit-based — non-partner issuers are indexed alongside partners using identical criteria, and affiliate commissions never influence inclusion or ordering.</p>`,
+        ),
+      );
+    }
+    if (pathname === "/disclosure") {
+      const liveAff = listAll().some((o) => Boolean(o.affiliate_url) || Boolean(env.AFFILIATE_URLS));
+      return respond(
+        200,
+        "text/html; charset=utf-8",
+        renderAgentNativeHtml(
+          "FTC Affiliate Disclosure",
+          publicUrl,
+          basePath,
+          `<h1>Advertiser &amp; FTC Affiliate Disclosure</h1>
+           <p>${liveAff ? "Some Apply links (/go/:id) on Benefits City are affiliate links: we may earn a commission if you open an account through them, at no extra cost to you. Sponsored links are explicitly labeled Sponsored in both our web interface and JSON/MCP APIs." : "Apply links currently route directly to each issuer's own page or verified source page and earn us nothing. When affiliate links are enabled, they are labeled Sponsored across all web and API surfaces."}</p>
+           <p>Commissions never influence which offers we list or how offers are ranked. Information only, not financial advice — always confirm current terms directly with the financial institution before applying.</p>`,
+        ),
+      );
+    }
+    if (pathname === "/privacy") {
+      return respond(
+        200,
+        "text/html; charset=utf-8",
+        renderAgentNativeHtml(
+          "Privacy Policy",
+          publicUrl,
+          basePath,
+          `<h1>Privacy Policy</h1>
+           <p>Benefits City requires no user account, login, or personal financial credentials to browse offers or call our public REST and MCP endpoints. Anonymous aggregate traffic metrics are logged to measure API reliability. Outcome reports reject PII at ingest and hash reporter keys daily.</p>
+           <p>When you click an outbound /go/:id link to a financial institution or affiliate partner, that third party's privacy policy and cookies apply.</p>`,
+        ),
       );
     }
     const detailMatch = pathname.match(/^\/bonuses\/([A-Za-z0-9_-]+)$/);
