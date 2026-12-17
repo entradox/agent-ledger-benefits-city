@@ -30,9 +30,15 @@ export function isHttpUrl(v: unknown): v is string {
  */
 let affCacheKey: string | null = null;
 let affCache: Record<string, string> = {};
+let affEnvOverride: string | undefined = undefined;
+
+/** Allow Cloudflare Workers (where secrets live on `env` rather than `process.env`) to inject AFFILIATE_URLS. */
+export function setAffiliateUrlsOverride(raw: string | undefined): void {
+  affEnvOverride = raw;
+}
 
 export function affiliateUrls(): Record<string, string> {
-  const raw = process.env.AFFILIATE_URLS ?? "";
+  const raw = affEnvOverride ?? process.env.AFFILIATE_URLS ?? "";
   if (raw === affCacheKey) return affCache;
   affCacheKey = raw;
   affCache = {};

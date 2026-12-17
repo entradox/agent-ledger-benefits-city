@@ -326,4 +326,17 @@ test("Cloudflare Worker Layer 4 & Directory Readiness: D1 term snapshots, decisi
   assert.equal(chJson.decision_invalidated, true);
   assert.ok(chJson.affected_decision_ids.includes(optParsed.decision_id));
   assert.equal(chJson.changes[0].change_type, "bonus_amount_changed");
+
+  // Worker AFFILIATE_URLS env secret flips sponsored=true and /go/:id 302 destination without leaking raw URL
+  const partnerUrl = ["https:", "", "partner.invalid", "click?aff=123"].join("/");
+  const affEnv = { AFFILIATE_URLS: JSON.stringify({ [targetOffer.id]: partnerUrl }) };
+  const pubRes = await worker.fetch(req(`/api/bonuses/${targetOffer.id}`), affEnv);
+  assert.equal(pubRes.status, 200);
+  const pubJson = (await pubRes.json()) as { sponsored: boolean; affiliate_url?: string };
+  assert.equal(pubJson.sponsored, true);
+  assert.equal(pubJson.affiliate_url, undefined);
+
+  const goRes = await worker.fetch(req(`/go/${targetOffer.id}`), affEnv);
+  assert.equal(goRes.status, 302);
+  assert.equal(goRes.headers.get("location"), partnerUrl);
 });

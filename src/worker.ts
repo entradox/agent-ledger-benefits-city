@@ -18,7 +18,7 @@ import {
   type EligibilityInputRaw,
 } from "./eligibility.js";
 import { insights } from "./insights.js";
-import { resolveApplyUrl, toPublic } from "./links.js";
+import { resolveApplyUrl, setAffiliateUrlsOverride, toPublic } from "./links.js";
 import {
   API_VERSION,
   SERVER_VERSION,
@@ -64,6 +64,7 @@ export interface WorkerEnv extends WorkerX402Env {
   BASE_PATH?: string;
   PUBLIC_URL?: string;
   COVERAGE_STATE_CU_TAIL?: string;
+  AFFILIATE_URLS?: string;
 }
 
 export interface ExecutionContextLike {
@@ -359,6 +360,7 @@ const WORKER_X402_DESCRIPTIONS: Record<string, string> = {
 
 export default {
   async fetch(request: Request, env: WorkerEnv = {}, ctx?: ExecutionContextLike): Promise<Response> {
+    setAffiliateUrlsOverride(env.AFFILIATE_URLS);
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
