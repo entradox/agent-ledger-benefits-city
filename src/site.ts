@@ -1206,7 +1206,7 @@ export function disclosurePage(ctx: SiteContext): string {
     <h2>Questions</h2>
     <p>Ask us anything about how we're paid: <a href="${bp(ctx, "/contact")}">contact page</a>.</p>
   </div><div style="height:40px"></div></div>`;
-  return shell(ctx, "Affiliate Disclosure", "How ${SITE_NAME} makes money: affiliate disclosure in plain language.", body, "/disclosure");
+  return shell(ctx, "Affiliate Disclosure", `How ${SITE_NAME} makes money: affiliate disclosure in plain language.`, body, "/disclosure");
 }
 
 export function privacyPage(ctx: SiteContext): string {
@@ -1242,7 +1242,7 @@ export function privacyPage(ctx: SiteContext): string {
     <p>If this policy changes in a way that affects what is collected, the change is noted in the public <a href="${bp(ctx, "/changelog")}">changelog</a> and the date below moves.</p>
     <p class="mono">Last updated: 2026-10-01</p>
   </div><div style="height:40px"></div></div>`;
-  return shell(ctx, "Privacy", "What ${SITE_NAME} collects, what it refuses to collect, and how long records are kept.", body, "/privacy");
+  return shell(ctx, "Privacy", `What ${SITE_NAME} collects, what it refuses to collect, and how long records are kept.`, body, "/privacy");
 }
 
 export function termsPage(ctx: SiteContext): string {
@@ -1275,7 +1275,7 @@ export function termsPage(ctx: SiteContext): string {
     <p>These terms may change; material changes are noted in the public <a href="${bp(ctx, "/changelog")}">changelog</a>.</p>
     <p class="mono">Last updated: 2026-10-01</p>
   </div><div style="height:40px"></div></div>`;
-  return shell(ctx, "Terms of use", "Terms for using ${SITE_NAME} and its data: not financial advice, accuracy limits, acceptable use.", body, "/terms");
+  return shell(ctx, "Terms of use", `Terms for using ${SITE_NAME} and its data: not financial advice, accuracy limits, acceptable use.`, body, "/terms");
 }
 
 export function contactPage(ctx: SiteContext): string {
@@ -1293,7 +1293,7 @@ export function contactPage(ctx: SiteContext): string {
     </ul>
     <p>We read everything; response time is usually within a couple of days.</p>
   </div><div style="height:40px"></div></div>`;
-  return shell(ctx, "Contact", "Contact ${SITE_NAME}: corrections, new offers, partnerships, agent integration help.", body, "/contact");
+  return shell(ctx, "Contact", `Contact ${SITE_NAME}: corrections, new offers, partnerships, agent integration help.`, body, "/contact");
 }
 
 export function notFoundPage(ctx: SiteContext): string {
