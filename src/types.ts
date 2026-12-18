@@ -1,5 +1,7 @@
 export type BonusType = "bank_account" | "credit_card" | "savings" | "brokerage";
-export type BonusStatus = "active" | "expired" | "needs_review";
+export type BonusStatus = "active" | "expired" | "needs_review" | "no_current_bonus";
+export type SourceType = "issuer" | "aggregator" | "unknown";
+export type ExpiryStatus = "dated" | "no_published_end_date";
 
 export interface OfferHistoryEntry {
   amount_usd: number;
@@ -75,6 +77,18 @@ export interface Bonus {
   verification: Verification | null;
   status: BonusStatus;
   eligibility: Eligibility | null;
+  /** Multi-category tags for cross-category promos so deduplicated offers appear in all relevant
+   *  category filters without double-counting. */
+  categories?: BonusType[];
+  /** Explicit cents-per-point valuation basis for credit card points estimates (e.g. 1.6 cpp). */
+  points_valuation_cents?: number | null;
+  /** Served shape only — set by `toPublic()` in src/links.ts */
+  source_type?: SourceType;
+  source_domain?: string | null;
+  headline_value_usd?: number;
+  expiry_status?: ExpiryStatus;
+  is_stale?: boolean;
+  verification_age_days?: number | null;
   /** Served shape only — set by `toPublic()` in src/links.ts (isSponsored: true when affiliate_url
    *  is a valid http(s) URL). Never stored in seed data or the JSON db. */
   sponsored?: boolean;

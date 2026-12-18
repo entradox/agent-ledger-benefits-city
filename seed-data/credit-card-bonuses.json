@@ -18,7 +18,8 @@
       "No annual fee waiver for first year; bonus not available if you received a Sapphire new cardmember bonus in the past 48 months"
     ],
     "source_url": "https://Creditcards.chase.com/rewards-credit-cards?iCELL=6H4S&CID=MKT3",
-    "states_available": "nationwide"
+    "states_available": "nationwide",
+    "points_valuation_cents": 2.05
   },
   {
     "annual_fee_usd": 795,
@@ -39,7 +40,8 @@
       "$300 annual travel credit each account anniversary year; new cardmember bonus not available if you previously held this card or received its bonus"
     ],
     "source_url": "https://creditcards.chase.com/rewards-credit-cards/sapphire/reserve",
-    "states_available": "nationwide"
+    "states_available": "nationwide",
+    "points_valuation_cents": 2.05
   },
   {
     "annual_fee_usd": 895,
@@ -59,7 +61,7 @@
       "Welcome offers vary by applicant and you may not be eligible for an offer; Amex shows your exact offer after a soft credit check",
       "Points valued up to ~$3,500 at 2.0 cents per point (TPG September 2026 Membership Rewards valuation)",
       "Restricted to one welcome bonus per card per lifetime with American Express",
-      "Verification note: American Express serves welcome-offer figures only to a rendered browser, so this amount was confirmed 2026-10-01 against bonus trackers rather than a static read of the issuer page. Confirm your own offer on the issuer page before applying — Amex varies offers by applicant and channel."
+      "Verification note: American Express serves welcome-offer figures only to a rendered browser, so this amount was confirmed 2026-10-01 against bonus trackers rather than a static read of the issuer page. Confirm your own offer on the issuer page before applying \u2014 Amex varies offers by applicant and channel."
     ],
     "source_url": "https://www.americanexpress.com/us/credit-cards/card/platinum/",
     "states_available": "nationwide",
@@ -70,7 +72,8 @@
         "https://thepointsguy.com/credit-cards/limited-time-card-offers/"
       ],
       "verified_at": "2026-10-01"
-    }
+    },
+    "points_valuation_cents": 2.0
   },
   {
     "annual_fee_usd": 325,
@@ -90,7 +93,7 @@
       "Welcome offers vary by applicant and you may not be eligible for an offer",
       "Points valued up to ~$2,000 at 2.0 cents per point (TPG September 2026 Membership Rewards valuation)",
       "Restricted to one welcome bonus per card per lifetime with American Express",
-      "Verification note: American Express serves welcome-offer figures only to a rendered browser, so this amount was confirmed 2026-10-01 against bonus trackers rather than a static read of the issuer page. Confirm your own offer on the issuer page before applying — Amex varies offers by applicant and channel."
+      "Verification note: American Express serves welcome-offer figures only to a rendered browser, so this amount was confirmed 2026-10-01 against bonus trackers rather than a static read of the issuer page. Confirm your own offer on the issuer page before applying \u2014 Amex varies offers by applicant and channel."
     ],
     "source_url": "https://www.americanexpress.com/us/credit-cards/card/gold-card/",
     "states_available": "nationwide",
@@ -101,7 +104,8 @@
         "https://thepointsguy.com/credit-cards/limited-time-card-offers/"
       ],
       "verified_at": "2026-10-01"
-    }
+    },
+    "points_valuation_cents": 2.0
   },
   {
     "annual_fee_usd": 895,
@@ -122,7 +126,7 @@
       "Points valued up to ~$6,000 at 2.0 cents per point (TPG September 2026 Membership Rewards valuation)",
       "Restricted to one welcome bonus per card per lifetime with American Express",
       "The public offer confirmed 2026-10-01 is 200,000 points. Offers of 250,000-300,000 points are targeted/YMMV and are not available to every applicant; this record now tracks the public offer.",
-      "Verification note: American Express serves welcome-offer figures only to a rendered browser, so this amount was confirmed 2026-10-01 against bonus trackers rather than a static read of the issuer page. Confirm your own offer on the issuer page before applying — Amex varies offers by applicant and channel."
+      "Verification note: American Express serves welcome-offer figures only to a rendered browser, so this amount was confirmed 2026-10-01 against bonus trackers rather than a static read of the issuer page. Confirm your own offer on the issuer page before applying \u2014 Amex varies offers by applicant and channel."
     ],
     "source_url": "https://www.americanexpress.com/us/credit-cards/business/business-credit-cards/american-express-business-platinum-credit-card-amex/",
     "states_available": "nationwide",
@@ -133,7 +137,8 @@
         "https://thepointsguy.com/credit-cards/limited-time-card-offers/"
       ],
       "verified_at": "2026-10-01"
-    }
+    },
+    "points_valuation_cents": 2.0
   },
   {
     "annual_fee_usd": 375,
@@ -153,7 +158,7 @@
       "Welcome offers vary by applicant and you may not be eligible for an offer",
       "Points valued up to ~$4,000 at 2.0 cents per point (TPG September 2026 Membership Rewards valuation)",
       "Restricted to one welcome bonus per card per lifetime with American Express",
-      "Verification note: American Express serves welcome-offer figures only to a rendered browser, so this amount was confirmed 2026-10-01 against bonus trackers rather than a static read of the issuer page. Confirm your own offer on the issuer page before applying — Amex varies offers by applicant and channel."
+      "Verification note: American Express serves welcome-offer figures only to a rendered browser, so this amount was confirmed 2026-10-01 against bonus trackers rather than a static read of the issuer page. Confirm your own offer on the issuer page before applying \u2014 Amex varies offers by applicant and channel."
     ],
     "source_url": "https://www.americanexpress.com/us/credit-cards/business/business-credit-cards/american-express-business-gold-card-amex/",
     "states_available": "nationwide",
@@ -164,7 +169,8 @@
         "https://thepointsguy.com/credit-cards/limited-time-card-offers/"
       ],
       "verified_at": "2026-10-01"
-    }
+    },
+    "points_valuation_cents": 2.0
   },
   {
     "annual_fee_usd": 395,
@@ -186,7 +192,8 @@
       "Not eligible if you opened or earned the Venture X bonus in the past 48 months"
     ],
     "source_url": "https://www.capitalone.com/credit-cards/venture-x/",
-    "states_available": "nationwide"
+    "states_available": "nationwide",
+    "points_valuation_cents": 1.85
   },
   {
     "annual_fee_usd": 95,
@@ -220,7 +227,8 @@
         "https://www.forbes.com/advisor/credit-cards/capital-one-venture-rewards-offer-boost-lmandp5/"
       ],
       "verified_at": "2026-12-14"
-    }
+    },
+    "points_valuation_cents": 1.85
   },
   {
     "annual_fee_usd": 95,
@@ -242,7 +250,8 @@
       "Bonus not available if you received a new account bonus for a Citi Premier or Citi Strata Premier account in the past 48 months"
     ],
     "source_url": "https://www.citi.com/credit-cards/citi-strata-premier-card",
-    "states_available": "nationwide"
+    "states_available": "nationwide",
+    "points_valuation_cents": 1.9
   },
   {
     "annual_fee_usd": 595,
@@ -264,7 +273,8 @@
       "Eligibility: not available if you currently have or previously had a Citi Strata Elite account. The 48-month rule applies to the Citi Strata PREMIER card, not this one (corrected 2026-10-01)."
     ],
     "source_url": "https://www.citi.com/credit-cards/citi-strata-elite-card",
-    "states_available": "nationwide"
+    "states_available": "nationwide",
+    "points_valuation_cents": 1.9
   },
   {
     "annual_fee_usd": 95,
@@ -285,7 +295,8 @@
       "$50 annual statement credit with a minimum $50 airline purchase"
     ],
     "source_url": "https://creditcards.wellsfargo.com/travel-credit-cards/?sub_channel=WEB&vendor_code=WF&lp_cx_nm=RVAB00114_CSMHP_MC_RV",
-    "states_available": "nationwide"
+    "states_available": "nationwide",
+    "points_valuation_cents": 1.75
   },
   {
     "annual_fee_usd": 95,
@@ -306,7 +317,8 @@
       "Up to $100 in airline incidental statement credits per calendar year"
     ],
     "source_url": "https://www.bankofamerica.com/credit-cards/products/premium-rewards-credit-card/",
-    "states_available": "nationwide"
+    "states_available": "nationwide",
+    "points_valuation_cents": 1.0
   },
   {
     "annual_fee_usd": 550,
@@ -327,7 +339,8 @@
       "Priority Pass Select membership and statement credits help offset the annual fee"
     ],
     "source_url": "https://awardwallet.com/credit-cards/bank-of-america/premium-rewards-elite/",
-    "states_available": "nationwide"
+    "states_available": "nationwide",
+    "points_valuation_cents": 1.0
   },
   {
     "annual_fee_usd": 0,
@@ -350,7 +363,8 @@
       "This card pays an UNCAPPED dollar-for-dollar cashback match on all cash back earned in the first year, with no purchase minimum and no maximum. Discover publishes no fixed dollar bonus, so there is no single headline amount (the previously stored $525 was a third-party average estimate)."
     ],
     "source_url": "https://www.discover.com/credit-cards/cash-back/it-card.html",
-    "states_available": "nationwide"
+    "states_available": "nationwide",
+    "status": "no_current_bonus"
   },
   {
     "affiliate_url": null,
@@ -423,7 +437,8 @@
         "https://thepointsguy.com/news/how-good-is-the-citi-aadvantage-executive-125000-mile-offer"
       ],
       "verified_at": "2026-09-30"
-    }
+    },
+    "points_valuation_cents": 1.45
   },
   {
     "affiliate_url": null,
@@ -553,7 +568,8 @@
         "https://creditcards.chase.com/business-credit-cards/ink/business-preferred"
       ],
       "verified_at": "2026-12-14"
-    }
+    },
+    "points_valuation_cents": 2.05
   },
   {
     "affiliate_url": null,
@@ -619,7 +635,8 @@
         "https://www.nerdwallet.com/credit-cards/news/united-credit-cards-new-welcome-offers-october-2026"
       ],
       "verified_at": "2026-10-06"
-    }
+    },
+    "points_valuation_cents": 1.45
   },
   {
     "id": "chase-ink-business-cash-750",
@@ -664,7 +681,8 @@
       "issuer_rules": [
         "Subject to Chase 5/24 approval rule"
       ]
-    }
+    },
+    "points_valuation_cents": 1.0
   },
   {
     "id": "chase-ink-business-unlimited-750",
@@ -709,7 +727,8 @@
       "issuer_rules": [
         "Subject to Chase 5/24 approval rule"
       ]
-    }
+    },
+    "points_valuation_cents": 1.0
   },
   {
     "id": "chase-ink-business-premier-1000",
@@ -889,7 +908,8 @@
       "issuer_rules": [
         "Subject to Chase 5/24 and 24-month cooldown"
       ]
-    }
+    },
+    "points_valuation_cents": 0.5
   },
   {
     "id": "chase-southwest-priority-90k",
@@ -934,7 +954,8 @@
       "issuer_rules": [
         "Subject to Chase 5/24 and 24-month personal Southwest cooldown"
       ]
-    }
+    },
+    "points_valuation_cents": 1.25
   },
   {
     "id": "chase-southwest-performance-business-80k",
@@ -979,7 +1000,8 @@
       "issuer_rules": [
         "Subject to Chase 5/24 and 24-month cooldown"
       ]
-    }
+    },
+    "points_valuation_cents": 1.25
   },
   {
     "id": "chase-united-quest-90k",
@@ -1024,7 +1046,8 @@
       "issuer_rules": [
         "Subject to Chase 5/24 and 24-month cooldown"
       ]
-    }
+    },
+    "points_valuation_cents": 1.16
   },
   {
     "id": "chase-united-club-100k",
@@ -1069,7 +1092,8 @@
       "issuer_rules": [
         "Subject to Chase 5/24 and 24-month cooldown"
       ]
-    }
+    },
+    "points_valuation_cents": 1.17
   },
   {
     "id": "amex-blue-cash-preferred-300",
@@ -1204,7 +1228,8 @@
       "issuer_rules": [
         "Amex once-per-lifetime rule; max 5 Amex credit cards"
       ]
-    }
+    },
+    "points_valuation_cents": 1.5
   },
   {
     "id": "amex-blue-business-cash-500",
@@ -1293,7 +1318,8 @@
       "issuer_rules": [
         "Amex once-per-lifetime and Delta card family language applies"
       ]
-    }
+    },
+    "points_valuation_cents": 1.2
   },
   {
     "id": "amex-delta-skymiles-reserve-125k",
@@ -1338,7 +1364,8 @@
       "issuer_rules": [
         "Amex once-per-lifetime rule"
       ]
-    }
+    },
+    "points_valuation_cents": 1.2
   },
   {
     "id": "amex-delta-skymiles-reserve-business-125k",
@@ -1383,7 +1410,8 @@
       "issuer_rules": [
         "Amex once-per-lifetime rule"
       ]
-    }
+    },
+    "points_valuation_cents": 1.2
   },
   {
     "id": "amex-hilton-honors-70k-fn",
@@ -1428,7 +1456,8 @@
       "issuer_rules": [
         "Amex once-per-lifetime per card"
       ]
-    }
+    },
+    "points_valuation_cents": 0.86
   },
   {
     "id": "amex-hilton-honors-surpass-130k-fn",
@@ -1473,7 +1502,8 @@
       "issuer_rules": [
         "Amex once-per-lifetime per card"
       ]
-    }
+    },
+    "points_valuation_cents": 0.69
   },
   {
     "id": "amex-hilton-honors-aspire-200k",
@@ -1518,7 +1548,8 @@
       "issuer_rules": [
         "Amex once-per-lifetime per card"
       ]
-    }
+    },
+    "points_valuation_cents": 0.5
   },
   {
     "id": "amex-hilton-honors-business-150k-fn",
@@ -1563,7 +1594,8 @@
       "issuer_rules": [
         "Amex once-per-lifetime per card"
       ]
-    }
+    },
+    "points_valuation_cents": 0.67
   },
   {
     "id": "amex-marriott-bonvoy-brilliant-100k",
@@ -1608,7 +1640,8 @@
       "issuer_rules": [
         "Amex once-per-lifetime and Marriott 24-month cross-issuer rule"
       ]
-    }
+    },
+    "points_valuation_cents": 0.75
   },
   {
     "id": "amex-marriott-bonvoy-business-75k",
@@ -1653,7 +1686,8 @@
       "issuer_rules": [
         "Amex once-per-lifetime rule"
       ]
-    }
+    },
+    "points_valuation_cents": 0.75
   },
   {
     "id": "capital-one-venture-x-business-300k",
@@ -1698,7 +1732,8 @@
       "issuer_rules": [
         "Pay-in-full charge card; Capital One 1/6 approval cadence"
       ]
-    }
+    },
+    "points_valuation_cents": 0.75
   },
   {
     "id": "capital-one-spark-cash-plus-2000",
@@ -1787,7 +1822,8 @@
       "issuer_rules": [
         "Capital One 1/6 approval cadence"
       ]
-    }
+    },
+    "points_valuation_cents": 1.5
   },
   {
     "id": "capital-one-ventureone-20k",
@@ -1832,7 +1868,8 @@
       "issuer_rules": [
         "Capital One 1/6 approval cadence"
       ]
-    }
+    },
+    "points_valuation_cents": 1.5
   },
   {
     "id": "citi-double-cash-200",
@@ -1876,7 +1913,8 @@
       "issuer_rules": [
         "Citi 8/65 rule and 48-month cooldown"
       ]
-    }
+    },
+    "points_valuation_cents": 1.0
   },
   {
     "id": "citi-aadvantage-platinum-select-80k",
@@ -1922,7 +1960,8 @@
       "issuer_rules": [
         "48-month cooldown and Citi 8/65 rule"
       ]
-    }
+    },
+    "points_valuation_cents": 1.4
   },
   {
     "id": "citi-aadvantage-business-75k",
@@ -1967,7 +2006,8 @@
       "issuer_rules": [
         "Max 1 Citi business card per 95 days; 48-month cooldown"
       ]
-    }
+    },
+    "points_valuation_cents": 1.4
   },
   {
     "id": "wells-fargo-active-cash-100",
@@ -2055,7 +2095,8 @@
       "issuer_rules": [
         "Wells Fargo 1/6 approval cadence"
       ]
-    }
+    },
+    "points_valuation_cents": 1.0
   },
   {
     "id": "wells-fargo-signify-business-cash-500",
@@ -2145,7 +2186,8 @@
       "issuer_rules": [
         "15-month cooldown on Choice Privileges cards"
       ]
-    }
+    },
+    "points_valuation_cents": 0.6
   },
   {
     "id": "bofa-atmos-rewards-ascent-70k",
@@ -2190,7 +2232,8 @@
       "issuer_rules": [
         "Bank of America 2/3/4 rule"
       ]
-    }
+    },
+    "points_valuation_cents": 1.5
   },
   {
     "annual_fee_usd": 0,
@@ -2226,7 +2269,7 @@
     ],
     "source_url": "https://creditcards.wellsfargo.com/reflect-visa-credit-card/",
     "states_available": "nationwide",
-    "status": "active",
+    "status": "no_current_bonus",
     "verification": {
       "method": "issuer_page",
       "sources": [
@@ -2281,7 +2324,8 @@
         "Chase 5/24 applies",
         "24-month bonus cooldown on this card"
       ]
-    }
+    },
+    "points_valuation_cents": 1.0
   },
   {
     "id": "chase-sapphire-reserve-for-business-200k",
@@ -2326,7 +2370,8 @@
       "issuer_rules": [
         "Chase 5/24 applies for approval (does not add to 5/24 count)"
       ]
-    }
+    },
+    "points_valuation_cents": 2.0
   },
   {
     "id": "bilt-palladium-50k",
@@ -2371,7 +2416,8 @@
       "issuer_rules": [
         "Everyday non-housing spend required for welcome bonus"
       ]
-    }
+    },
+    "points_valuation_cents": 2.6
   },
   {
     "id": "bofa-atmos-rewards-summit-80k",
@@ -2417,7 +2463,8 @@
       "issuer_rules": [
         "Bank of America 2/3/4 rule applies"
       ]
-    }
+    },
+    "points_valuation_cents": 2.1
   },
   {
     "id": "bofa-atmos-rewards-business-90k",
@@ -2463,7 +2510,8 @@
       "issuer_rules": [
         "Bank of America business card underwriting"
       ]
-    }
+    },
+    "points_valuation_cents": 1.6
   },
   {
     "id": "amex-delta-skymiles-platinum-90k",
@@ -2508,7 +2556,8 @@
       "issuer_rules": [
         "Amex once-per-lifetime & Delta family rule applies"
       ]
-    }
+    },
+    "points_valuation_cents": 1.2
   },
   {
     "id": "amex-delta-skymiles-platinum-business-100k",
@@ -2553,7 +2602,8 @@
       "issuer_rules": [
         "Amex once-per-lifetime rule applies"
       ]
-    }
+    },
+    "points_valuation_cents": 1.2
   },
   {
     "id": "chase-ihg-one-rewards-premier-select-150k",
@@ -2598,7 +2648,8 @@
       "issuer_rules": [
         "Chase 5/24 applies; 24-month IHG bonus cooldown"
       ]
-    }
+    },
+    "points_valuation_cents": 0.6
   },
   {
     "id": "chase-ihg-one-rewards-business-150k",
@@ -2643,7 +2694,8 @@
       "issuer_rules": [
         "Chase 5/24 applies for approval; 24-month cooldown"
       ]
-    }
+    },
+    "points_valuation_cents": 0.6
   },
   {
     "id": "barclays-wyndham-rewards-earner-premier-120k",
@@ -2689,7 +2741,8 @@
       "issuer_rules": [
         "Barclays 6/24 soft rule"
       ]
-    }
+    },
+    "points_valuation_cents": 0.82
   },
   {
     "id": "barclays-jetblue-plus-60k",
@@ -2735,7 +2788,8 @@
       "issuer_rules": [
         "Barclays 6/24 soft rule"
       ]
-    }
+    },
+    "points_valuation_cents": 1.4
   },
   {
     "id": "us-bank-business-altitude-connect-75k",
@@ -2780,7 +2834,8 @@
       "issuer_rules": [
         "Account Owner spend only counts toward bonus"
       ]
-    }
+    },
+    "points_valuation_cents": 1.0
   },
   {
     "id": "chase-southwest-rapid-rewards-priority-60k",
@@ -2825,7 +2880,8 @@
       "issuer_rules": [
         "Chase 5/24 applies; 24-month Southwest personal card cooldown"
       ]
-    }
+    },
+    "points_valuation_cents": 1.25
   },
   {
     "id": "capital-one-spark-cash-1000",
@@ -2954,13 +3010,15 @@
     },
     "status": "active",
     "eligibility": {
-      "new_to_bank": false,
+      "new_to_bank": null,
       "once_per_lifetime": false,
-      "cooldown_months": null,
+      "cooldown_months": 24,
       "issuer_rules": [
-        "Chase 5/24 applies for approval (does not add to 5/24)"
+        "Subject to Chase 5/24 approval rule",
+        "Not available to current cardmembers or applicants who received a new cardmember bonus for this card in the past 24 months"
       ]
-    }
+    },
+    "points_valuation_cents": 1.6
   },
   {
     "id": "amex-marriott-bonvoy-bevy-150k",
@@ -3005,6 +3063,7 @@
       "issuer_rules": [
         "Amex once-per-lifetime & Marriott family eligibility rules apply"
       ]
-    }
+    },
+    "points_valuation_cents": 0.9
   }
 ]

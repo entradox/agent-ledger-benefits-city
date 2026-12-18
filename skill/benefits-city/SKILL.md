@@ -5,7 +5,7 @@ description: Find, compare, time-check, and evaluate eligibility for US bank-acc
 
 # Benefits City — how to finish the job
 
-Tools say *what*; this says *how*. This is a globally accessible API for US financial offers (8 MCP tools, no API key required for free reads).
+Tools say *what*; this says *how*. This is a globally accessible API for US financial offers (12 MCP tools, no API key required for free reads).
 
 1. **Shortlist.** `search_bonuses` with the user's constraints: `bonus_type` (`bank_account` | `credit_card` | `savings` | `brokerage`), `state` (2-letter; nationwide offers always match), `min_bonus_amount_usd`, `direct_deposit_required`, `balance_transfer`. Results are sorted by bonus value, highest first (cards at estimated USD value). Commission is never an input to ordering.
 2. **Check eligibility.** `optimize_bonus_stack` runs the shared deterministic, issuer-cited eligibility check (free top-3 preview; defaults to US personal checking & savings). Explicit `0` and `false` are enforced as hard constraints; omitted inputs return `needs_information` with follow-up questions rather than assuming eligibility. For up to 10 ranked offers, see `POST /api/x402/optimize` (`/.well-known/x402.json`).

@@ -903,51 +903,6 @@
     }
   },
   {
-    "id": "wells-fargo-premier-wellstrade-2000",
-    "bank_or_issuer": "Wells Fargo / WellsTrade",
-    "product_name": "Wells Fargo Premier Relationship Bonus (Linked WellsTrade / Advisors Eligible)",
-    "bonus_type": "brokerage",
-    "bonus_amount_usd": 2500,
-    "bonus_max_usd": 3500,
-    "bonus_points": null,
-    "annual_fee_usd": null,
-    "requirements": [
-      "Open or upgrade to Wells Fargo Premier Checking in-branch with offer code by 2027-01-12",
-      "Bring $250,000+ in new assets into linked WellsTrade / Wells Fargo Advisors accounts for $2,500 ($2,000 public) or $500,000+ for $3,500 by day 45 and maintain through day 90"
-    ],
-    "min_deposit_usd": 250000,
-    "direct_deposit_required": false,
-    "expiry_date": "2027-01-12",
-    "states_available": "nationwide",
-    "application_url": "https://accountoffers.wellsfargo.com/premierbonus/",
-    "affiliate_url": null,
-    "source_url": "https://accountoffers.wellsfargo.com/premierbonus/",
-    "last_verified_date": "2026-12-17",
-    "offer_history": [
-      {
-        "amount_usd": 2000,
-        "valid_from": "2026-12-14",
-        "valid_to": null
-      }
-    ],
-    "verification": {
-      "method": "issuer_page",
-      "verified_at": "2026-12-14",
-      "sources": [
-        "https://accountoffers.wellsfargo.com/premierbonus/"
-      ]
-    },
-    "status": "active",
-    "eligibility": {
-      "new_to_bank": false,
-      "once_per_lifetime": false,
-      "cooldown_months": null,
-      "issuer_rules": [
-        "Must open or upgrade in-branch with offer code"
-      ]
-    }
-  },
-  {
     "id": "ally-invest-cash-bonus-300",
     "bank_or_issuer": "Ally Invest",
     "product_name": "Ally Invest Self-Directed or Robo Portfolio Cash Bonus (Up to $300)",

@@ -496,7 +496,11 @@
       "issuer_rules": [
         "No monthly account fees; 12-month lookback"
       ]
-    }
+    },
+    "categories": [
+      "savings",
+      "bank_account"
+    ]
   },
   {
     "id": "bank-of-hawaii-bonus-rate-savings-300",
@@ -683,51 +687,6 @@
     }
   },
   {
-    "id": "wells-fargo-premier-relationship-3500",
-    "bank_or_issuer": "Wells Fargo",
-    "product_name": "Wells Fargo Premier Checking & Linked Savings/Investments",
-    "bonus_type": "savings",
-    "bonus_amount_usd": 2000,
-    "bonus_max_usd": 3500,
-    "bonus_points": null,
-    "annual_fee_usd": 0,
-    "requirements": [
-      "Open or upgrade to Wells Fargo Premier Checking in-branch by 2027-01-12 and bring new deposits/investments to qualifying linked savings or investment accounts by day 45",
-      "Maintain through day 90: $250,000+ earns $2,000 public ($2,500 targeted) or $500,000+ earns $3,500 ($35/mo fee waived with $250k+ linked balance)"
-    ],
-    "min_deposit_usd": 250000,
-    "direct_deposit_required": false,
-    "expiry_date": "2027-01-12",
-    "states_available": "nationwide",
-    "application_url": "https://www.doctorofcredit.com/wells-fargo-premier-2500-bank-or-investing-bonus-requires-250000-in-cash-assets/",
-    "affiliate_url": null,
-    "source_url": "https://www.doctorofcredit.com/wells-fargo-premier-2500-bank-or-investing-bonus-requires-250000-in-cash-assets/",
-    "last_verified_date": "2026-12-17",
-    "offer_history": [
-      {
-        "amount_usd": 2000,
-        "valid_from": "2026-12-17",
-        "valid_to": null
-      }
-    ],
-    "verification": {
-      "method": "aggregator_consensus",
-      "verified_at": "2026-12-17",
-      "sources": [
-        "https://www.doctorofcredit.com/wells-fargo-premier-2500-bank-or-investing-bonus-requires-250000-in-cash-assets/"
-      ]
-    },
-    "status": "active",
-    "eligibility": {
-      "new_to_bank": true,
-      "once_per_lifetime": false,
-      "cooldown_months": null,
-      "issuer_rules": [
-        "In-branch enrollment required; linked savings eligible"
-      ]
-    }
-  },
-  {
     "id": "cit-bank-platinum-savings-boost85",
     "bank_or_issuer": "CIT Bank",
     "product_name": "Platinum Savings (BOOST85 +0.85% APY Boost)",
@@ -763,7 +722,7 @@
         "https://www.hustlermoneyblog.com/cit-bank-promotions/"
       ]
     },
-    "status": "active",
+    "status": "no_current_bonus",
     "eligibility": {
       "new_to_bank": true,
       "once_per_lifetime": false,

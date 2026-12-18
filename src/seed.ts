@@ -19,7 +19,7 @@ const ROOT = path.resolve(__dirname, "..");
 const SEED_DIR = path.join(ROOT, "seed-data");
 
 const TYPES: readonly string[] = BONUS_TYPES;
-const STATUSES: BonusStatus[] = ["active", "expired", "needs_review"];
+const STATUSES: BonusStatus[] = ["active", "expired", "needs_review", "no_current_bonus"];
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 function fail(msg: string): never {
@@ -90,6 +90,8 @@ export function validate(raw: SeedBonus, file: string, idx: number): Bonus {
     verification: raw.verification ?? null,
     status: raw.status ?? "active",
     eligibility: raw.eligibility ?? null,
+    ...(Array.isArray(raw.categories) ? { categories: raw.categories } : {}),
+    ...(raw.points_valuation_cents != null ? { points_valuation_cents: raw.points_valuation_cents } : {}),
   };
 }
 

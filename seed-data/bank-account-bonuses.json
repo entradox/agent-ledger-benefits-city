@@ -281,7 +281,8 @@
       "A qualifying direct deposit is a regular periodic payment such as salary, pension, or government payments",
       "Bonus is deposited into the new account after completing the requirements",
       "Not eligible if you have or had an open 360 Checking, Simply Checking, or Total Control Checking account as a primary or secondary holder on or after January 1, 2024",
-      "Limited-time offer; Capital One can end or change it at any time"
+      "Limited-time offer; Capital One can end or change it at any time",
+      "Alternate path: 360 Checking debit spend offer also yields $250 (cannot stack with direct deposit offer)."
     ],
     "source_url": "https://www.capitalone.com/bank/checking250/",
     "states_available": "nationwide",
@@ -466,7 +467,11 @@
         "https://www.doctorofcredit.com/targeted-chase-900-checking-savings-bonus/"
       ],
       "verified_at": "2026-10-06"
-    }
+    },
+    "categories": [
+      "bank_account",
+      "savings"
+    ]
   },
   {
     "affiliate_url": null,
@@ -505,39 +510,6 @@
   },
   {
     "annual_fee_usd": null,
-    "application_url": "https://baskbank.com/products/interest-savings-account",
-    "bank_or_issuer": "Bask Bank",
-    "bonus_amount_usd": 50,
-    "bonus_max_usd": 300,
-    "bonus_points": null,
-    "bonus_type": "bank_account",
-    "direct_deposit_required": false,
-    "expiry_date": "2026-12-31",
-    "id": "bask-bank-checking-savings-300",
-    "last_verified_date": "2026-10-10",
-    "min_deposit_usd": null,
-    "product_name": "Interest Checking + Interest Savings",
-    "requirements": [
-      "Open both a Bask Interest Savings Account and a Bask Interest Checking Account between October 1, 2026 and December 31, 2026",
-      "Maintain an average monthly balance of at least $10,000 in the Interest Savings Account each statement period",
-      "Receive $2,500 or more in qualifying automated deposits (direct deposit or recurring external ACH; no P2P, wires, or internal transfers) to the Interest Checking Account by the 25th of each month",
-      "Maintain a minimum daily balance of at least $100 in the Interest Checking Account",
-      "$50 cash bonus paid per qualifying statement period, up to six periods ($300 total); plus 0.40% APY rate boost (to 4.30% APY) in qualifying periods",
-      "New Bask Bank customers only; not eligible if you held either account in the 12 months before October 1, 2026"
-    ],
-    "source_url": "https://baskbank.com/products/interest-savings-account",
-    "states_available": "nationwide",
-    "verification": {
-      "method": "issuer_page",
-      "sources": [
-        "https://baskbank.com/products/interest-savings-account"
-      ],
-      "verified_at": "2026-10-10"
-    },
-    "status": "needs_review"
-  },
-  {
-    "annual_fee_usd": null,
     "application_url": null,
     "bank_or_issuer": "Citi",
     "bonus_amount_usd": 300,
@@ -569,56 +541,7 @@
     }
   },
   {
-    "id": "chase-total-checking-tiered-900",
-    "bank_or_issuer": "Chase",
-    "product_name": "Chase Total Checking (Tiered Direct Deposit Offer)",
-    "bonus_type": "bank_account",
-    "bonus_amount_usd": 425,
-    "bonus_max_usd": 900,
-    "bonus_points": null,
-    "annual_fee_usd": null,
-    "requirements": [
-      "Open a new Chase Total Checking account via the tiered offer page by 2027-01-27",
-      "Receive qualifying direct deposits within 90 days of offer enrollment: $2,500-$4,999.99 for $425, $5,000-$9,999.99 for $600, or $10,000+ for $900",
-      "Keep account open and unrestricted until bonus payout (within 15 days after completing requirements)"
-    ],
-    "min_deposit_usd": 0,
-    "direct_deposit_required": true,
-    "expiry_date": "2027-01-27",
-    "states_available": "nationwide",
-    "application_url": "https://www.chase.com/personal/offers/checking-tier",
-    "affiliate_url": null,
-    "source_url": "https://www.pointsyeah.com/insider/money/chase-total-checking-account-bonus",
-    "last_verified_date": "2026-12-14",
-    "offer_history": [
-      {
-        "amount_usd": 425,
-        "valid_from": "2026-12-14",
-        "valid_to": null
-      }
-    ],
-    "verification": {
-      "method": "aggregator_consensus",
-      "verified_at": "2026-12-14",
-      "sources": [
-        "https://www.doctorofcredit.com/best-bank-account-bonuses/",
-        "https://www.pointsyeah.com/insider/money/chase-total-checking-account-bonus",
-        "https://financialpanther.com/chase-900-checking-bonus/"
-      ]
-    },
-    "status": "active",
-    "eligibility": {
-      "new_to_bank": true,
-      "once_per_lifetime": false,
-      "cooldown_months": 24,
-      "issuer_rules": [
-        "Not available to existing Chase checking customers or those who closed a Chase checking account within the past 90 days",
-        "Limit one new checking account-opening bonus every 24 months from the last coupon enrollment date"
-      ]
-    }
-  },
-  {
-    "id": "chase-private-client-checking-3000",
+    "id": "chase-private-client-checking-1000",
     "bank_or_issuer": "Chase",
     "product_name": "Chase Private Client Checking",
     "bonus_type": "bank_account",
@@ -762,7 +685,7 @@
     }
   },
   {
-    "id": "wells-fargo-premier-checking-2000",
+    "id": "wells-fargo-premier-checking-2500",
     "bank_or_issuer": "Wells Fargo",
     "product_name": "Wells Fargo Premier Checking",
     "bonus_type": "bank_account",
@@ -806,7 +729,12 @@
         "Existing Wells Fargo customers without Premier Checking may upgrade in-branch to qualify",
         "Must open or upgrade in a Wells Fargo branch with the offer code"
       ]
-    }
+    },
+    "categories": [
+      "bank_account",
+      "savings",
+      "brokerage"
+    ]
   },
   {
     "id": "bank-of-america-advantage-banking-500",
@@ -947,52 +875,6 @@
       "cooldown_months": 12,
       "issuer_rules": [
         "12-month anti-churn lookback period"
-      ]
-    }
-  },
-  {
-    "id": "capital-one-360-checking-debit-250",
-    "bank_or_issuer": "Capital One",
-    "product_name": "360 Checking (Debit Spend Offer)",
-    "bonus_type": "bank_account",
-    "bonus_amount_usd": 250,
-    "bonus_max_usd": null,
-    "bonus_points": null,
-    "annual_fee_usd": null,
-    "requirements": [
-      "Open a new Capital One 360 Checking account using promo code DEBIT250",
-      "Use the 360 Checking debit card for at least 20 qualifying in-person or online purchases of $10 or more each within 75 days of account opening",
-      "Keep account open and in good standing until payout (within 135 days from account opening)"
-    ],
-    "min_deposit_usd": 0,
-    "direct_deposit_required": false,
-    "expiry_date": null,
-    "states_available": "nationwide",
-    "application_url": "https://www.capitalone.com/bank/debit250/",
-    "affiliate_url": null,
-    "source_url": "https://www.capitalone.com/bank/debit250/",
-    "last_verified_date": "2026-12-14",
-    "offer_history": [
-      {
-        "amount_usd": 250,
-        "valid_from": "2026-12-14",
-        "valid_to": null
-      }
-    ],
-    "verification": {
-      "method": "issuer_page",
-      "verified_at": "2026-12-14",
-      "sources": [
-        "https://www.capitalone.com/bank/debit250/"
-      ]
-    },
-    "status": "active",
-    "eligibility": {
-      "new_to_bank": true,
-      "once_per_lifetime": false,
-      "cooldown_months": 24,
-      "issuer_rules": [
-        "New 360 Checking customers only; cannot be combined with CHECKING250"
       ]
     }
   },
@@ -1506,7 +1388,7 @@
     }
   },
   {
-    "id": "santander-checking-500",
+    "id": "santander-checking-300",
     "bank_or_issuer": "Santander Bank",
     "product_name": "Simply Right / Essential / Select / Private Client Checking",
     "bonus_type": "bank_account",

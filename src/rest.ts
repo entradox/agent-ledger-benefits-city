@@ -90,6 +90,40 @@ export function restCompare(sp: URLSearchParams): RestResult {
   }
 }
 
+export function restList(sp: URLSearchParams): RestResult {
+  const type = sp.get("bonus_type") ?? sp.get("type");
+  const f: SearchFilters = { unbounded: true };
+  if (type) {
+    if (!(BONUS_TYPES as readonly string[]).includes(type)) return badParam("bonus_type", `bonus_type must be one of ${BONUS_TYPES.join(", ")}`);
+    f.bonus_type = type as BonusType;
+  }
+  const sort = sp.get("sort");
+  if (sort) {
+    if (!["value", "expiry", "verified"].includes(sort)) return badParam("sort", "sort must be one of value, expiry, verified");
+    f.sort = sort as "value" | "expiry" | "verified";
+  }
+  const limit = intParam(sp, "limit", 1, 500);
+  if (isResult(limit)) return limit;
+  const offset = intParam(sp, "offset", 0, 10000);
+  if (isResult(offset)) return offset;
+
+  const all = searchBonuses(f);
+  const start = offset ?? 0;
+  const end = limit != null ? start + limit : all.length;
+  const slice = all.slice(start, end).map(toPublic);
+  return {
+    status: 200,
+    body: {
+      generated_at: new Date().toISOString(),
+      total: all.length,
+      count: slice.length,
+      offset: start,
+      limit: limit ?? all.length,
+      offers: slice,
+    },
+  };
+}
+
 export function restById(id: string): RestResult {
   const b = getBonusById(id);
   return b ? { status: 200, body: toPublic(b) } : restError(404, "not_found", `Unknown bonus id: ${id}`, "id");

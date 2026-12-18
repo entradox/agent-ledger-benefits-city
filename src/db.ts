@@ -89,10 +89,11 @@ export function todayISO(now: Date = new Date()): string {
   return ET_DATE.format(now);
 }
 
-/** An offer is servable unless marked expired or its stated end date is before today.
- *  An offer expiring TODAY is still servable (matches expiringSoon's `>= today`). */
-export function isServable(b: Bonus, today: string = todayISO()): boolean {
+/** An offer is servable unless marked expired/no_current_bonus, has a $0 bonus (outside balance-transfer
+ *  queries), or its stated end date is before today. */
+export function isServable(b: Bonus, today: string = todayISO(), includeNoBonus = false): boolean {
   if (b.status === "expired") return false;
+  if (!includeNoBonus && (b.status === "no_current_bonus" || b.bonus_amount_usd <= 0)) return false;
   return b.expiry_date == null || b.expiry_date >= today;
 }
 
@@ -134,6 +135,8 @@ export interface SearchFilters {
    *  axis). When set, results are ordered by intro window rather than by bonus value — a balance-transfer
    *  card has no signup bonus, so value-ordering would bury exactly the records this filter selects. */
   balance_transfer?: boolean;
+  /** Sort order: "value" (default, global highest bonus), "expiry" (global soonest expiry first), "verified" (newest verified first). */
+  sort?: "value" | "expiry" | "verified";
   limit?: number;
   /** Internal-only bypass of LIMITS.limit.max so human /bonuses browse matches /api/bonuses.json total count. */
   unbounded?: boolean;
@@ -142,6 +145,23 @@ export interface SearchFilters {
 /** Deterministic, commission-independent ordering: value desc, then id asc. */
 export const byValue = (a: Bonus, b: Bonus): number =>
   b.bonus_amount_usd - a.bonus_amount_usd || a.id.localeCompare(b.id);
+
+/** Global soonest expiry first; offers without a published end date sort after dated offers. */
+export const byExpiry = (a: Bonus, b: Bonus): number => {
+  if (a.expiry_date && b.expiry_date) {
+    return a.expiry_date.localeCompare(b.expiry_date) || byValue(a, b);
+  }
+  if (a.expiry_date) return -1;
+  if (b.expiry_date) return 1;
+  return byValue(a, b);
+};
+
+/** Global newest verification date first. */
+export const byVerified = (a: Bonus, b: Bonus): number => {
+  const va = a.last_verified_date ?? "";
+  const vb = b.last_verified_date ?? "";
+  return vb.localeCompare(va) || byValue(a, b);
+};
 
 /** Longest stated intro window first; then the cheaper transfer fee (an unstated fee sorts last);
  *  then the larger bonus; then id — a total, stable order, never dependent on input order. Shared by
@@ -160,22 +180,52 @@ export const byTransferWindow = (a: Bonus, b: Bonus): number => {
   return value !== 0 ? value : a.id.localeCompare(b.id);
 };
 
+function escapeRegex(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function queryRelevanceScore(b: Bonus, rawQuery: string): number {
+  const q = rawQuery.trim().toLowerCase();
+  if (!q) return 0;
+  const tokens = q.split(/\s+/).filter(Boolean);
+  const issuer = b.bank_or_issuer.toLowerCase();
+  const product = b.product_name.toLowerCase();
+  const title = `${issuer} ${product}`;
+  const reqs = b.requirements.join(" ").toLowerCase();
+  const haystack = `${title} ${b.id.toLowerCase()} ${reqs}`;
+
+  // Every query token must match on a word boundary to prevent substring false positives
+  const allTokensMatch = tokens.every((tok) => new RegExp(`\\b${escapeRegex(tok)}`, "i").test(haystack));
+  if (!allTokensMatch) return -1;
+
+  let score = 0;
+  if (issuer === q || product === q || title === q) score += 100;
+  else if (issuer.startsWith(q) || product.startsWith(q) || title.startsWith(q)) score += 70;
+  else if (tokens.every((tok) => new RegExp(`\\b${escapeRegex(tok)}`, "i").test(title))) score += 45;
+  else score += 15;
+  return score;
+}
+
 export function searchBonuses(f: SearchFilters = {}): Bonus[] {
   const s = getDb();
   const today = todayISO();
-  let out = s.bonuses.filter((b) => isServable(b, today));
-  if (f.bonus_type) out = out.filter((b) => b.bonus_type === f.bonus_type);
+  const includeNoBonus = f.balance_transfer === true;
+  let out = s.bonuses.filter((b) => isServable(b, today, includeNoBonus));
+  if (f.bonus_type) {
+    out = out.filter((b) => b.bonus_type === f.bonus_type || (Array.isArray(b.categories) && b.categories.includes(f.bonus_type as BonusType)));
+  }
   if (f.min_bonus_amount_usd != null) out = out.filter((b) => b.bonus_amount_usd >= (f.min_bonus_amount_usd as number));
   if (f.direct_deposit_required != null)
     out = out.filter((b) => b.direct_deposit_required === f.direct_deposit_required);
-  if (f.query) {
-    const q = f.query.toLowerCase();
-    out = out.filter(
-      (b) =>
-        b.bank_or_issuer.toLowerCase().includes(q) ||
-        b.product_name.toLowerCase().includes(q) ||
-        b.requirements.some((r) => r.toLowerCase().includes(q)),
-    );
+  let scores: Map<string, number> | null = null;
+  if (f.query && f.query.trim()) {
+    scores = new Map<string, number>();
+    out = out.filter((b) => {
+      const sc = queryRelevanceScore(b, f.query as string);
+      if (sc < 0) return false;
+      scores!.set(b.id, sc);
+      return true;
+    });
   }
   if (f.balance_transfer === true) out = out.filter((b) => b.bt_intro_months != null);
   if (f.state) {
@@ -187,7 +237,20 @@ export function searchBonuses(f: SearchFilters = {}): Bonus[] {
           b.states_available.map((x) => x.toUpperCase()).includes(st)),
     );
   }
-  out.sort(f.balance_transfer === true ? byTransferWindow : byValue);
+  const comparator =
+    f.balance_transfer === true
+      ? byTransferWindow
+      : f.sort === "expiry"
+        ? byExpiry
+        : f.sort === "verified"
+          ? byVerified
+          : byValue;
+
+  if (scores && !f.sort) {
+    out.sort((a, b) => (scores!.get(b.id) ?? 0) - (scores!.get(a.id) ?? 0) || comparator(a, b));
+  } else {
+    out.sort(comparator);
+  }
   if (f.unbounded) return out;
   const limit = Math.min(Math.max(f.limit ?? LIMITS.limit.default, LIMITS.limit.min), LIMITS.limit.max);
   return out.slice(0, limit);
