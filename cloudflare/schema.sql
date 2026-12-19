@@ -74,3 +74,22 @@ CREATE TABLE IF NOT EXISTS traffic_events (
   agent_family TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_d1_te_ts ON traffic_events(ts);
+
+-- Private agent intent funnel telemetry (CLI-only via wrangler d1 execute; NEVER exposed on public HTTP/HTML/MCP).
+CREATE TABLE IF NOT EXISTS agent_intent_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ts TEXT NOT NULL,
+  day TEXT NOT NULL,
+  session_hash TEXT NOT NULL,
+  agent_family TEXT NOT NULL,
+  stage TEXT NOT NULL,
+  protocol TEXT NOT NULL,
+  action TEXT NOT NULL,
+  query_summary TEXT,
+  result_count INTEGER,
+  http_status INTEGER NOT NULL,
+  payment_outcome TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_d1_aie_day_stage ON agent_intent_events(day, stage);
+CREATE INDEX IF NOT EXISTS idx_d1_aie_ts ON agent_intent_events(ts);
+CREATE INDEX IF NOT EXISTS idx_d1_aie_action ON agent_intent_events(action, day);

@@ -346,3 +346,77 @@ test("Cloudflare Worker Layer 4 & Directory Readiness: D1 term snapshots, decisi
     assert.equal(r.status, 200);
   }
 });
+
+test("Private Agent Intent Funnel: logs all 4 stages with zero PII and zero public endpoints", async () => {
+  const { getWorkerIntentEventsForTest } = await import("../worker-d1.js");
+  await new Promise((r) => setTimeout(r, 20));
+  resetWorkerMemoryForTest();
+
+  const agentHeaders = {
+    "user-agent": "ClaudeBot/1.0",
+    "cf-connecting-ip": "203.0.113.42",
+  };
+  const pending: Promise<unknown>[] = [];
+  const ctx = { waitUntil: (p: Promise<unknown>) => pending.push(p) };
+
+  // 1. Discovery
+  await worker.fetch(req("/llms.txt", { headers: agentHeaders }), {}, ctx);
+  // 2. Lookup with zero results + PII scrub check
+  await worker.fetch(
+    req("/api/search?query=nonexistent_crypto_bank_xyz&state=GA", { headers: agentHeaders }),
+    {},
+    ctx,
+  );
+  await worker.fetch(
+    req("/api/search?query=alice@example.com", { headers: agentHeaders }),
+    {},
+    ctx,
+  );
+  // 3. Decision (x402 402 challenge)
+  await worker.fetch(req("/api/x402/delta", { headers: agentHeaders }), {}, ctx);
+  // 4. Loop closing (MCP submit_opportunity_candidate)
+  await worker.fetch(
+    req("/mcp", {
+      method: "POST",
+      headers: { ...agentHeaders, "content-type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 99,
+        method: "tools/call",
+        params: {
+          name: "submit_opportunity_candidate",
+          arguments: {
+            bank_or_issuer: "Test CU",
+            product_name: "Free Checking",
+            bonus_type: "bank_account",
+            bonus_amount_usd: 200,
+            source_url: "https://testcu.invalid/bonus",
+          },
+        },
+      }),
+    }),
+    {},
+    ctx,
+  );
+
+  await Promise.all(pending);
+  const events = getWorkerIntentEventsForTest();
+  assert.equal(events.length, 5);
+  assert.deepEqual(
+    events.map((e) => e.stage),
+    ["discovery", "lookup", "lookup", "decision", "loop_closing"],
+  );
+  assert.equal(events[0].agent_family, "anthropic");
+  assert.ok(!events[0].session_hash.includes("203.0.113.42"), "raw IP must never be stored");
+  assert.equal(events[1].result_count, 0);
+  assert.match(events[1].query_summary ?? "", /nonexistent_crypto_bank_xyz/);
+  assert.equal(events[2].query_summary, "q=[redacted]");
+  assert.equal(events[3].payment_outcome, "challenge_402");
+  assert.equal(events[4].action, "mcp:submit_opportunity_candidate");
+
+  // Confirm ZERO public routes expose intent telemetry
+  for (const p of ["/api/intent", "/api/intent-funnel", "/intent", "/admin/intent"]) {
+    const r = await worker.fetch(req(p));
+    assert.equal(r.status, 404, `${p} must not exist publicly`);
+  }
+});

@@ -49,12 +49,17 @@ import {
   d1GetOpportunityGraphSummary,
   d1GetTrafficMeter,
   d1ListCandidates,
+  d1RecordIntentEvent,
   d1RecordTraffic,
   d1RedeemAgentCredits,
   d1ReportOutcome,
   d1SaveDecision,
   d1SubmitCandidate,
+  sanitizeIntentQuerySummary,
   type D1DatabaseLike,
+  type IntentPaymentOutcome,
+  type IntentProtocol,
+  type IntentStage,
 } from "./worker-d1.js";
 import {
   executeWorkerX402,
@@ -86,6 +91,18 @@ const CORS_HEADERS: Record<string, string> = {
   "access-control-expose-headers":
     "payment-required, payment-response, x-idempotent-replay, x-benefits-payment-method, x-benefits-credit-spent, x-benefits-credit-remaining",
 };
+
+function countRestBody(body: unknown): number | null {
+  if (Array.isArray(body)) return body.length;
+  if (body && typeof body === "object") {
+    const o = body as Record<string, unknown>;
+    if (Array.isArray(o.bonuses)) return o.bonuses.length;
+    if (Array.isArray(o.offers)) return o.offers.length;
+    if (Array.isArray(o.results)) return o.results.length;
+    if (Array.isArray(o.data)) return o.data.length;
+  }
+  return null;
+}
 
 function respond(
   status: number,
@@ -464,7 +481,17 @@ const WORKER_MCP_TOOLS = [
   { name: "benefits_api_docs", description: "Return Benefits City agent integration docs and endpoints." },
 ];
 
-async function handleWorkerMcp(req: Request, env: WorkerEnv, publicUrl: string): Promise<Response> {
+type IntentLogger = (opts: {
+  stage: IntentStage;
+  protocol: IntentProtocol;
+  action: string;
+  querySummary?: string | null;
+  resultCount?: number | null;
+  httpStatus?: number;
+  paymentOutcome?: IntentPaymentOutcome | null;
+}) => void;
+
+async function handleWorkerMcp(req: Request, env: WorkerEnv, publicUrl: string, logIntent: IntentLogger): Promise<Response> {
   let payload: Record<string, unknown>;
   try {
     payload = (await req.json()) as Record<string, unknown>;
@@ -475,6 +502,7 @@ async function handleWorkerMcp(req: Request, env: WorkerEnv, publicUrl: string):
   const method = String(payload.method ?? "");
 
   if (method === "initialize") {
+    logIntent({ stage: "discovery", protocol: "mcp", action: "mcp:initialize", paymentOutcome: "free" });
     return respondJson(200, {
       jsonrpc: "2.0",
       id,
@@ -489,6 +517,7 @@ async function handleWorkerMcp(req: Request, env: WorkerEnv, publicUrl: string):
     return new Response(null, { status: 204, headers: CORS_HEADERS });
   }
   if (method === "tools/list") {
+    logIntent({ stage: "discovery", protocol: "mcp", action: "mcp:tools/list", resultCount: WORKER_MCP_TOOLS.length, paymentOutcome: "free" });
     return respondJson(200, {
       jsonrpc: "2.0",
       id,
@@ -504,8 +533,11 @@ async function handleWorkerMcp(req: Request, env: WorkerEnv, publicUrl: string):
 
     try {
       let data: unknown;
+      let stage: IntentStage = "lookup";
+      let querySummary: string | null = null;
+      let resultCount: number | null = null;
       if (name === "search_bonuses") {
-        data = searchBonuses({
+        const results = searchBonuses({
           bonus_type: args.bonus_type as "bank_account" | "savings" | "credit_card" | "brokerage" | undefined,
           state: typeof args.state === "string" ? args.state : undefined,
           min_bonus_amount_usd: typeof args.min_bonus_amount_usd === "number" ? args.min_bonus_amount_usd : undefined,
@@ -513,17 +545,36 @@ async function handleWorkerMcp(req: Request, env: WorkerEnv, publicUrl: string):
           query: typeof args.query === "string" ? args.query : undefined,
           limit: typeof args.limit === "number" ? args.limit : undefined,
         }).map(toPublic);
+        querySummary = sanitizeIntentQuerySummary({
+          type: typeof args.bonus_type === "string" ? args.bonus_type : undefined,
+          state: typeof args.state === "string" ? args.state : undefined,
+          min: typeof args.min_bonus_amount_usd === "number" ? args.min_bonus_amount_usd : undefined,
+          dd: typeof args.direct_deposit_required === "boolean" ? args.direct_deposit_required : undefined,
+          q: typeof args.query === "string" ? args.query : undefined,
+        });
+        resultCount = results.length;
+        data = results;
       } else if (name === "get_bonus") {
-        const b = getBonusById(String(args.id ?? ""));
+        const offerId = String(args.id ?? "");
+        const b = getBonusById(offerId);
+        querySummary = sanitizeIntentQuerySummary({ offer: offerId });
+        resultCount = b ? 1 : 0;
         data = b ? toPublic(b) : { error: "not_found" };
       } else if (name === "expiring_soon") {
         const days = typeof args.days === "number" ? args.days : 30;
-        data = expiringSoon(days).map(toPublic);
+        const results = expiringSoon(days).map(toPublic);
+        querySummary = sanitizeIntentQuerySummary({ days });
+        resultCount = results.length;
+        data = results;
       } else if (name === "compare_bonuses") {
         const ids = Array.isArray(args.ids) ? args.ids.map(String) : [];
         const sp = new URLSearchParams({ ids: ids.join(",") });
-        data = restCompare(sp).body;
+        const compared = restCompare(sp).body;
+        querySummary = sanitizeIntentQuerySummary({ ids: ids.slice(0, 4).join(",") });
+        resultCount = countRestBody(compared);
+        data = compared;
       } else if (name === "optimize_bonus_stack") {
+        stage = "decision";
         const res = evaluateEligibility(args as EligibilityInputRaw, {
           defaultScope: "personal_bank_savings",
           persistDecision: false,
@@ -537,34 +588,57 @@ async function handleWorkerMcp(req: Request, env: WorkerEnv, publicUrl: string):
           opportunity_cost_apy_pct: res.summary.opportunity_cost_apy_pct,
           offer_ids: res.selected_plan.map((o) => o.id),
         });
+        querySummary = sanitizeIntentQuerySummary({
+          state: typeof args.state === "string" ? args.state : undefined,
+          cash: typeof args.available_cash_usd === "number" ? args.available_cash_usd : undefined,
+          dd: typeof args.has_direct_deposit === "boolean" ? args.has_direct_deposit : undefined,
+        });
+        resultCount = res.selected_plan.length;
         data = res;
       } else if (name === "report_outcome") {
+        stage = "loop_closing";
+        querySummary = sanitizeIntentQuerySummary({
+          offer: typeof args.offer_id === "string" ? args.offer_id : undefined,
+          outcome: typeof args.outcome_type === "string" ? args.outcome_type : undefined,
+        });
         data = await d1ReportOutcome(env.DB, args, "mcp-worker");
       } else if (name === "submit_opportunity_candidate") {
+        stage = "loop_closing";
+        querySummary = sanitizeIntentQuerySummary({
+          issuer: typeof args.bank_or_issuer === "string" ? args.bank_or_issuer : undefined,
+          type: typeof args.bonus_type === "string" ? args.bonus_type : undefined,
+        });
         data = await d1SubmitCandidate(env.DB, args);
       } else if (name === "get_opportunity_graph") {
         data = await d1GetOpportunityGraphSummary(env.DB);
       } else if (name === "get_coverage_score") {
+        stage = "discovery";
         data = coverageScore();
       } else if (name === "get_agent_traffic") {
+        stage = "discovery";
         data = await d1GetTrafficMeter(env.DB);
       } else if (name === "benefits_api_docs") {
+        stage = "discovery";
         data = { public_url: publicUrl, mcp: `${publicUrl}/mcp`, openapi: `${publicUrl}/openapi.json`, llms_txt: `${publicUrl}/llms.txt`, x402: `${publicUrl}/.well-known/x402.json` };
       } else if (name === "monitor_changes") {
         const sinceDate = typeof args.since === "string" ? args.since : undefined;
         const afterSnapshotId = typeof args.after_snapshot_id === "number" ? args.after_snapshot_id : undefined;
         const decisionId = typeof args.decision_id === "string" ? args.decision_id : undefined;
         const delta = await d1GetMaterialChanges(env.DB, { sinceDate, afterSnapshotId, decisionId });
+        querySummary = sanitizeIntentQuerySummary({ since: sinceDate, decision: decisionId });
+        resultCount = delta.change_count;
         data = { ...delta, generated_at: new Date().toISOString(), catalog_built_at: BUNDLED_GENERATED_AT, active_offers: listAll().length };
       } else {
         return respondJson(200, { jsonrpc: "2.0", id, error: { code: -32601, message: `Unknown tool: ${name}` } });
       }
+      logIntent({ stage, protocol: "mcp", action: `mcp:${name}`, querySummary, resultCount, paymentOutcome: "free" });
       return respondJson(200, {
         jsonrpc: "2.0",
         id,
         result: { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] },
       });
     } catch (err) {
+      logIntent({ stage: "lookup", protocol: "mcp", action: `mcp:${name}`, httpStatus: 400, paymentOutcome: "error" });
       return respondJson(200, {
         jsonrpc: "2.0",
         id,
@@ -600,9 +674,25 @@ export default {
     }
 
     const publicUrl = (env.PUBLIC_URL ?? `${url.origin}${basePath}`).replace(/\/+$/, "");
-    const uaFamily = classifyUa(request.headers.get("user-agent") ?? "");
+    const rawUa = request.headers.get("user-agent") ?? "";
+    const uaFamily = classifyUa(rawUa);
+    const sessionKey = `${request.headers.get("cf-connecting-ip") ?? "anon"}|${rawUa.slice(0, 120)}`;
     const track = (kind: string, surface: string) => {
       const p = d1RecordTraffic(env.DB, kind, surface, uaFamily).catch(() => undefined);
+      if (ctx) ctx.waitUntil(p);
+    };
+    const logIntent: IntentLogger = (opts) => {
+      const p = d1RecordIntentEvent(env.DB, {
+        sessionKey,
+        agentFamily: uaFamily,
+        stage: opts.stage,
+        protocol: opts.protocol,
+        action: opts.action,
+        querySummary: opts.querySummary ?? null,
+        resultCount: opts.resultCount ?? null,
+        httpStatus: opts.httpStatus ?? 200,
+        paymentOutcome: opts.paymentOutcome ?? null,
+      }).catch(() => undefined);
       if (ctx) ctx.waitUntil(p);
     };
 
@@ -629,7 +719,7 @@ export default {
     if (pathname === "/mcp") {
       if (request.method !== "POST") return respond(405, "text/plain; charset=utf-8", "POST required", { allow: "POST" });
       track("mcp", "mcp");
-      return handleWorkerMcp(request, env, publicUrl);
+      return handleWorkerMcp(request, env, publicUrl, logIntent);
     }
 
     /* POST /api/candidates */
@@ -638,6 +728,17 @@ export default {
         const body = (await request.json()) as Record<string, unknown>;
         const result = await d1SubmitCandidate(env.DB, body);
         track("api", "api/candidates:post");
+        logIntent({
+          stage: "loop_closing",
+          protocol: "rest",
+          action: "rest:/api/candidates",
+          querySummary: sanitizeIntentQuerySummary({
+            issuer: typeof body.bank_or_issuer === "string" ? body.bank_or_issuer : undefined,
+            type: typeof body.bonus_type === "string" ? body.bonus_type : undefined,
+          }),
+          httpStatus: result.status === "queued_for_verification" ? 201 : 200,
+          paymentOutcome: "free",
+        });
         return respondJson(result.status === "queued_for_verification" ? 201 : 200, result, { "cache-control": "no-store" });
       } catch (err) {
         if (err instanceof WorkerValidationError) {
@@ -654,6 +755,17 @@ export default {
         const ip = request.headers.get("cf-connecting-ip") ?? "anonymous";
         const result = await d1ReportOutcome(env.DB, body, ip);
         track("api", "api/outcomes:post");
+        logIntent({
+          stage: "loop_closing",
+          protocol: "rest",
+          action: "rest:/api/outcomes",
+          querySummary: sanitizeIntentQuerySummary({
+            offer: typeof body.offer_id === "string" ? body.offer_id : undefined,
+            outcome: typeof body.outcome_type === "string" ? body.outcome_type : undefined,
+          }),
+          httpStatus: result.status === "recorded" ? 201 : 200,
+          paymentOutcome: "free",
+        });
         return respondJson(result.status === "recorded" ? 201 : 200, result, { "cache-control": "no-store" });
       } catch (err) {
         if (err instanceof WorkerValidationError) {
@@ -736,6 +848,7 @@ export default {
         const redeemed = await d1RedeemAgentCredits(env.DB, creditHeader, neededUnits);
         if (redeemed.redeemed) {
           track("x402", `credit:${pathname}`);
+          logIntent({ stage: "decision", protocol: "x402", action: `x402:${pathname}`, httpStatus: 200, paymentOutcome: "settled_credit" });
           return respondJson(200, data, {
             "cache-control": "no-store",
             "x-benefits-payment-method": "agent_credit",
@@ -758,6 +871,7 @@ export default {
       });
       if (x402Res.kind === "ok") {
         track("x402", `x402:${pathname}`);
+        logIntent({ stage: "decision", protocol: "x402", action: `x402:${pathname}`, httpStatus: 200, paymentOutcome: "settled_x402" });
         return respondJson(200, x402Res.data, {
           "cache-control": "no-store",
           "payment-response": x402Res.paymentResponseHeader,
@@ -765,12 +879,14 @@ export default {
         });
       }
       if (x402Res.kind === "challenge") {
+        logIntent({ stage: "decision", protocol: "x402", action: `x402:${pathname}`, httpStatus: 402, paymentOutcome: "challenge_402" });
         return respondJson(402, x402Res.body, {
           "cache-control": "no-store",
           "payment-required": x402Res.paymentRequiredHeader,
           ...(x402Res.paymentResponseHeader ? { "payment-response": x402Res.paymentResponseHeader } : {}),
         });
       }
+      logIntent({ stage: "decision", protocol: "x402", action: `x402:${pathname}`, httpStatus: x402Res.status, paymentOutcome: "error" });
       return respondJson(x402Res.status, x402Res.body, { "cache-control": "no-store" });
     }
 
@@ -781,26 +897,79 @@ export default {
     /* Core JSON APIs */
     if (pathname === "/api/bonuses.json") {
       track("api", "api/bonuses.json");
-      return respondJson(200, listAll().map(toPublic));
+      const items = listAll().map(toPublic);
+      logIntent({ stage: "discovery", protocol: "rest", action: "rest:/api/bonuses.json", resultCount: items.length, paymentOutcome: "free" });
+      return respondJson(200, items);
     }
     if (pathname === "/api/bonuses") {
       track("api", "api/bonuses");
       const r = restList(url.searchParams);
+      const count = countRestBody(r.body);
+      logIntent({
+        stage: "lookup",
+        protocol: "rest",
+        action: "rest:/api/bonuses",
+        querySummary: sanitizeIntentQuerySummary({
+          type: url.searchParams.get("bonus_type") ?? url.searchParams.get("type"),
+          state: url.searchParams.get("state"),
+          sort: url.searchParams.get("sort"),
+          q: url.searchParams.get("q"),
+        }),
+        resultCount: count,
+        httpStatus: r.status,
+        paymentOutcome: "free",
+      });
       return respondJson(r.status, r.body);
     }
     if (pathname === "/api/search") {
       track("api", "api/search");
       const r = restSearch(url.searchParams);
+      const count = countRestBody(r.body);
+      logIntent({
+        stage: "lookup",
+        protocol: "rest",
+        action: "rest:/api/search",
+        querySummary: sanitizeIntentQuerySummary({
+          type: url.searchParams.get("bonus_type") ?? url.searchParams.get("type"),
+          state: url.searchParams.get("state"),
+          min: url.searchParams.get("min_bonus_amount_usd") ?? url.searchParams.get("min"),
+          dd: url.searchParams.get("direct_deposit_required") ?? url.searchParams.get("dd"),
+          q: url.searchParams.get("q") ?? url.searchParams.get("query"),
+        }),
+        resultCount: count,
+        httpStatus: r.status,
+        paymentOutcome: "free",
+      });
       return respondJson(r.status, r.body);
     }
     if (pathname === "/api/expiring") {
       track("api", "api/expiring");
       const r = restExpiring(url.searchParams);
+      const count = countRestBody(r.body);
+      logIntent({
+        stage: "lookup",
+        protocol: "rest",
+        action: "rest:/api/expiring",
+        querySummary: sanitizeIntentQuerySummary({ days: url.searchParams.get("days") }),
+        resultCount: count,
+        httpStatus: r.status,
+        paymentOutcome: "free",
+      });
       return respondJson(r.status, r.body);
     }
     if (pathname === "/api/compare") {
       track("api", "api/compare");
       const r = restCompare(url.searchParams);
+      const count = countRestBody(r.body);
+      logIntent({
+        stage: "lookup",
+        protocol: "rest",
+        action: "rest:/api/compare",
+        querySummary: sanitizeIntentQuerySummary({ ids: url.searchParams.get("ids") }),
+        resultCount: count,
+        httpStatus: r.status,
+        paymentOutcome: "free",
+      });
       return respondJson(r.status, r.body);
     }
     const apiIdMatch = pathname.match(/^\/api\/bonuses\/([A-Za-z0-9_-]+)$/);
@@ -810,6 +979,15 @@ export default {
         return Response.redirect(`${url.origin}${basePath}/api/bonuses/${canonical}`, 301);
       }
       const r = restById(apiIdMatch[1]);
+      logIntent({
+        stage: "lookup",
+        protocol: "rest",
+        action: "rest:/api/bonuses/:id",
+        querySummary: sanitizeIntentQuerySummary({ offer: apiIdMatch[1] }),
+        resultCount: r.status === 200 ? 1 : 0,
+        httpStatus: r.status,
+        paymentOutcome: "free",
+      });
       return respondJson(r.status, r.body);
     }
     if (pathname === "/api/stats") {
@@ -868,11 +1046,24 @@ export default {
     }
 
     /* Discovery manifests & markdown */
-    if (pathname === "/llms.txt") return respond(200, "text/plain; charset=utf-8", workerLlmsText(publicUrl));
-    if (pathname === "/llms-full.txt") return respond(200, "text/plain; charset=utf-8", workerLlmsFullText(publicUrl));
-    if (pathname === "/openapi.json") return respondJson(200, openapiJson(publicUrl));
-    if (pathname === "/server.json" || pathname === "/.well-known/mcp.json") return respondJson(200, serverJson(publicUrl));
+    if (pathname === "/llms.txt") {
+      logIntent({ stage: "discovery", protocol: "rest", action: "discovery:/llms.txt", paymentOutcome: "free" });
+      return respond(200, "text/plain; charset=utf-8", workerLlmsText(publicUrl));
+    }
+    if (pathname === "/llms-full.txt") {
+      logIntent({ stage: "discovery", protocol: "rest", action: "discovery:/llms-full.txt", paymentOutcome: "free" });
+      return respond(200, "text/plain; charset=utf-8", workerLlmsFullText(publicUrl));
+    }
+    if (pathname === "/openapi.json") {
+      logIntent({ stage: "discovery", protocol: "rest", action: "discovery:/openapi.json", paymentOutcome: "free" });
+      return respondJson(200, openapiJson(publicUrl));
+    }
+    if (pathname === "/server.json" || pathname === "/.well-known/mcp.json") {
+      logIntent({ stage: "discovery", protocol: "rest", action: `discovery:${pathname}`, paymentOutcome: "free" });
+      return respondJson(200, serverJson(publicUrl));
+    }
     if (pathname === "/.well-known/mcp/server-card.json") {
+      logIntent({ stage: "discovery", protocol: "rest", action: "discovery:/.well-known/mcp/server-card.json", paymentOutcome: "free" });
       return respondJson(
         200,
         serverCard(
@@ -885,6 +1076,7 @@ export default {
     if (pathname === "/.well-known/ard.json" || pathname === "/ai-catalog.json") return respondJson(200, ardJson(publicUrl));
     if (pathname === "/.well-known/ai-plugin-manifest.json") return respondJson(200, aiPluginManifest(publicUrl));
     if (pathname === "/.well-known/x402.json" || pathname === "/.well-known/x402") {
+      logIntent({ stage: "discovery", protocol: "rest", action: "discovery:/.well-known/x402.json", paymentOutcome: "free" });
       const cfg = resolveWorkerX402Config(env);
       return respondJson(200, {
         x402Version: 2,
@@ -925,6 +1117,15 @@ export default {
       const offer = getBonusById(goMatch[1]);
       const dest = offer ? resolveApplyUrl(offer) : null;
       if (!dest) return respond(404, "text/plain; charset=utf-8", "not found");
+      logIntent({
+        stage: "decision",
+        protocol: "html",
+        action: "html:/go/:id",
+        querySummary: sanitizeIntentQuerySummary({ offer: goMatch[1] }),
+        resultCount: 1,
+        httpStatus: 302,
+        paymentOutcome: "free",
+      });
       return Response.redirect(dest, 302);
     }
 

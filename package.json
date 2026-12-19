@@ -34,6 +34,7 @@
     "cf:sync-snapshots": "npm run build && node dist/sync-d1-snapshots.js",
     "cf:dev": "npm run build && npm run bundle:catalog && npx wrangler dev",
     "cf:deploy": "npm run build && npm run bundle:catalog && npx wrangler deploy",
+    "intent:report": "node dist/intent-report.js",
     "benchmark": "node dist/benchmark.js"
   },
   "type": "module",

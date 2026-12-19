@@ -125,6 +125,30 @@ const memSnapshots: {
 }[] = [];
 const memTraffic: { ts: string; kind: string; surface: string; agent_family: string }[] = [];
 
+export type IntentStage = "discovery" | "lookup" | "decision" | "loop_closing";
+export type IntentProtocol = "mcp" | "rest" | "x402" | "html";
+export type IntentPaymentOutcome = "free" | "challenge_402" | "settled_x402" | "settled_credit" | "error";
+
+export interface IntentEventRecord {
+  ts: string;
+  day: string;
+  session_hash: string;
+  agent_family: string;
+  stage: IntentStage;
+  protocol: IntentProtocol;
+  action: string;
+  query_summary: string | null;
+  result_count: number | null;
+  http_status: number;
+  payment_outcome: IntentPaymentOutcome | null;
+}
+
+const memIntentEvents: IntentEventRecord[] = [];
+
+export function getWorkerIntentEventsForTest(): readonly IntentEventRecord[] {
+  return memIntentEvents;
+}
+
 export function resetWorkerMemoryForTest(): void {
   memCandidates.clear();
   memOutcomes.clear();
@@ -132,6 +156,7 @@ export function resetWorkerMemoryForTest(): void {
   memDecisions.clear();
   memSnapshots.length = 0;
   memTraffic.length = 0;
+  memIntentEvents.length = 0;
 }
 
 /* ---- Layer 4: Historical Term Snapshots & Decision Invalidation ---- */
@@ -860,4 +885,81 @@ export async function d1GetTrafficMeter(db: D1DatabaseLike | undefined) {
     mcp_calls_24h: Number(rMcp?.c ?? 0),
     total_events: Number(rAll?.c ?? 0),
   };
+}
+
+/* ---- Private Agent Intent Funnel Telemetry (write-only from Worker; read only via local Wrangler CLI) ---- */
+export function sanitizeIntentQuerySummary(raw: Record<string, string | number | boolean | null | undefined>): string | null {
+  const parts: string[] = [];
+  for (const [k, v] of Object.entries(raw)) {
+    if (v === undefined || v === null || v === "") continue;
+    let str = String(v).trim().replace(/[\r\n\t]+/g, " ").slice(0, 60);
+    if (!str) continue;
+    if (containsPii(str)) str = "[redacted]";
+    parts.push(`${k}=${str}`);
+  }
+  if (parts.length === 0) return null;
+  return parts.join("&").slice(0, 180);
+}
+
+export async function d1RecordIntentEvent(
+  db: D1DatabaseLike | undefined,
+  params: {
+    sessionKey: string;
+    agentFamily: string;
+    stage: IntentStage;
+    protocol: IntentProtocol;
+    action: string;
+    querySummary?: string | null;
+    resultCount?: number | null;
+    httpStatus: number;
+    paymentOutcome?: IntentPaymentOutcome | null;
+  },
+): Promise<void> {
+  const ts = new Date().toISOString();
+  const day = ts.slice(0, 10);
+  const sessionHash = await sha256Hex(`intent-v1|${day}|${params.sessionKey}`, 16);
+  const cleanSummary = params.querySummary
+    ? (containsPii(params.querySummary) ? "[redacted]" : params.querySummary.slice(0, 180))
+    : null;
+  const rec: IntentEventRecord = {
+    ts,
+    day,
+    session_hash: sessionHash,
+    agent_family: params.agentFamily,
+    stage: params.stage,
+    protocol: params.protocol,
+    action: params.action.slice(0, 80),
+    query_summary: cleanSummary,
+    result_count: typeof params.resultCount === "number" && Number.isFinite(params.resultCount) ? Math.trunc(params.resultCount) : null,
+    http_status: params.httpStatus,
+    payment_outcome: params.paymentOutcome ?? null,
+  };
+
+  if (!db) {
+    memIntentEvents.push(rec);
+    if (memIntentEvents.length > 500) memIntentEvents.shift();
+    return;
+  }
+
+  await db
+    .prepare(
+      `INSERT INTO agent_intent_events (
+        ts, day, session_hash, agent_family, stage, protocol, action,
+        query_summary, result_count, http_status, payment_outcome
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .bind(
+      rec.ts,
+      rec.day,
+      rec.session_hash,
+      rec.agent_family,
+      rec.stage,
+      rec.protocol,
+      rec.action,
+      rec.query_summary,
+      rec.result_count,
+      rec.http_status,
+      rec.payment_outcome,
+    )
+    .run();
 }
