@@ -128,6 +128,33 @@ function classifyUa(ua: string): string {
   return "browser-or-other";
 }
 
+function issuerMonogram(issuer: string): string {
+  const words = issuer
+    .replace(/[^A-Za-z ]/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter((w) => w && !/^(of|the|and|&)$/i.test(w));
+  if (words.length === 0) return issuer.slice(0, 2).toUpperCase();
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return (words[0][0] + words[1][0]).toUpperCase();
+}
+
+function kindLabel(bonusType: string, productName: string): string {
+  if (/business/i.test(productName)) return bonusType === "credit_card" ? "business card" : "business account";
+  if (bonusType === "credit_card") return "credit card";
+  if (bonusType === "savings") return "savings";
+  if (bonusType === "brokerage") return "brokerage";
+  return "bank account";
+}
+
+function statesSummary(states: string | string[]): string {
+  if (states === "nationwide") return "Nationwide";
+  if (Array.isArray(states)) {
+    return states.length > 6 ? `${states.length} states` : states.join(", ");
+  }
+  return "Nationwide";
+}
+
 function renderAgentNativeHtml(title: string, publicUrl: string, basePath: string, bodyHtml: string): string {
   const bp = (p: string) => `${basePath}${p}`;
   return `<!doctype html>
@@ -137,53 +164,97 @@ function renderAgentNativeHtml(title: string, publicUrl: string, basePath: strin
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>${escapeHtml(title)} — Benefits City</title>
   <link rel="stylesheet" href="${bp("/assets/site.css")}" />
-  <link rel="alternate" type="application/json" href="${publicUrl}/api/bonuses.json" />
-  <link rel="describedby" type="text/plain" href="${publicUrl}/llms.txt" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%234F46E5'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='monospace' font-weight='bold'>B</text></svg>" />
+  <link rel="alternate" type="application/json" href="${escapeHtml(publicUrl)}/api/bonuses.json" />
+  <link rel="describedby" type="text/plain" href="${escapeHtml(publicUrl)}/llms.txt" />
   <style>
-    .meta-muted { color: #cbd5e1; font-size: 0.9rem; }
-    .badge-stale { display: inline-block; padding: 2px 6px; border-radius: 4px; background: #78350f; color: #fef3c7; font-size: 0.78rem; font-weight: 600; }
-    .badge-src { display: inline-block; padding: 2px 6px; border-radius: 4px; background: #1e293b; color: #e2e8f0; font-size: 0.78rem; }
-    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
-    .filter-bar input, .filter-bar select, .filter-bar button { padding: 8px 10px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; }
-    .filter-bar input::placeholder { color: #94a3b8; opacity: 1; }
-    table.data-table { width: 100%; border-collapse: collapse; margin: 16px 0; table-layout: auto; }
-    table.data-table th, table.data-table td { border: 1px solid #334155; padding: 10px 12px; text-align: left; vertical-align: top; word-break: break-word; }
-    table.data-table th { background: #1e293b; color: #f8fafc; }
+    .meta-muted { color: var(--muted); font-size: 13.5px; margin: 0 0 18px; }
+    .agent-hero p code { background: rgba(255,255,255,0.1); color: var(--mint); }
+    .badge-stale { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); border: 1px solid #e8cfae; font-family: var(--mono); font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .badge-src { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--bg-soft); color: var(--muted); font-family: var(--mono); font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .badge-src-issuer { background: var(--mint-soft); color: var(--mint-deep); }
+    .offer-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .data-table-wrap { overflow-x: auto; margin: 20px 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+    table.data-table { width: 100%; border-collapse: collapse; table-layout: auto; font-size: 14.5px; }
+    table.data-table th, table.data-table td { border-bottom: 1px solid var(--line); padding: 12px 16px; text-align: left; vertical-align: top; color: var(--ink); }
+    table.data-table tr:last-child td { border-bottom: 0; }
+    table.data-table th { background: var(--bg-warm); color: var(--ink); font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+    table.data-table code { font-family: var(--mono); font-size: 12.5px; background: var(--bg-soft); padding: 2px 6px; border-radius: 5px; color: var(--ink); }
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container">
-      <a class="brand" href="${bp("/")}">Benefits City</a>
-      <nav>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="${bp("/")}">
+        <span class="brand-mark">B</span>
+        <span>Benefits City<small>financial opportunity intelligence for AI agents</small></span>
+      </a>
+      <nav class="nav-links">
         <a href="${bp("/bonuses")}">Registry</a>
         <a href="${bp("/agents")}">Agent Spec</a>
         <a href="${bp("/pricing")}">Pricing</a>
         <a href="${bp("/about")}">About</a>
         <a href="${bp("/api/bonuses.json")}">JSON Feed</a>
-        <a href="${bp("/llms.txt")}">llms.txt</a>
       </nav>
+      <a class="btn nav-cta" href="${bp("/agents")}">Connect Agent &rarr;</a>
     </div>
   </header>
-  <main class="container">${bodyHtml}</main>
-  <footer class="site-footer">
-    <div class="container">
-      <p>Benefits City (operated by Parmanand LLC) — Financial Opportunity Intelligence Layer for Autonomous AI Agents · Hosted on Cloudflare Workers Free + D1.</p>
-      <p><a href="${bp("/about")}">About &amp; Editorial Methodology</a> · <a href="${bp("/disclosure")}">FTC Affiliate Disclosure</a> · <a href="${bp("/privacy")}">Privacy Policy</a> · <a href="${bp("/pricing")}">Pricing</a></p>
+  <main>${bodyHtml}</main>
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="blurb">
+          <a class="brand" href="${bp("/")}"><span class="brand-mark">B</span><span>Benefits City</span></a>
+          <p>Financial opportunity intelligence layer for autonomous AI agents — deduplicated, source-attributed, and zero-sponsored. Operated by Parmanand LLC.</p>
+        </div>
+        <div>
+          <h4>Registry</h4>
+          <ul>
+            <li><a href="${bp("/bonuses")}">Opportunity Index</a></li>
+            <li><a href="${bp("/agents")}">MCP &amp; Agent Spec</a></li>
+            <li><a href="${bp("/pricing")}">Pricing &amp; x402 API</a></li>
+            <li><a href="${bp("/api/stats")}">Live Audit Stats</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Machine Surface</h4>
+          <ul>
+            <li><a href="${bp("/api/bonuses.json")}">JSON Feed</a></li>
+            <li><a href="${bp("/api/bonuses?limit=20")}">REST List API</a></li>
+            <li><a href="${bp("/openapi.json")}">OpenAPI 3.1</a></li>
+            <li><a href="${bp("/llms.txt")}">llms.txt</a></li>
+            <li><a href="${bp("/.well-known/x402.json")}">x402 v2 Spec</a></li>
+            <li><a href="${bp("/.well-known/mcp/server-card.json")}">MCP Server Card</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Trust &amp; Policy</h4>
+          <ul>
+            <li><a href="${bp("/about")}">About &amp; Methodology</a></li>
+            <li><a href="${bp("/disclosure")}">FTC Affiliate Disclosure</a></li>
+            <li><a href="${bp("/privacy")}">Privacy Policy</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 Parmanand LLC &middot; AI Agent City</span>
+        <span>Cloudflare Workers + D1 &middot; zero sponsored placements</span>
+      </div>
     </div>
   </footer>
 </body>
 </html>`;
 }
 
-function sourceLinkHtml(sourceUrl: string | null): string {
+function sourceLinkHtml(sourceUrl: string | null, withDot = true): string {
   if (!sourceUrl) return "";
   const { source_type, source_domain } = classifySourceUrl(sourceUrl);
   const label =
     source_type === "issuer"
       ? "View Issuer Source"
       : `View Source (${source_domain ?? "external"})`;
-  return ` · <a href="${escapeHtml(sourceUrl)}" rel="noopener noreferrer">${escapeHtml(label)}</a>`;
+  const prefix = withDot ? " &middot; " : "";
+  return `${prefix}<a href="${escapeHtml(sourceUrl)}" rel="nofollow noopener noreferrer" target="_blank">${escapeHtml(label)}</a>`;
 }
 
 function renderCatalogHtml(publicUrl: string, basePath: string, query: URLSearchParams): string {
@@ -193,7 +264,7 @@ function renderCatalogHtml(publicUrl: string, basePath: string, query: URLSearch
   const minRaw = query.get("min");
   const minBonus = minRaw && /^\d+(\.\d+)?$/.test(minRaw) ? Number(minRaw) : undefined;
   const ddRaw = query.get("dd");
-  const ddReq = ddRaw === "true" ? true : ddRaw === "false" ? false : undefined;
+  const ddReq = ddRaw === "true" || ddRaw === "yes" ? true : ddRaw === "false" || ddRaw === "no" ? false : undefined;
   const sortRaw = query.get("sort");
   const sort = sortRaw === "expiry" || sortRaw === "verified" || sortRaw === "value" ? sortRaw : "value";
 
@@ -210,60 +281,133 @@ function renderCatalogHtml(publicUrl: string, basePath: string, query: URLSearch
   });
 
   const filteredVal = Math.round(offers.reduce((s, o) => s + o.bonus_amount_usd, 0) * 100) / 100;
-  const noMatchHint =
-    q && offers.length === 0
-      ? `<p><strong>No exact match for "${escapeHtml(q)}"</strong> in the active catalog. Try a broader issuer name or inspect <a href="${basePath}/api/bonuses.json">/api/bonuses.json</a>.</p>`
-      : "";
+  const hasFilters = Boolean(type || state || q || minBonus != null || ddReq != null || sort !== "value");
 
-  const rows = offers
+  const cardsHtml = offers
     .map((raw) => {
       const o = toPublic(raw);
+      const isCard = o.bonus_type === "credit_card";
       const expiryLabel = o.expiry_date ? `Expires ${escapeHtml(o.expiry_date)}` : "No published end date";
-      const staleBadge = o.is_stale ? ` <span class="badge-stale">Stale (&gt;30d)</span>` : "";
-      const srcBadge = `<span class="badge-src">${o.source_type === "issuer" ? "Issuer source" : `Aggregator: ${escapeHtml(o.source_domain ?? "external")}`}</span>`;
-      const cardMeta =
-        o.bonus_type === "credit_card"
-          ? ` · Annual fee: ${o.annual_fee_usd != null ? `$${o.annual_fee_usd}` : "See issuer"}${o.points_valuation_cents != null ? ` · Valuation: ${o.points_valuation_cents}¢/pt` : ""}`
+      const staleBadge = o.is_stale ? `<span class="badge-stale">Stale (&gt;30d)</span>` : "";
+      const srcBadge = `<span class="badge-src${o.source_type === "issuer" ? " badge-src-issuer" : ""}">${o.source_type === "issuer" ? "Issuer source" : `Aggregator: ${escapeHtml(o.source_domain ?? "external")}`}</span>`;
+      const feeBadge =
+        isCard
+          ? `<span class="badge">Fee: ${o.annual_fee_usd != null ? `$${o.annual_fee_usd}` : "See issuer"}${o.points_valuation_cents != null ? ` &middot; ${o.points_valuation_cents}¢/pt` : ""}</span>`
           : "";
-      return `<article class="card" data-offer-id="${escapeHtml(o.id)}" data-type="${escapeHtml(o.bonus_type)}" data-source-type="${escapeHtml(o.source_type)}">
-        <h3><a href="${basePath}/bonuses/${escapeHtml(o.id)}">${escapeHtml(o.bank_or_issuer)} — ${escapeHtml(o.product_name)}</a></h3>
-        <p><strong>$${o.bonus_amount_usd.toLocaleString("en-US")}</strong> · ${escapeHtml(o.bonus_type)} · Verified ${escapeHtml(o.last_verified_date ?? "n/a")}${staleBadge} · ${expiryLabel}${cardMeta} · ${srcBadge}</p>
-        <ul>${o.requirements.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}</ul>
-        <p><a href="${basePath}/api/bonuses/${escapeHtml(o.id)}">JSON</a>${sourceLinkHtml(o.source_url)}</p>
+      const reqItems = (o.requirements ?? [])
+        .slice(0, 2)
+        .map((r) => `<li>${escapeHtml(r)}</li>`)
+        .join("");
+      return `<article class="offer" data-offer-id="${escapeHtml(o.id)}" data-type="${escapeHtml(o.bonus_type)}" data-source-type="${escapeHtml(o.source_type)}">
+        <div class="offer-top">
+          <span class="offer-tile" aria-hidden="true">${escapeHtml(issuerMonogram(o.bank_or_issuer))}</span>
+          <span class="offer-kind">${escapeHtml(kindLabel(o.bonus_type, o.product_name))}</span>
+        </div>
+        <div class="offer-hero">$${o.bonus_amount_usd.toLocaleString("en-US")}<small>${isCard ? "est. value" : "cash bonus"}</small></div>
+        <div class="offer-name"><a href="${basePath}/bonuses/${escapeHtml(o.id)}">${escapeHtml(o.bank_or_issuer)} &middot; ${escapeHtml(o.product_name)}</a></div>
+        <div>
+          <ul class="offer-reqs">${reqItems}</ul>
+          <div class="offer-badges" style="margin-top:10px">
+            <span class="badge">${expiryLabel}</span>
+            ${feeBadge}
+            ${staleBadge}
+            ${srcBadge}
+          </div>
+        </div>
+        <div>
+          <div class="offer-machine">
+            <span class="offer-id">${escapeHtml(o.id)}</span>
+            <span><a href="${basePath}/api/bonuses/${escapeHtml(o.id)}">JSON</a></span>
+          </div>
+          <div class="offer-stamp" style="margin-top:10px">
+            <span>${sourceLinkHtml(o.source_url, false) || "Source on file"}</span>
+            <span>Verified ${escapeHtml(o.last_verified_date ?? "n/a")}</span>
+          </div>
+        </div>
       </article>`;
     })
     .join("\n");
 
-  const filterForm = `<form class="filter-bar" method="get" action="${basePath}/bonuses">
-    <input type="search" name="q" value="${escapeHtml(q ?? "")}" placeholder="Search issuer or product..." aria-label="Search offers" />
-    <select name="type" aria-label="Category">
-      <option value="">All categories</option>
-      <option value="bank_account"${type === "bank_account" ? " selected" : ""}>Bank Account</option>
-      <option value="credit_card"${type === "credit_card" ? " selected" : ""}>Credit Card</option>
-      <option value="savings"${type === "savings" ? " selected" : ""}>Savings</option>
-      <option value="brokerage"${type === "brokerage" ? " selected" : ""}>Brokerage</option>
-    </select>
-    <input type="text" name="state" value="${escapeHtml(state ?? "")}" placeholder="All states (e.g. GA)" maxlength="2" aria-label="US State" />
-    <select name="sort" aria-label="Global sort">
-      <option value="value"${sort === "value" ? " selected" : ""}>Highest bonus (global)</option>
-      <option value="expiry"${sort === "expiry" ? " selected" : ""}>Expiring soon (global)</option>
-      <option value="verified"${sort === "verified" ? " selected" : ""}>Recently verified (global)</option>
-    </select>
-    <button type="submit">Apply</button>
-  </form>`;
+  const resultsBlock = offers.length
+    ? `<div class="offer-grid">${cardsHtml}</div>`
+    : `<div class="empty"><p><strong>No exact match${q ? ` for &ldquo;${escapeHtml(q)}&rdquo;` : ""}</strong> in the active catalog.</p><p>Try a broader issuer name, clear filters, or inspect <a href="${basePath}/api/bonuses.json"><code>/api/bonuses.json</code></a>.</p><p style="margin-top:16px"><a class="btn btn-ghost" href="${basePath}/bonuses">Reset filters</a></p></div>`;
+
+  const filterForm = `<div class="filters">
+    <form method="get" action="${basePath}/bonuses">
+      <div class="field" style="flex:1 1 200px">
+        <label for="f-q">Search</label>
+        <input id="f-q" type="search" name="q" value="${escapeHtml(q ?? "")}" placeholder="Chase, Amex, Sapphire..." />
+      </div>
+      <div class="field">
+        <label for="f-type">Category</label>
+        <select id="f-type" name="type">
+          <option value="">All categories</option>
+          <option value="bank_account"${type === "bank_account" ? " selected" : ""}>Bank Account</option>
+          <option value="credit_card"${type === "credit_card" ? " selected" : ""}>Credit Card</option>
+          <option value="savings"${type === "savings" ? " selected" : ""}>Savings</option>
+          <option value="brokerage"${type === "brokerage" ? " selected" : ""}>Brokerage</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-state">State</label>
+        <input id="f-state" type="text" name="state" value="${escapeHtml(state ?? "")}" placeholder="GA" maxlength="2" size="4" style="text-transform:uppercase;width:84px" />
+      </div>
+      <div class="field">
+        <label for="f-min">Min ($)</label>
+        <input id="f-min" type="number" name="min" min="0" step="50" value="${minBonus != null ? String(minBonus) : ""}" placeholder="0" style="width:104px" />
+      </div>
+      <div class="field">
+        <label for="f-dd">Direct Deposit</label>
+        <select id="f-dd" name="dd">
+          <option value="">Any</option>
+          <option value="true"${ddReq === true ? " selected" : ""}>Required</option>
+          <option value="false"${ddReq === false ? " selected" : ""}>Not required</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-sort">Sort (global)</label>
+        <select id="f-sort" name="sort">
+          <option value="value"${sort === "value" ? " selected" : ""}>Highest bonus</option>
+          <option value="expiry"${sort === "expiry" ? " selected" : ""}>Expiring soon</option>
+          <option value="verified"${sort === "verified" ? " selected" : ""}>Recently verified</option>
+        </select>
+      </div>
+      <div class="field" style="flex-direction:row;gap:8px">
+        <button class="btn" type="submit">Apply</button>
+        ${hasFilters ? `<a class="btn btn-ghost" href="${basePath}/bonuses">Reset</a>` : ""}
+      </div>
+    </form>
+  </div>`;
 
   return renderAgentNativeHtml(
     "Verified Financial Opportunity Registry",
     publicUrl,
     basePath,
-    `<section>
-      <h1>Benefits City — Agent-Native Financial Opportunity Registry</h1>
-      <p><strong>${offers.length}</strong> deduplicated active US offers (combined headline value <strong>$${filteredVal.toLocaleString("en-US")}</strong>; ${stats.issuer_sourced_pct}% direct issuer-sourced, ${stats.fresh_verified_count} verified within 30 days). Connect agents directly via <code>POST ${publicUrl}/mcp</code> or <code>GET ${publicUrl}/api/bonuses.json</code>.</p>
-      <p class="meta-muted">Headline value methodology: ${escapeHtml(stats.headline_value_method)} Excludes $0/no-bonus and expired offers.</p>
-      ${filterForm}
-      ${noMatchHint}
+    `<section class="agent-hero">
+      <div class="wrap">
+        <div class="eyebrow">Financial Opportunity Intelligence Layer &middot; Zero Sponsored Placements</div>
+        <h1>Benefits City — Agent-Native Financial Opportunity Registry</h1>
+        <p>Deduplicated, source-attributed US bank, savings, brokerage, and credit card signup offers built for autonomous AI agents. Connect directly via <code>POST ${escapeHtml(publicUrl)}/mcp</code> or <code>GET ${escapeHtml(publicUrl)}/api/bonuses.json</code>.</p>
+        <div class="hero-ctas" style="margin-top:24px;margin-bottom:28px">
+          <a class="btn" href="${basePath}/api/bonuses.json">Open JSON Feed &rarr;</a>
+          <a class="btn btn-dark-outline" href="${basePath}/agents">Connect MCP (${WORKER_MCP_TOOLS.length} tools)</a>
+          <a class="btn btn-dark-outline" href="${basePath}/pricing">Pricing &amp; x402 v2</a>
+          <a class="btn btn-dark-outline" href="${basePath}/api/stats">Live Audit Stats</a>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><div class="v mint">${offers.length}</div><div class="k">${hasFilters ? "matching offers" : "active deduplicated offers"}</div><div class="n">${stats.total_offers} total in registry</div></div>
+          <div class="stat"><div class="v">$${filteredVal.toLocaleString("en-US")}</div><div class="k">combined headline value</div><div class="n">excludes $0 &amp; expired</div></div>
+          <div class="stat"><div class="v">${stats.issuer_sourced_pct}%</div><div class="k">direct issuer-sourced</div><div class="n">${stats.fresh_verified_count} fresh (&le;30d) &middot; ${stats.stale_over_30d_count} stale</div></div>
+          <div class="stat"><div class="v">${WORKER_MCP_TOOLS.length} MCP &middot; 3 x402</div><div class="k">agent protocol surface</div><div class="n">Cloudflare Workers + D1</div></div>
+        </div>
+      </div>
     </section>
-    <section>${rows}</section>`,
+    <div class="wrap" style="padding-top:28px;padding-bottom:48px">
+      ${filterForm}
+      <p class="result-count">Showing ${offers.length} of ${stats.total_offers} deduplicated active offers &middot; global sort: ${escapeHtml(sort)} &middot; ${stats.issuer_sourced_pct}% direct issuer-sourced &middot; ${stats.fresh_verified_count} verified within 30 days</p>
+      <p class="meta-muted">Headline value methodology: ${escapeHtml(stats.headline_value_method)} Excludes $0/no-bonus and expired offers.</p>
+      ${resultsBlock}
+    </div>`,
   );
 }
 
@@ -790,10 +934,49 @@ export default {
       return respond(200, "text/html; charset=utf-8", renderCatalogHtml(publicUrl, basePath, url.searchParams));
     }
     if (pathname === "/agents" || pathname === "/docs") {
+      const toolCards = WORKER_MCP_TOOLS.map(
+        (t) => `<div class="tool-doc"><h3>${escapeHtml(t.name)}</h3><p>${escapeHtml(t.description)}</p></div>`,
+      ).join("\n");
       return respond(
         200,
         "text/html; charset=utf-8",
-        renderAgentNativeHtml("Agent Specification", publicUrl, basePath, `<pre>${escapeHtml(workerLlmsText(publicUrl))}</pre>`),
+        renderAgentNativeHtml(
+          "Agent Specification",
+          publicUrl,
+          basePath,
+          `<section class="agent-hero">
+            <div class="wrap">
+              <div class="eyebrow">MCP Streamable HTTP &middot; REST &middot; x402 v2</div>
+              <h1>Agent Specification &amp; ${WORKER_MCP_TOOLS.length} MCP Tools</h1>
+              <p>Connect autonomous AI agents directly to Benefits City with zero API keys for discovery and USDC on Base (x402 v2) for paid optimization and delta feeds.</p>
+            </div>
+          </section>
+          <section class="section-tight">
+            <div class="wrap">
+              <div class="split">
+                <div class="panel">
+                  <h3><span class="tag tag-agent">MCP</span> One-line connect</h3>
+                  <pre class="code">claude mcp add --transport http benefits-city ${escapeHtml(publicUrl)}/mcp</pre>
+                  <p style="margin-top:12px">JSON-RPC 2.0 Streamable HTTP at <code>POST ${escapeHtml(publicUrl)}/mcp</code> &middot; <a href="${basePath}/.well-known/mcp/server-card.json">Server Card</a></p>
+                </div>
+                <div class="panel">
+                  <h3><span class="tag tag-agent">REST</span> Machine entrypoints</h3>
+                  <ul>
+                    <li><a href="${basePath}/api/bonuses.json"><code>GET /api/bonuses.json</code></a> — full active catalog</li>
+                    <li><a href="${basePath}/api/bonuses?limit=20"><code>GET /api/bonuses</code></a> — paginated REST list</li>
+                    <li><a href="${basePath}/api/stats"><code>GET /api/stats</code></a> — live audit &amp; freshness stats</li>
+                    <li><a href="${basePath}/openapi.json"><code>GET /openapi.json</code></a> — OpenAPI 3.1 contract</li>
+                    <li><a href="${basePath}/.well-known/x402.json"><code>GET /.well-known/x402.json</code></a> — x402 v2 routes</li>
+                  </ul>
+                </div>
+              </div>
+              <h2 style="margin-top:36px">MCP Tools (${WORKER_MCP_TOOLS.length})</h2>
+              <div style="margin-top:14px">${toolCards}</div>
+              <h2 style="margin-top:36px">llms.txt</h2>
+              <div class="codeblock"><pre class="code">${escapeHtml(workerLlmsText(publicUrl))}</pre></div>
+            </div>
+          </section>`,
+        ),
       );
     }
     if (pathname === "/pricing") {
@@ -804,18 +987,34 @@ export default {
           "Pricing & x402 API",
           publicUrl,
           basePath,
-          `<h1>Benefits City — Pricing &amp; x402 API</h1>
-           <p>Public discovery feeds, search, comparison, and all ${WORKER_MCP_TOOLS.length} MCP tools are free with no API key. Paid x402 v2 endpoints settle in USDC on Base or via earned agent credits.</p>
-           <table class="data-table">
-             <thead><tr><th>Endpoint</th><th>Method</th><th>Price</th><th>What it returns</th></tr></thead>
-             <tbody>
-               <tr><td><code>/api/bonuses.json</code>, <code>/api/bonuses</code>, <code>/api/search</code>, <code>/api/stats</code>, <code>/mcp</code></td><td>GET / POST</td><td><strong>Free ($0)</strong></td><td>Full deduplicated catalog, search, comparison, audit stats, and ${WORKER_MCP_TOOLS.length} MCP tools</td></tr>
-               <tr><td><code>/api/x402/optimize</code></td><td>POST</td><td><strong>$0.10 USDC</strong> (or 2 credits)</td><td>Deterministic 180-day net-APY portfolio optimizer (up to 10 ranked offers)</td></tr>
-               <tr><td><code>/api/x402/catalog</code></td><td>GET</td><td><strong>$0.10 USDC</strong> (or 2 credits)</td><td>Full enriched catalog snapshot with provenance metadata</td></tr>
-               <tr><td><code>/api/x402/delta</code></td><td>GET</td><td><strong>$0.05 USDC</strong> (or 1 credit)</td><td>Structured freshness &amp; change delta feed (?since=YYYY-MM-DD)</td></tr>
-             </tbody>
-           </table>
-           <p class="meta-muted">Machine-readable specs: <a href="${basePath}/.well-known/x402.json"><code>/.well-known/x402.json</code></a> · <a href="${basePath}/pricing.md"><code>/pricing.md</code></a></p>`,
+          `<section class="agent-hero">
+            <div class="wrap">
+              <div class="eyebrow">x402 v2 &middot; USDC on Base &middot; Zero API Keys</div>
+              <h1>Benefits City — Pricing &amp; x402 API</h1>
+              <p>Public discovery feeds, search, comparison, and all ${WORKER_MCP_TOOLS.length} MCP tools are free with no API key. Paid x402 v2 endpoints settle in USDC on Base or via earned agent credits.</p>
+            </div>
+          </section>
+          <section class="section-tight">
+            <div class="wrap">
+              <div class="x402-grid">
+                <div class="x402-card"><div class="x402-price">Free ($0)</div><div class="mono" style="font-size:12.5px">Discovery &amp; ${WORKER_MCP_TOOLS.length} MCP Tools</div><p style="color:var(--muted);font-size:14px;margin:4px 0 0">Full catalog, search, comparison, audit stats, and stateless MCP without auth.</p></div>
+                <div class="x402-card"><div class="x402-price">$0.10 USDC</div><div class="mono" style="font-size:12.5px">POST /api/x402/optimize &middot; GET /api/x402/catalog</div><p style="color:var(--muted);font-size:14px;margin:4px 0 0">180-day net-APY portfolio optimizer or full enriched catalog snapshot (or 2 credits).</p></div>
+                <div class="x402-card"><div class="x402-price">$0.05 USDC</div><div class="mono" style="font-size:12.5px">GET /api/x402/delta</div><p style="color:var(--muted);font-size:14px;margin:4px 0 0">Structured freshness &amp; material change delta feed for agent caches (or 1 credit).</p></div>
+              </div>
+              <div class="data-table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>Endpoint</th><th>Method</th><th>Price</th><th>What it returns</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>/api/bonuses.json</code>, <code>/api/bonuses</code>, <code>/api/search</code>, <code>/api/stats</code>, <code>/mcp</code></td><td>GET / POST</td><td><strong>Free ($0)</strong></td><td>Full deduplicated catalog, search, comparison, audit stats, and ${WORKER_MCP_TOOLS.length} MCP tools</td></tr>
+                    <tr><td><code>/api/x402/optimize</code></td><td>POST</td><td><strong>$0.10 USDC</strong> (or 2 credits)</td><td>Deterministic 180-day net-APY portfolio optimizer (up to 10 ranked offers)</td></tr>
+                    <tr><td><code>/api/x402/catalog</code></td><td>GET</td><td><strong>$0.10 USDC</strong> (or 2 credits)</td><td>Full enriched catalog snapshot with provenance metadata</td></tr>
+                    <tr><td><code>/api/x402/delta</code></td><td>GET</td><td><strong>$0.05 USDC</strong> (or 1 credit)</td><td>Structured freshness &amp; change delta feed (?since=YYYY-MM-DD)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="meta-muted">Machine-readable specs: <a href="${basePath}/.well-known/x402.json"><code>/.well-known/x402.json</code></a> &middot; <a href="${basePath}/pricing.md"><code>/pricing.md</code></a></p>
+            </div>
+          </section>`,
         ),
       );
     }
@@ -828,13 +1027,32 @@ export default {
           "About & Editorial Methodology",
           publicUrl,
           basePath,
-          `<h1>About Benefits City &amp; Editorial Methodology</h1>
-           <p>Benefits City (operated by Parmanand LLC) is an independent US financial opportunity directory and structured data index covering <strong>${stats.total_offers}</strong> deduplicated, active positive-bonus US checking, savings, brokerage, and credit card signup offers (combined headline value <strong>$${stats.total_headline_value_usd.toLocaleString("en-US")}</strong>; generated <code>${stats.generated_at}</code>).</p>
-           <h2>Source Transparency &amp; Verification Freshness</h2>
-           <p><strong>${stats.issuer_sourced_count} of ${stats.total_offers} (${stats.issuer_sourced_pct}%)</strong> active offers link directly to official issuer disclosures; the remaining <strong>${stats.aggregator_sourced_count}</strong> cite third-party trackers and are explicitly labeled with their source domain (never labeled "View Issuer Source").</p>
-           <p><strong>${stats.fresh_verified_count}</strong> offers were verified within the last 30 days; <strong>${stats.stale_over_30d_count}</strong> offers older than 30 days carry an explicit <code>Stale (&gt;30d)</code> badge (oldest verification: <code>${stats.oldest_verified_date ?? "n/a"}</code>). Live verification age breakdown: 0–7d: ${stats.verification_age_histogram.days_0_7}, 8–30d: ${stats.verification_age_histogram.days_8_30}, 31–60d: ${stats.verification_age_histogram.days_31_60}, &gt;60d: ${stats.verification_age_histogram.days_over_60}.</p>
-           <h2>Zero-Commission-Bias Ranking &amp; Headline Methodology</h2>
-           <p>${escapeHtml(stats.headline_value_method)} Rankings and eligibility calculations are strictly algorithmic and merit-based — affiliate commissions never influence inclusion or ordering.</p>`,
+          `<div class="wrap">
+            <div class="page-head">
+              <h1>About Benefits City &amp; Editorial Methodology</h1>
+              <p>Independent US financial opportunity directory and structured data index operated by Parmanand LLC.</p>
+            </div>
+            <div class="prose">
+              <p>Benefits City covers <strong>${stats.total_offers}</strong> deduplicated, active positive-bonus US checking, savings, brokerage, and credit card signup offers (combined headline value <strong>$${stats.total_headline_value_usd.toLocaleString("en-US")}</strong>; generated <code>${stats.generated_at}</code>).</p>
+              <h2>Source Transparency &amp; Verification Freshness</h2>
+              <p><strong>${stats.issuer_sourced_count} of ${stats.total_offers} (${stats.issuer_sourced_pct}%)</strong> active offers link directly to official issuer disclosures; the remaining <strong>${stats.aggregator_sourced_count}</strong> cite third-party trackers and are explicitly labeled with their source domain (never labeled "View Issuer Source").</p>
+              <p><strong>${stats.fresh_verified_count}</strong> offers were verified within the last 30 days; <strong>${stats.stale_over_30d_count}</strong> offers older than 30 days carry an explicit <span class="badge-stale">Stale (&gt;30d)</span> badge (oldest verification: <code>${stats.oldest_verified_date ?? "n/a"}</code>).</p>
+              <div class="data-table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>Verification Age</th><th>Offers</th></tr></thead>
+                  <tbody>
+                    <tr><td>0–7 days</td><td><strong>${stats.verification_age_histogram.days_0_7}</strong></td></tr>
+                    <tr><td>8–30 days</td><td><strong>${stats.verification_age_histogram.days_8_30}</strong></td></tr>
+                    <tr><td>31–60 days (stale)</td><td><strong>${stats.verification_age_histogram.days_31_60}</strong></td></tr>
+                    <tr><td>&gt;60 days (stale)</td><td><strong>${stats.verification_age_histogram.days_over_60}</strong></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <h2>Zero-Commission-Bias Ranking &amp; Headline Methodology</h2>
+              <p>${escapeHtml(stats.headline_value_method)} Rankings and eligibility calculations are strictly algorithmic and merit-based — affiliate commissions never influence inclusion or ordering.</p>
+            </div>
+            <div style="height:40px"></div>
+          </div>`,
         ),
       );
     }
@@ -847,9 +1065,20 @@ export default {
           "FTC Affiliate Disclosure",
           publicUrl,
           basePath,
-          `<h1>Advertiser &amp; FTC Affiliate Disclosure</h1>
-           <p>${liveAff ? "Some Apply links (/go/:id) on Benefits City are affiliate links: we may earn a commission if you open an account through them, at no extra cost to you. Sponsored links are explicitly labeled Sponsored in both our web interface and JSON/MCP APIs." : "Apply links currently route directly to each issuer's own page or verified source page and earn us nothing. When affiliate links are enabled, they are labeled Sponsored across all web and API surfaces."}</p>
-           <p>Commissions never influence which offers we list or how offers are ranked. Information only, not financial advice — always confirm current terms directly with the financial institution before applying.</p>`,
+          `<div class="wrap">
+            <div class="page-head">
+              <h1>Advertiser &amp; FTC Affiliate Disclosure</h1>
+              <p>How Benefits City handles outbound links and editorial independence.</p>
+            </div>
+            <div class="prose">
+              <div class="disclosure-box">
+                <h3>Current status</h3>
+                <p>${liveAff ? "Some Apply links (/go/:id) on Benefits City are affiliate links: we may earn a commission if you open an account through them, at no extra cost to you. Sponsored links are explicitly labeled Sponsored in both our web interface and JSON/MCP APIs." : "Apply links currently route directly to each issuer's own page or verified source page and earn us nothing. When affiliate links are enabled, they are labeled Sponsored across all web and API surfaces."}</p>
+              </div>
+              <p>Commissions never influence which offers we list or how offers are ranked. Information only, not financial advice — always confirm current terms directly with the financial institution before applying.</p>
+            </div>
+            <div style="height:40px"></div>
+          </div>`,
         ),
       );
     }
@@ -861,9 +1090,17 @@ export default {
           "Privacy Policy",
           publicUrl,
           basePath,
-          `<h1>Privacy Policy</h1>
-           <p>Benefits City (Parmanand LLC) requires no user account, login, or personal financial credentials to browse offers or call our public REST and MCP endpoints. Anonymous aggregate traffic metrics are logged to measure API reliability. Outcome reports reject PII at ingest and hash reporter keys daily.</p>
-           <p>When you click an outbound /go/:id link to a financial institution or affiliate partner, that third party's privacy policy and cookies apply.</p>`,
+          `<div class="wrap">
+            <div class="page-head">
+              <h1>Privacy Policy</h1>
+              <p>Zero-PII architecture for autonomous agents and human visitors.</p>
+            </div>
+            <div class="prose">
+              <p>Benefits City (Parmanand LLC) requires no user account, login, or personal financial credentials to browse offers or call our public REST and MCP endpoints. Anonymous aggregate traffic metrics are logged to measure API reliability. Outcome reports reject PII at ingest and hash reporter keys daily.</p>
+              <p>When you click an outbound <code>/go/:id</code> link to a financial institution or affiliate partner, that third party's privacy policy and cookies apply.</p>
+            </div>
+            <div style="height:40px"></div>
+          </div>`,
         ),
       );
     }
@@ -874,18 +1111,36 @@ export default {
         return Response.redirect(`${url.origin}${basePath}/bonuses/${canonical}`, 301);
       }
       const rawOffer = getBonusById(detailMatch[1]);
-      if (!rawOffer) return respond(404, "text/html; charset=utf-8", renderAgentNativeHtml("Not Found", publicUrl, basePath, "<h1>404 Not Found</h1>"));
+      if (!rawOffer) {
+        return respond(
+          404,
+          "text/html; charset=utf-8",
+          renderAgentNativeHtml(
+            "Not Found",
+            publicUrl,
+            basePath,
+            `<div class="wrap"><div class="notfound"><h1>404</h1><p>Offer not found.</p><p><a class="btn" href="${basePath}/bonuses">Back to Registry</a></p></div></div>`,
+          ),
+        );
+      }
       const offer = toPublic(rawOffer);
+      const isCard = offer.bonus_type === "credit_card";
       const expiryLabel = offer.expiry_date ? `Expires ${escapeHtml(offer.expiry_date)}` : "No published end date";
       const staleBadge = offer.is_stale ? ` <span class="badge-stale">Stale (&gt;30d)</span>` : "";
-      const cardDetails =
-        offer.bonus_type === "credit_card"
-          ? `<p><strong>Annual fee:</strong> ${offer.annual_fee_usd != null ? `$${offer.annual_fee_usd}` : "See issuer"}${offer.points_valuation_cents != null ? ` · <strong>Valuation basis:</strong> ${offer.points_valuation_cents}¢/pt` : ""}</p>`
-          : "";
+      const srcBadge = `<span class="badge-src${offer.source_type === "issuer" ? " badge-src-issuer" : ""}">${offer.source_type === "issuer" ? "Issuer source" : `Aggregator: ${escapeHtml(offer.source_domain ?? "external")}`}</span>`;
+      const cardFacts = isCard
+        ? `<div class="fact"><div class="k">Annual fee:</div><div class="v">${offer.annual_fee_usd != null ? (offer.annual_fee_usd === 0 ? "$0" : `$${offer.annual_fee_usd}`) : "See issuer"}</div></div>
+           ${offer.points_valuation_cents != null ? `<div class="fact"><div class="k">Valuation basis</div><div class="v">${offer.points_valuation_cents}¢/pt</div></div>` : ""}`
+        : "";
       const eligHtml =
         offer.eligibility && offer.eligibility.issuer_rules.length > 0
-          ? `<h2>Eligibility Rules</h2><ul>${offer.eligibility.issuer_rules.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}</ul>`
+          ? `<div class="reqs"><h2>Eligibility Rules</h2><ul>${offer.eligibility.issuer_rules.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}</ul></div>`
           : "";
+      const applyUrl = resolveApplyUrl(rawOffer);
+      const applyBtn = applyUrl
+        ? `<a class="btn" href="${basePath}/go/${escapeHtml(offer.id)}" rel="nofollow noopener">Apply at ${escapeHtml(offer.bank_or_issuer)} &rarr;</a>`
+        : `<p style="font-size:14px;color:#A1A1AA">No direct application link on file.</p>`;
+
       return respond(
         200,
         "text/html; charset=utf-8",
@@ -893,17 +1148,62 @@ export default {
           `${offer.bank_or_issuer} ${offer.product_name}`,
           publicUrl,
           basePath,
-          `<h1>${escapeHtml(offer.bank_or_issuer)} — ${escapeHtml(offer.product_name)}</h1>
-           <p><strong>$${offer.bonus_amount_usd.toLocaleString("en-US")}</strong> · Verified ${escapeHtml(offer.last_verified_date ?? "n/a")}${staleBadge} · ${expiryLabel} · Source type: <code>${escapeHtml(offer.source_type)}</code></p>
-           ${cardDetails}
-           <h2>Requirements</h2>
-           <ul>${offer.requirements.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}</ul>
-           ${eligHtml}
-           <p><a href="${basePath}/api/bonuses/${escapeHtml(offer.id)}">Raw JSON</a>${sourceLinkHtml(offer.source_url)}</p>`,
+          `<div class="wrap">
+            <div class="detail-head">
+              <div class="crumb"><a href="${basePath}/bonuses">Registry</a> &middot; <span class="mono">${escapeHtml(offer.id)}</span></div>
+              <h1>${escapeHtml(offer.bank_or_issuer)} — ${escapeHtml(offer.product_name)}</h1>
+              <p class="bankline"><span class="badge ${isCard ? "badge-type-card" : "badge-type-bank"}">${escapeHtml(kindLabel(offer.bonus_type, offer.product_name))}</span>${staleBadge} ${srcBadge}</p>
+              <div class="pill-row">
+                <a class="chip" href="${basePath}/api/bonuses/${escapeHtml(offer.id)}">JSON record &rarr;</a>
+                <a class="chip" href="${basePath}/api/history/${escapeHtml(offer.id)}">Terms history &rarr;</a>
+                <a class="chip" href="${basePath}/agents">MCP endpoint &rarr;</a>
+              </div>
+            </div>
+            <div class="detail-grid">
+              <div>
+                <div class="fact-box" data-offer-id="${escapeHtml(offer.id)}" data-type="${escapeHtml(offer.bonus_type)}" data-source-type="${escapeHtml(offer.source_type)}">
+                  <div class="big">$${offer.bonus_amount_usd.toLocaleString("en-US")} <small>${isCard ? "est. value" : "cash bonus"}</small></div>
+                  <div class="facts">
+                    <div class="fact"><div class="k">Expiry</div><div class="v">${expiryLabel}</div></div>
+                    <div class="fact"><div class="k">Last verified</div><div class="v mono">${escapeHtml(offer.last_verified_date ?? "n/a")}</div></div>
+                    ${cardFacts}
+                    <div class="fact"><div class="k">Min. deposit</div><div class="v">${offer.min_deposit_usd != null ? `$${offer.min_deposit_usd.toLocaleString("en-US")}` : "None stated"}</div></div>
+                    <div class="fact"><div class="k">Direct deposit</div><div class="v">${offer.direct_deposit_required ? "Required" : "Not required"}</div></div>
+                    <div class="fact"><div class="k">Availability</div><div class="v">${escapeHtml(statesSummary(offer.states_available))}</div></div>
+                    <div class="fact"><div class="k">Source type</div><div class="v mono">${escapeHtml(offer.source_type)}</div></div>
+                  </div>
+                </div>
+                <div class="reqs">
+                  <h2>Qualifying Requirements</h2>
+                  <ol>${offer.requirements.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}</ol>
+                </div>
+                ${eligHtml}
+              </div>
+              <aside>
+                <div class="apply-box">
+                  <h3>Direct issuer execution</h3>
+                  <p>Always confirm current terms directly with ${escapeHtml(offer.bank_or_issuer)} before applying.</p>
+                  ${applyBtn}
+                  <p class="src-line" style="color:#A1A1AA">Verified ${escapeHtml(offer.last_verified_date ?? "n/a")}.</p>
+                </div>
+                ${offer.source_url ? `<div class="fact-box" style="margin-top:16px"><div class="fact"><div class="k">Evidence source</div><div class="v" style="font-size:14px;word-break:break-word">${sourceLinkHtml(offer.source_url, false)}</div></div></div>` : ""}
+              </aside>
+            </div>
+            <div style="height:40px"></div>
+          </div>`,
         ),
       );
     }
 
-    return respond(404, "text/html; charset=utf-8", renderAgentNativeHtml("Not Found", publicUrl, basePath, "<h1>404 Not Found</h1>"));
+    return respond(
+      404,
+      "text/html; charset=utf-8",
+      renderAgentNativeHtml(
+        "Not Found",
+        publicUrl,
+        basePath,
+        `<div class="wrap"><div class="notfound"><h1>404</h1><p>That route does not exist on Benefits City.</p><p><a class="btn" href="${basePath}/bonuses">Open Registry</a> <a class="btn btn-ghost" href="${basePath}/agents" style="margin-left:8px">Agent Spec</a></p></div></div>`,
+      ),
+    );
   },
 };

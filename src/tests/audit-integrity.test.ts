@@ -99,3 +99,43 @@ test("P1 audit: /api/bonuses list endpoint, 301 slug redirects, /pricing HTML ta
   assert.ok(pricingHtml.includes("<table class=\"data-table\">"));
   assert.ok(!pricingHtml.includes("<pre>"));
 });
+
+test("UI integrity: all HTML pages use site.css design system classes with zero dark-on-light contrast bugs", async () => {
+  const routes = [
+    "/benefits/bonuses",
+    "/benefits/agents",
+    "/benefits/pricing",
+    "/benefits/about",
+    "/benefits/disclosure",
+    "/benefits/privacy",
+    "/benefits/bonuses/chase-world-of-hyatt-business-70k",
+  ];
+
+  for (const route of routes) {
+    const res = await worker.fetch(req(route), ENV);
+    assert.equal(res.status, 200, `${route} must return 200`);
+    const html = await res.text();
+    assert.ok(html.includes('href="/benefits/assets/site.css"'), `${route} must link site.css`);
+    assert.ok(html.includes('class="nav"'), `${route} must use .nav header`);
+    assert.ok(html.includes('class="wrap'), `${route} must use .wrap container`);
+    assert.ok(html.includes('class="footer"'), `${route} must use .footer`);
+    assert.ok(!html.includes('class="site-header"'), `${route} must not use unstyled .site-header`);
+    assert.ok(!html.includes('class="site-footer"'), `${route} must not use unstyled .site-footer`);
+    assert.ok(!html.includes("#cbd5e1"), `${route} must not use low-contrast #cbd5e1 on light background`);
+    assert.ok(!html.includes("#0f172a"), `${route} must not use dark #0f172a inputs on light background`);
+  }
+
+  const catalogHtml = await (await worker.fetch(req("/benefits/bonuses"), ENV)).text();
+  assert.ok(catalogHtml.includes('class="agent-hero"'));
+  assert.ok(catalogHtml.includes('class="filters"'));
+  assert.ok(catalogHtml.includes('class="offer-grid"'));
+  assert.ok(catalogHtml.includes('class="offer"'));
+
+  const detailHtml = await (await worker.fetch(req("/benefits/bonuses/chase-world-of-hyatt-business-70k"), ENV)).text();
+  assert.ok(detailHtml.includes('class="detail-head"'));
+  assert.ok(detailHtml.includes('class="detail-grid"'));
+  assert.ok(detailHtml.includes('class="fact-box"'));
+  assert.ok(detailHtml.includes('class="apply-box"'));
+  assert.ok(detailHtml.includes('class="reqs"'));
+});
+
