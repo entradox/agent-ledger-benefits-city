@@ -2,7 +2,7 @@
   {
     "affiliate_url": null,
     "annual_fee_usd": null,
-    "application_url": "https://www.schwab.com/referafriend",
+    "application_url": "https://www.schwab.com/referral",
     "bank_or_issuer": "Charles Schwab",
     "bonus_amount_usd": 100,
     "bonus_max_usd": 1000,
@@ -20,7 +20,7 @@
     },
     "expiry_date": null,
     "id": "schwab-referral-brokerage-100",
-    "last_verified_date": "2026-10-11",
+    "last_verified_date": "2026-12-18",
     "min_deposit_usd": 25000,
     "offer_history": [],
     "product_name": "Schwab Referral Offer",
@@ -32,15 +32,15 @@
       "The deposit must remain in the account for at least one year or the award may be forfeited",
       "The bonus is taxable and may be reported on Form 1099-MISC"
     ],
-    "source_url": "https://www.schwab.com/referafriend",
+    "source_url": "https://www.schwab.com/referral",
     "states_available": "nationwide",
     "status": "active",
     "verification": {
       "method": "issuer_page",
       "sources": [
-        "https://www.schwab.com/referafriend"
+        "https://www.schwab.com/referral"
       ],
-      "verified_at": "2026-10-11"
+      "verified_at": "2026-12-18"
     }
   },
   {

@@ -447,7 +447,7 @@
     "eligibility": null,
     "expiry_date": "2027-01-27",
     "id": "chase-900-checking-savings-bonus",
-    "last_verified_date": "2026-10-06",
+    "last_verified_date": "2026-12-18",
     "min_deposit_usd": 15000,
     "offer_history": [],
     "product_name": "Total Checking + Chase Savings combo bonus",
@@ -466,7 +466,7 @@
       "sources": [
         "https://www.doctorofcredit.com/targeted-chase-900-checking-savings-bonus/"
       ],
-      "verified_at": "2026-10-06"
+      "verified_at": "2026-12-18"
     },
     "categories": [
       "bank_account",
@@ -519,7 +519,7 @@
     "direct_deposit_required": false,
     "expiry_date": "2027-01-06",
     "id": "citi-business-checking-2000",
-    "last_verified_date": "2026-10-10",
+    "last_verified_date": "2026-12-18",
     "min_deposit_usd": 5000,
     "product_name": "CitiBusiness Streamlined / Flexible Checking",
     "requirements": [
@@ -530,14 +530,15 @@
       "Bonus credited within 30 days after the end of the month in which all requirements are met",
       "Not combinable with another CitiBusiness checking offer; one bonus per customer (each unique Tax ID counts separately)"
     ],
-    "source_url": "https://www.hustlermoneyblog.com/citibank-business-checking-bonus/",
+    "source_url": "https://www.citi.com/banking/small-business/lp/checking-offer/default",
     "states_available": "nationwide",
     "verification": {
-      "method": "aggregator_consensus",
+      "method": "issuer_page",
       "sources": [
+        "https://www.citi.com/banking/small-business/lp/checking-offer/default",
         "https://www.hustlermoneyblog.com/citibank-business-checking-bonus/"
       ],
-      "verified_at": "2026-10-10"
+      "verified_at": "2026-12-18"
     }
   },
   {
